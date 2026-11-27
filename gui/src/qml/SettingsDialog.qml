@@ -287,11 +287,11 @@ DialogView {
 
         // The section's name and what it covers.
         readonly property var blurbs: [
-            qsTr("How sessions end, and what chiaki-ng shows about you."),
+            qsTr("How sessions end, and what Farplay shows about you."),
             qsTr("How the stream is decoded and drawn on this computer."),
             qsTr("What the console sends: resolution, frame rate, bitrate and codec."),
             qsTr("Speakers, microphone, and how connection trouble is handled."),
-            qsTr("The consoles paired with chiaki-ng."),
+            qsTr("The consoles paired with Farplay."),
             qsTr("Play with the keyboard: which key is which button."),
             qsTr("Button mapping, touchpad emulation and haptics."),
             qsTr("Your PSN sign-in, for registering without a code and playing away from home."),
@@ -539,7 +539,7 @@ DialogView {
                             minimumPixelSize: 10
 
                             C.Button {
-                                help: qsTr("Opens the folder with chiaki-ng's log files, which help when something goes wrong.")
+                                help: qsTr("Opens the folder with Farplay's log files, which help when something goes wrong.")
                                 id: openButton
                                 anchors {
                                     left: parent.left
@@ -1686,7 +1686,7 @@ DialogView {
                         }
 
                         C.Slider {
-                            help: qsTr("Volume of the game's sound in chiaki-ng, separate from the system volume.")
+                            help: qsTr("Volume of the game's sound in Farplay, separate from the system volume.")
                             Layout.preferredWidth: 250
                             from: 0
                             to: 128
@@ -1958,7 +1958,7 @@ DialogView {
                         }
 
                         C.Button {
-                            help: qsTr("Pair a console with chiaki-ng by its address and the 8-digit code from its Remote Play settings.")
+                            help: qsTr("Pair a console with Farplay by its address and the 8-digit code from its Remote Play settings.")
                             id: registerNewButton
                             Layout.alignment: Qt.AlignLeft
                             Layout.topMargin: 10
@@ -3045,7 +3045,7 @@ DialogView {
                         }
 
                         C.Button {
-                            help: qsTr("Signs chiaki-ng out of PlayStation Network. Consoles you registered stay registered.")
+                            help: qsTr("Signs Farplay out of PlayStation Network. Consoles you registered stay registered.")
                             id: resetPsnTokens
                             leftPadding: 30
                             rightPadding: 30
@@ -3227,7 +3227,7 @@ DialogView {
                     C.Button {
                         help: qsTr("Version, authors and license.")
                         id: aboutButton
-                        text: qsTr("About chiaki-ng")
+                        text: qsTr("About Farplay")
                         onClicked: aboutDialog.open()
                         Material.roundedScale: root.corner
                     }
@@ -3295,7 +3295,7 @@ DialogView {
             Material.foreground: theme.foreground
             x: Math.round((root.width - width) / 2)
             y: Math.round((root.height - height) / 2)
-            title: qsTr("About chiaki-ng")
+            title: qsTr("About Farplay")
             modal: true
             standardButtons: Dialog.Ok
             Material.roundedScale: root.corner
@@ -3318,8 +3318,10 @@ DialogView {
                     Layout.preferredWidth: 400
                     verticalAlignment: Text.AlignTop
                     wrapMode: Text.Wrap
-                    text: "<h1>chiaki-ng</h1> by Street Pea, version %1
-                        <h2>Fork of Chiaki</h2> by Florian Markl at version 2.1.1
+                    text: "<h1>Farplay</h1> version %1
+                        <p>Farplay is built on <b>chiaki-ng</b> by Street Pea,
+                        which continues <b>Chiaki</b> by Florian Markl. The connection,
+                        streaming and controller support are their work.</p>
 
                         <p>This program is free software: you can redistribute it and/or modify
                         it under the terms of the GNU Affero General Public License version 3

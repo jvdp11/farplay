@@ -36,7 +36,7 @@ Pane {
         {
             root.initialAsk = true;
             if(Chiaki.settings.addSteamShortcutAsk && (typeof Chiaki.createSteamShortcut === "function"))
-                root.showRemindDialog(qsTr("Add chiaki-ng to Steam?"), qsTr("This adds chiaki-ng to your Steam library with artwork and a controller layout,\nor updates the entry if it is already there.") + "\n\n" + qsTr("You can do this later with Steam Shortcut on the main screen."), false, () => root.showSteamShortcutDialog(true));
+                root.showRemindDialog(qsTr("Add Farplay to Steam?"), qsTr("This adds Farplay to your Steam library with artwork and a controller layout,\nor updates the entry if it is already there.") + "\n\n" + qsTr("You can do this later with Steam Shortcut on the main screen."), false, () => root.showSteamShortcutDialog(true));
             else if(Chiaki.settings.remotePlayAsk)
             {
                 if(!Chiaki.settings.psnRefreshToken || !Chiaki.settings.psnAuthToken || !Chiaki.settings.psnAuthTokenExpiry || !Chiaki.settings.psnAccountId)
@@ -243,7 +243,7 @@ Pane {
             spacing: Math.round(6 * consolePane.u)
 
             Label {
-                text: "chiaki-ng"
+                text: "Farplay"
                 font.pixelSize: Math.round(22 * consolePane.u)
                 font.bold: true
             }
@@ -422,7 +422,7 @@ Pane {
                 if (!modelData.registered && modelData.duid && modelData.discovered)
                     return qsTr("You are signed in to PSN, so this console registers without a code. Choose Register and confirm.");
                 if (!modelData.registered && !modelData.duid)
-                    return qsTr("Register this console once to pair it with chiaki-ng. You need the 8-digit code from its Settings, under System, Remote Play, Link Device.");
+                    return qsTr("Register this console once to pair it with Farplay. You need the 8-digit code from its Settings, under System, Remote Play, Link Device.");
                 if (canWake)
                     return qsTr("Connect to wake it and start playing, or wake it now and connect later.");
                 if (standby)

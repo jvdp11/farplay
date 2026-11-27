@@ -13,7 +13,7 @@ DialogView {
     property bool succeeded: false
     property bool fromReminder
     title: qsTr("Add to Steam")
-    description: qsTr("Adds chiaki-ng to your Steam library as a non-Steam game, with artwork and a controller layout, so you can start it from Steam or Big Picture. Steam needs a restart afterwards.")
+    description: qsTr("Adds Farplay to your Steam library as a non-Steam game, with artwork and a controller layout, so you can start it from Steam or Big Picture. Steam needs a restart afterwards.")
     buttonText: qsTr("Add")
     buttonEnabled: name.text.trim() && !opening
     function close() {
@@ -68,7 +68,7 @@ DialogView {
                 id: name
                 help: qsTr("What the entry is called in your Steam library.")
                 Layout.preferredWidth: 400
-                text: Chiaki.settings.currentProfile ? qsTr("chiaki-ng ") + Chiaki.settings.currentProfile: qsTr("chiaki-ng")
+                text: Chiaki.settings.currentProfile ? qsTr("Farplay ") + Chiaki.settings.currentProfile: qsTr("Farplay")
                 firstInFocusChain: true
             }
 
@@ -79,7 +79,7 @@ DialogView {
 
             C.TextField {
                 id: options
-                help: qsTr("Extra arguments Steam passes to chiaki-ng, such as a profile. Usually left as it is.")
+                help: qsTr("Extra arguments Steam passes to Farplay, such as a profile. Usually left as it is.")
                 text: Chiaki.settings.currentProfile ? qsTr("--profile=") + Chiaki.settings.currentProfile : ""
                 Layout.preferredWidth: 400
             }

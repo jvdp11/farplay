@@ -9,7 +9,7 @@ import "controls" as C
 
 DialogView {
 
-    description: qsTr("Profiles keep separate settings and registered consoles, for example one per person. Switching restarts chiaki-ng with the chosen profile.")
+    description: qsTr("Profiles keep separate settings and registered consoles, for example one per person. Switching restarts Farplay with the chosen profile.")
     buttonText: {
         if(deleteBox.visible && deleteBox.checked)
             qsTr("Delete Profile")

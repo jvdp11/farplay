@@ -18,7 +18,7 @@ DialogView {
         else
             qsTr("Sign in to PSN")
     }
-    description: qsTr("Signing in lets you register consoles without a code and play away from home without port forwarding. You sign in on PlayStation's own page; chiaki-ng only keeps the token it hands back.")
+    description: qsTr("Signing in lets you register consoles without a code and play away from home without port forwarding. You sign in on PlayStation's own page; Farplay only keeps the token it hands back.")
     buttonText: qsTr("Finish")
     buttonEnabled: url.text.trim()
     buttonVisible: false

@@ -11,7 +11,7 @@ DialogView {
     property bool ps5: true
     property alias host: hostField.text
     title: qsTr("Register Console")
-    description: ps5 ? qsTr("Pairs chiaki-ng with your console, once. On the PS5, open Settings, System, Remote Play, Link Device to get the 8-digit code. It is valid for five minutes.") : qsTr("Pairs chiaki-ng with your console, once. On the PS4, open Settings, Remote Play Connection Settings, Add Device to get the 8-digit code. It is valid for five minutes.")
+    description: ps5 ? qsTr("Pairs Farplay with your console, once. On the PS5, open Settings, System, Remote Play, Link Device to get the 8-digit code. It is valid for five minutes.") : qsTr("Pairs Farplay with your console, once. On the PS4, open Settings, Remote Play Connection Settings, Add Device to get the 8-digit code. It is valid for five minutes.")
     buttonText: qsTr("Register")
     buttonEnabled: hostField.text.trim() && pin.acceptableInput && cpin.acceptableInput && (!onlineId.visible || onlineId.text.trim()) && (!accountId.visible || accountId.text.trim())
     StackView.onActivated: {
@@ -117,7 +117,7 @@ DialogView {
 
                 C.Button {
                     id: loginButton
-                    help: qsTr("Sign in to PlayStation in a browser to fetch your account ID. chiaki-ng never sees your password.")
+                    help: qsTr("Sign in to PlayStation in a browser to fetch your account ID. Farplay never sees your password.")
                     anchors {
                         left: parent.right
                         verticalCenter: parent.verticalCenter
@@ -180,7 +180,7 @@ DialogView {
 
             C.TextField {
                 id: cpin
-                help: qsTr("Only if your console account asks for a 4-digit PIN at sign-in. chiaki-ng then enters it for you.")
+                help: qsTr("Only if your console account asks for a 4-digit PIN at sign-in. Farplay then enters it for you.")
                 echoMode: Chiaki.settings.streamerMode ? TextInput.Password : TextInput.Normal
                 validator: RegularExpressionValidator { regularExpression: /^$|[0-9]{4}/ }
                 Layout.preferredWidth: 400

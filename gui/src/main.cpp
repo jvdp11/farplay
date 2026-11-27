@@ -13,6 +13,9 @@
 int real_main(int argc, char *argv[]);
 int main(int argc, char *argv[]) { return real_main(argc, argv); }
 
+#include <QDir>
+#include <QFile>
+#include <QStandardPaths>
 #include "guiwatchdog.h"
 #include <streamsession.h>
 #include <settings.h>
@@ -65,6 +68,28 @@ static const QMap<QString, CLICommand> cli_commands = {
 int RunStream(QGuiApplication &app, const StreamSessionConnectInfo &connect_info);
 int RunMain(QGuiApplication &app, Settings *settings, bool exit_app_on_stream_exit);
 
+// Farplay grew out of chiaki-ng and reads the same settings. The first time
+// it runs it takes a copy of what chiaki-ng had (sign-in, registered consoles,
+// preferences, profiles) and leaves the originals alone.
+static void adoptChiakiSettings()
+{
+	const QString base = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+	const QDir from(base + "/Chiaki");
+	QDir to(base + "/Farplay");
+	if(to.exists() || !from.exists())
+		return;
+	to.mkpath(".");
+	const QStringList names = from.entryList(QDir::Files);
+	for(const QString &name : names)
+	{
+		QString copy = name;
+		if(copy.startsWith("Chiaki"))
+			copy.replace(0, 6, "Farplay");
+		QFile::copy(from.filePath(name), to.filePath(copy));
+	}
+}
+
+
 int real_main(int argc, char *argv[])
 {
 	qRegisterMetaType<DiscoveryHost>();
@@ -74,10 +99,11 @@ int real_main(int argc, char *argv[])
 	qRegisterMetaType<ChiakiRegistEventType>();
 	qRegisterMetaType<ChiakiLogLevel>();
 
-	QGuiApplication::setOrganizationName("Chiaki");
-	QGuiApplication::setApplicationName("Chiaki");
+	QGuiApplication::setOrganizationName("Farplay");
+	QGuiApplication::setApplicationName("Farplay");
+	adoptChiakiSettings();
 	QGuiApplication::setApplicationVersion(CHIAKI_VERSION);
-	QGuiApplication::setApplicationDisplayName("chiaki-ng");
+	QGuiApplication::setApplicationDisplayName("Farplay");
 #if defined(Q_OS_MACOS)
 	// Use a plain CAMetalLayer for Vulkan windows. Qt's own layer presents in step with each
 	// live resize, but our swapchain presents from the render thread, so every resize step
@@ -98,7 +124,7 @@ int real_main(int argc, char *argv[])
 		QGuiApplication::setDesktopFileName(qEnvironmentVariable("FLATPAK_ID"));
 	else
 #endif
-		QGuiApplication::setDesktopFileName("chiaki-ng");
+		QGuiApplication::setDesktopFileName("farplay");
 
 	qputenv("QTWEBENGINE_CHROMIUM_FLAGS", "--disable-gpu");
 #if defined(Q_OS_WIN)
@@ -148,7 +174,7 @@ int real_main(int argc, char *argv[])
 #ifdef Q_OS_MACOS
 	QGuiApplication::setWindowIcon(QIcon(":/icons/chiaking_macos.svg"));
 #else
-	QGuiApplication::setWindowIcon(QIcon(":/icons/chiaking.svg"));
+	QGuiApplication::setWindowIcon(QIcon(":/icons/farplay.svg"));
 #endif
 
 	QCommandLineParser parser;
@@ -206,7 +232,7 @@ int real_main(int argc, char *argv[])
 		settings.SetCurrentProfile(parser.value(profile_option));
 	Settings alt_settings(parser.isSet(profile_option) ? "" : settings.GetCurrentProfile());
 	if(!settings.GetCurrentProfile().isEmpty())
-		QGuiApplication::setApplicationDisplayName(QString("chiaki-ng:%1").arg(settings.GetCurrentProfile()));
+		QGuiApplication::setApplicationDisplayName(QString("Farplay:%1").arg(settings.GetCurrentProfile()));
 	bool use_alt_settings = false;
 	if(!parser.isSet(profile_option))
 		use_alt_settings = true;

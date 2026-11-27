@@ -98,6 +98,8 @@ add_executable(chiaki WIN32
 		${SOURCE_FILES}
 )
 target_include_directories(chiaki PRIVATE include)
+# The program is Farplay; the target keeps its upstream name so merges stay simple.
+set_target_properties(chiaki PROPERTIES OUTPUT_NAME farplay)
 # The menu backdrop is a fragment shader, compiled for every graphics API Qt can use.
 qt_add_shaders(chiaki "chiaki_shaders"
 	PREFIX "/shaders"
@@ -166,6 +168,5 @@ set_target_properties(chiaki PROPERTIES
 install(TARGETS chiaki
 		RUNTIME DESTINATION bin
 		BUNDLE DESTINATION bin)
-install(FILES chiaking.desktop DESTINATION share/applications)
-install(FILES chiaking.png DESTINATION share/icons/hicolor/512x512/apps)
-install(FILES io.github.streetpea.Chiaki4deck.appdata.xml DESTINATION share/metainfo)
+install(FILES farplay.desktop DESTINATION share/applications)
+install(FILES res/farplay.svg DESTINATION share/icons/hicolor/scalable/apps)

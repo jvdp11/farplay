@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Farplay
+Comment=Play your PlayStation from another screen
+Exec=farplay
+Icon=farplay
+StartupWMClass=farplay
+Categories=Game;Network;RemoteAccess;
