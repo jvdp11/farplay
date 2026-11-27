@@ -2418,7 +2418,7 @@ void StreamSession::Event(ChiakiEvent *event)
 			emit ConnectedChanged();
 			break;
 		case CHIAKI_EVENT_QUIT:
-			if(!connected && !holepunch_session && chiaki_quit_reason_is_error(event->quit.reason) && connect_timer.elapsed() < SESSION_RETRY_SECONDS * 1000)
+			if(!connected && !holepunch_session && chiaki_quit_reason_is_retriable(event->quit.reason) && connect_timer.elapsed() < SESSION_RETRY_SECONDS * 1000)
 			{
 				// A second between tries; without the factor this fired every 6 ms
 				// and hammered a console that was refusing the connection.

@@ -304,9 +304,15 @@ CHIAKI_EXPORT void chiaki_session_fini(ChiakiSession *session)
 
 CHIAKI_EXPORT ChiakiErrorCode chiaki_session_start(ChiakiSession *session)
 {
+	// Starting again after a failed attempt: that thread has sent its quit
+	// event and is at most still returning.
+	if(session->session_thread_started)
+		chiaki_thread_join(&session->session_thread, NULL);
+	session->session_thread_started = false;
 	ChiakiErrorCode err = chiaki_thread_create(&session->session_thread, session_thread_func, session);
 	if(err != CHIAKI_ERR_SUCCESS)
 		return err;
+	session->session_thread_started = true;
 	chiaki_thread_set_name(&session->session_thread, "Chiaki Session");
 	return err;
 }
@@ -328,6 +334,7 @@ CHIAKI_EXPORT ChiakiErrorCode chiaki_session_stop(ChiakiSession *session)
 
 CHIAKI_EXPORT ChiakiErrorCode chiaki_session_join(ChiakiSession *session)
 {
+	session->session_thread_started = false;
 	return chiaki_thread_join(&session->session_thread, NULL);
 }
 
@@ -433,6 +440,12 @@ static void *session_thread_func(void *arg)
 	chiaki_thread_set_affinity(CHIAKI_THREAD_NAME_SESSION);
 
 	chiaki_mutex_lock(&session->state_mutex);
+
+	// A session whose request failed may be started again, and must not carry
+	// the reason of that failure into this attempt.
+	session->quit_reason = CHIAKI_QUIT_REASON_NONE;
+	free(session->quit_reason_str);
+	session->quit_reason_str = NULL;
 
 #define QUIT(quit_label) do { \
 	chiaki_mutex_unlock(&session->state_mutex); \

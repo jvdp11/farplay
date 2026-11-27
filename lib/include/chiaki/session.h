@@ -116,6 +116,20 @@ static inline bool chiaki_quit_reason_is_error(ChiakiQuitReason reason)
 	return reason != CHIAKI_QUIT_REASON_STOPPED && reason != CHIAKI_QUIT_REASON_STREAM_CONNECTION_REMOTE_SHUTDOWN;
 }
 
+/**
+ * Whether starting the same session again can get further than last time.
+ * That holds only while the session request was what failed: once ctrl has
+ * been started and stopped, the session is spent and another start would
+ * make one more request to the console only to fail right after it.
+ */
+static inline bool chiaki_quit_reason_is_retriable(ChiakiQuitReason reason)
+{
+	return reason == CHIAKI_QUIT_REASON_SESSION_REQUEST_UNKNOWN
+		|| reason == CHIAKI_QUIT_REASON_SESSION_REQUEST_CONNECTION_REFUSED
+		|| reason == CHIAKI_QUIT_REASON_SESSION_REQUEST_RP_IN_USE
+		|| reason == CHIAKI_QUIT_REASON_SESSION_REQUEST_RP_CRASH;
+}
+
 typedef struct chiaki_quit_event_t
 {
 	ChiakiQuitReason reason;
@@ -253,6 +267,7 @@ typedef struct chiaki_session_t
 	ChiakiCtrlDisplaySink display_sink;
 
 	ChiakiThread session_thread;
+	bool session_thread_started;
 
 	ChiakiCond state_cond;
 	ChiakiMutex state_mutex;
