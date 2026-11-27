@@ -6,6 +6,7 @@
     <file>AmbientBackground.qml</file>
     <file>StreamView.qml</file>
     <file>StreamMenuWindow.qml</file>
+    <file>StreamMenu.qml</file>
     <file>ConfirmDialog.qml</file>
     <file>RemindDialog.qml</file>
     <file>DialogView.qml</file>
@@ -27,6 +28,8 @@
     <file>controls/KeyHint.qml</file>
     <file>controls/Avatar.qml</file>
     <file>controls/SectionButton.qml</file>
+    <file>controls/MenuChip.qml</file>
+    <file>controls/MenuDial.qml</file>
     <file>controls/Button.qml</file>
     <file>controls/CheckBox.qml</file>
     <file>controls/ComboBox.qml</file>

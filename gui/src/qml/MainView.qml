@@ -26,6 +26,10 @@ Pane {
                 root.showRegistDialog("192.168.1.50", true);
             else if (lookView === "manual" || lookView === "combo")
                 root.showManualHostDialog();
+            else if (lookView === "wait")
+                stack.replace(stack.get(0), autoConnectViewComponent, {}, StackView.Immediate);
+            else if (lookView === "psn")
+                root.showPsnView();
             return;
         }
         if(!Chiaki.autoConnect && !root.initialAsk && !Chiaki.window.directStream)
@@ -88,6 +92,30 @@ Pane {
         interval: 4000
         running: lookView === "pad:next"
         onTriggered: consolePane.moveConsole(1)
+    }
+    // CHIAKI_NG_LOOK=menu shows the stream menu over the home screen, with
+    // the focus on the volume and zoom switched on after a moment.
+    Loader {
+        id: lookMenu
+        active: lookView.startsWith("menu")
+        z: 10
+        anchors {
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+        }
+        height: Math.round(158 * root.ui)
+        source: "StreamMenu.qml"
+        onLoaded: item.initialFocusItem.forceActiveFocus(Qt.TabFocusReason)
+
+        Timer {
+            interval: 2500
+            running: lookView === "menu:zoom"
+            onTriggered: {
+                Chiaki.window.videoMode = ChiakiWindow.VideoMode.Zoom;
+                lookMenu.item.initialFocusItem.KeyNavigation.right.forceActiveFocus(Qt.TabFocusReason);
+            }
+        }
     }
     onVisibleHostsChanged: enterZone(visibleHosts === 0 ? "actions" : "row")
     Component.onCompleted: enterZone("row")
