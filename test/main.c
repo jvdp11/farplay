@@ -13,6 +13,8 @@ extern MunitTest tests_gkcrypt[];
 extern MunitTest tests_takion[];
 extern MunitTest tests_fec[];
 extern MunitTest tests_regist[];
+extern MunitTest tests_discovery_service[];
+extern MunitTest tests_netquality[];
 #ifndef CHIAKI_LIB_ENABLE_MBEDTLS
 extern MunitTest tests_aia[];
 #endif
@@ -88,6 +90,20 @@ static MunitSuite suites[] = {
 	{
 		"/regist",
 		tests_regist,
+		NULL,
+		1,
+		MUNIT_SUITE_OPTION_NONE
+	},
+	{
+		"/discovery_service",
+		tests_discovery_service,
+		NULL,
+		1,
+		MUNIT_SUITE_OPTION_NONE
+	},
+	{
+		"/netquality",
+		tests_netquality,
 		NULL,
 		1,
 		MUNIT_SUITE_OPTION_NONE

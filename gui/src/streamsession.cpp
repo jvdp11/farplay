@@ -288,11 +288,20 @@ StreamSessionConnectInfo::StreamSessionConnectInfo(
 	audio_volume = settings->GetAudioVolume();
 	log_file = CreateLogFilename();
 	// local connection
-	if(duid.isEmpty() && isLocalAddress(host))
+	const bool local = duid.isEmpty() && isLocalAddress(host);
+	if(local)
 		video_profile = chiaki_target_is_ps5(target) ? settings->GetVideoProfileLocalPS5(): settings->GetVideoProfileLocalPS4();
 	// remote connection
 	else
 		video_profile = chiaki_target_is_ps5(target) ? settings->GetVideoProfileRemotePS5(): settings->GetVideoProfileRemotePS4();
+	// Automatic quality treats that profile as the most to ask for. What a
+	// console's connection has shown to carry is remembered apart for local
+	// and remote, as the two have little in common.
+	video_profile_auto = settings->GetAutoQualityEnabled();
+	auto_quality_key = QString::fromLatin1(local ? "local_" : "remote_")
+		+ QString::fromLatin1((nickname.isEmpty() ? host : nickname).toUtf8().toHex());
+	video_profile_auto_bitrate_limit = video_profile_auto ? settings->GetAutoQualityBitrateLimit(auto_quality_key) : 0;
+	packet_loss_adaptive = settings->GetPacketLossAdaptiveEnabled();
 	this->target = target;
 	this->nickname = std::move(nickname);
 	this->host = std::move(host);
@@ -478,6 +487,14 @@ StreamSession::StreamSession(const StreamSessionConnectInfo &connect_info, QObje
 	chiaki_connect_info.enable_idr_on_fec_failure = connect_info.enable_idr_on_fec_failure;
 	chiaki_connect_info.enable_dualsense = connect_info.enable_dualsense;
 	chiaki_connect_info.packet_loss_max = connect_info.packet_loss_max;
+	chiaki_connect_info.packet_loss_adaptive = connect_info.packet_loss_adaptive;
+	chiaki_connect_info.video_profile_auto = connect_info.video_profile_auto;
+	chiaki_connect_info.video_profile_auto_bitrate_limit = connect_info.video_profile_auto_bitrate_limit;
+	settings = connect_info.settings;
+	video_profile_auto = connect_info.video_profile_auto;
+	video_profile_auto_bitrate_limit = connect_info.video_profile_auto_bitrate_limit;
+	bitrate_wanted = connect_info.video_profile.bitrate;
+	auto_quality_key = connect_info.auto_quality_key;
 	chiaki_connect_info.auto_regist = connect_info.auto_regist;
 	chiaki_connect_info.audio_video_disabled = connect_info.audio_video_disabled;
 
@@ -699,6 +716,7 @@ StreamSession::StreamSession(const StreamSessionConnectInfo &connect_info, QObje
 			average_packet_loss = packet_loss;
 			emit AveragePacketLossChanged();
 		}
+		UpdateNetworkInfo();
 		if(session.stream_connection.video_receiver)
 		{
 			int32_t total = chiaki_video_receiver_get_frames_lost_total(session.stream_connection.video_receiver);
@@ -746,6 +764,7 @@ StreamSession::~StreamSession()
 		chiaki_session_stop(&session);
 		chiaki_session_join(&session);
 	}
+	RememberAutoQuality();
 	chiaki_session_fini(&session);
 	chiaki_opus_decoder_fini(&opus_decoder);
 	chiaki_opus_encoder_fini(&opus_encoder);
@@ -819,6 +838,52 @@ StreamSession::~StreamSession()
 		}
 	}
 #endif
+}
+
+// The session and its threads write what is read here without a lock, as with
+// the packet loss beside it: plain numbers, shown to the user and no more.
+void StreamSession::UpdateNetworkInfo()
+{
+	NetworkInfo info;
+	if(session.network_measured)
+	{
+		info.rtt_ms = session.rtt_us / 1000.0;
+		info.mtu_in = session.mtu_in;
+		info.mtu_out = session.mtu_out;
+		info.path_suspicious = session.network_path_suspicious;
+	}
+	if(connected)
+	{
+		info.width = session.connect_info.video_profile.width;
+		info.height = session.connect_info.video_profile.height;
+		info.bitrate = session.connect_info.video_profile.bitrate;
+		info.auto_lowered = session.video_profile_auto_lowered;
+		info.sustained_loss = session.stream_connection.congestion_control.loss_monitor.degraded;
+		info.console_target_bitrate = session.stream_connection.target_bitrate;
+	}
+	if(info == network_info)
+		return;
+	network_info = info;
+	emit NetworkInfoChanged();
+}
+
+// With automatic quality on, keep for the next session with this console what
+// this one showed of the bitrate its connection carries.
+void StreamSession::RememberAutoQuality()
+{
+	if(!video_profile_auto || !settings || auto_quality_key.isEmpty() || !stream_timer.isValid())
+		return;
+	const ChiakiLossMonitor &monitor = session.stream_connection.congestion_control.loss_monitor;
+	const uint64_t session_ms = stream_timer.elapsed();
+	const uint64_t degraded_ms = monitor.degraded_intervals * 200; // one interval of congestion control each
+	const unsigned int bitrate_used = session.connect_info.video_profile.bitrate;
+	const unsigned int limit = chiaki_auto_quality_learn(video_profile_auto_bitrate_limit, bitrate_used, bitrate_wanted, session_ms, degraded_ms);
+	if(limit == video_profile_auto_bitrate_limit)
+		return;
+	// The session log is closed by now.
+	qInfo("Automatic quality: %llu s of %llu s with sustained packet loss at %u kbps, bitrate limit for next time %u kbps (was %u, 0 is none)",
+		(unsigned long long)(degraded_ms / 1000), (unsigned long long)(session_ms / 1000), bitrate_used, limit, video_profile_auto_bitrate_limit);
+	settings->SetAutoQualityBitrateLimit(auto_quality_key, limit);
 }
 
 void StreamSession::Start()
@@ -2413,12 +2478,13 @@ void StreamSession::Event(ChiakiEvent *event)
 	switch(event->type)
 	{
 		case CHIAKI_EVENT_CONNECTED:
+			stream_timer.start();
 			connect_timer.invalidate();
 			connected = true;
 			emit ConnectedChanged();
 			break;
 		case CHIAKI_EVENT_QUIT:
-			if(!connected && !holepunch_session && chiaki_quit_reason_is_error(event->quit.reason) && connect_timer.elapsed() < SESSION_RETRY_SECONDS * 1000)
+			if(!connected && !holepunch_session && chiaki_quit_reason_is_retriable(event->quit.reason) && connect_timer.elapsed() < SESSION_RETRY_SECONDS * 1000)
 			{
 				// A second between tries; without the factor this fired every 6 ms
 				// and hammered a console that was refusing the connection.

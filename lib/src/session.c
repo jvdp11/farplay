@@ -6,6 +6,7 @@
 #include <chiaki/http.h>
 #include <chiaki/base64.h>
 #include <chiaki/random.h>
+#include <chiaki/netquality.h>
 
 #include <stdlib.h>
 #include <string.h>
@@ -264,6 +265,9 @@ CHIAKI_EXPORT ChiakiErrorCode chiaki_session_init(ChiakiSession *session, Chiaki
 	session->connect_info.enable_keyboard = connect_info->enable_keyboard;
 	session->connect_info.enable_dualsense = connect_info->enable_dualsense;
 	session->connect_info.enable_idr_on_fec_failure = connect_info->enable_idr_on_fec_failure;
+	session->connect_info.packet_loss_adaptive = connect_info->packet_loss_adaptive;
+	session->connect_info.video_profile_auto = connect_info->video_profile_auto;
+	session->connect_info.video_profile_auto_bitrate_limit = connect_info->video_profile_auto_bitrate_limit;
 
 	return CHIAKI_ERR_SUCCESS;
 
@@ -304,9 +308,15 @@ CHIAKI_EXPORT void chiaki_session_fini(ChiakiSession *session)
 
 CHIAKI_EXPORT ChiakiErrorCode chiaki_session_start(ChiakiSession *session)
 {
+	// Starting again after a failed attempt: that thread has sent its quit
+	// event and is at most still returning.
+	if(session->session_thread_started)
+		chiaki_thread_join(&session->session_thread, NULL);
+	session->session_thread_started = false;
 	ChiakiErrorCode err = chiaki_thread_create(&session->session_thread, session_thread_func, session);
 	if(err != CHIAKI_ERR_SUCCESS)
 		return err;
+	session->session_thread_started = true;
 	chiaki_thread_set_name(&session->session_thread, "Chiaki Session");
 	return err;
 }
@@ -328,6 +338,7 @@ CHIAKI_EXPORT ChiakiErrorCode chiaki_session_stop(ChiakiSession *session)
 
 CHIAKI_EXPORT ChiakiErrorCode chiaki_session_join(ChiakiSession *session)
 {
+	session->session_thread_started = false;
 	return chiaki_thread_join(&session->session_thread, NULL);
 }
 
@@ -427,12 +438,77 @@ static bool session_check_state_pred_regist(void *user)
 
 #define ENABLE_SENKUSHA
 
+/**
+ * Look at what Senkusha measured before the stream is asked for with it:
+ * warn about a local console reached by a detour, and in automatic mode
+ * lower the video profile to what the connection suits.
+ */
+static void session_check_network(ChiakiSession *session)
+{
+	session->network_path_suspicious = false;
+	session->video_profile_auto_lowered = false;
+
+	struct addrinfo *ai = session->connect_info.host_addrinfo_selected;
+	bool local = false;
+	if(ai && ai->ai_addr && ai->ai_family == AF_INET)
+		local = chiaki_netquality_addr_is_local((const uint8_t *)&((struct sockaddr_in *)ai->ai_addr)->sin_addr, 4);
+	else if(ai && ai->ai_addr && ai->ai_family == AF_INET6)
+		local = chiaki_netquality_addr_is_local((const uint8_t *)&((struct sockaddr_in6 *)ai->ai_addr)->sin6_addr, 16);
+
+	if(session->network_measured && local && !session->rudp
+		&& chiaki_netquality_local_path_suspicious(session->rtt_us, session->mtu_in, session->mtu_out))
+	{
+		session->network_path_suspicious = true;
+		CHIAKI_LOGW(session->log, "The console is on a local address, but the connection to it doesn't look local: "
+			"MTU %u in / %u out (a local network has %u), round trip %.1f ms. "
+			"Traffic to the console is probably routed through a VPN or tunnel, which costs quality. Check the route to %s.",
+			(unsigned int)session->mtu_in, (unsigned int)session->mtu_out, (unsigned int)CHIAKI_NETQUALITY_MTU_FULL,
+			(double)session->rtt_us / 1000.0, session->connect_info.hostname);
+	}
+
+	if(!session->connect_info.video_profile_auto || (session->connect_info.disable_audio_video & CHIAKI_VIDEO_DISABLED))
+		return;
+
+	ChiakiAutoQualityInput input = { 0 };
+	if(session->network_measured)
+	{
+		input.rtt_us = session->rtt_us;
+		input.mtu_in = session->mtu_in;
+		input.mtu_out = session->mtu_out;
+	}
+	input.bitrate_limit = session->connect_info.video_profile_auto_bitrate_limit;
+	ChiakiConnectVideoProfile *profile = &session->connect_info.video_profile;
+	unsigned int width = profile->width;
+	unsigned int height = profile->height;
+	unsigned int bitrate = profile->bitrate;
+	if(!chiaki_auto_quality_pick(&input, &width, &height, &bitrate))
+	{
+		CHIAKI_LOGI(session->log, "Automatic quality keeps %ux%u at %u kbps (round trip %.1f ms, MTU %u in / %u out, remembered limit %u kbps)",
+			profile->width, profile->height, profile->bitrate,
+			(double)input.rtt_us / 1000.0, (unsigned int)input.mtu_in, (unsigned int)input.mtu_out, (unsigned int)input.bitrate_limit);
+		return;
+	}
+	CHIAKI_LOGI(session->log, "Automatic quality lowers %ux%u at %u kbps to %ux%u at %u kbps (round trip %.1f ms, MTU %u in / %u out, remembered limit %u kbps)",
+		profile->width, profile->height, profile->bitrate, width, height, bitrate,
+		(double)input.rtt_us / 1000.0, (unsigned int)input.mtu_in, (unsigned int)input.mtu_out, (unsigned int)input.bitrate_limit);
+	profile->width = width;
+	profile->height = height;
+	profile->bitrate = bitrate;
+	session->video_profile_auto_lowered = true;
+}
+
 static void *session_thread_func(void *arg)
 {
 	ChiakiSession *session = (ChiakiSession *)arg;
 	chiaki_thread_set_affinity(CHIAKI_THREAD_NAME_SESSION);
 
 	chiaki_mutex_lock(&session->state_mutex);
+
+	// A session whose request failed may be started again, and must not carry
+	// the reason of that failure into this attempt.
+	session->quit_reason = CHIAKI_QUIT_REASON_NONE;
+	free(session->quit_reason_str);
+	session->quit_reason_str = NULL;
 
 #define QUIT(quit_label) do { \
 	chiaki_mutex_unlock(&session->state_mutex); \
@@ -633,7 +709,10 @@ ctrl_failed:
 	}
 
 	if(err == CHIAKI_ERR_SUCCESS)
+	{
 		CHIAKI_LOGI(session->log, "Senkusha completed successfully");
+		session->network_measured = true;
+	}
 	else if(err == CHIAKI_ERR_CANCELED)
 		QUIT(quit_ctrl);
 	else
@@ -645,6 +724,7 @@ ctrl_failed:
 		session->dontfrag = false;
 	}
 #endif
+	session_check_network(session);
 	if(session->rudp)
 	{
 		ChiakiErrorCode err;

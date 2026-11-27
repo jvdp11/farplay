@@ -271,6 +271,28 @@ void QmlSettings::setIDROnFECFailureEnabled(bool enabled)
     emit iDROnFECFailureEnabledChanged();
 }
 
+bool QmlSettings::autoQualityEnabled() const
+{
+    return settings->GetAutoQualityEnabled();
+}
+
+void QmlSettings::setAutoQualityEnabled(bool enabled)
+{
+    settings->SetAutoQualityEnabled(enabled);
+    emit autoQualityEnabledChanged();
+}
+
+bool QmlSettings::packetLossAdaptiveEnabled() const
+{
+    return settings->GetPacketLossAdaptiveEnabled();
+}
+
+void QmlSettings::setPacketLossAdaptiveEnabled(bool enabled)
+{
+    settings->SetPacketLossAdaptiveEnabled(enabled);
+    emit packetLossAdaptiveEnabledChanged();
+}
+
 #ifdef CHIAKI_GUI_ENABLE_STEAMDECK_NATIVE
 bool QmlSettings::steamDeckHaptics() const
 {
@@ -2004,6 +2026,8 @@ void QmlSettings::refreshAllKeys()
     emit keyboardEnabledChanged();
     emit dpadTouchEnabledChanged();
     emit iDROnFECFailureEnabledChanged();
+    emit autoQualityEnabledChanged();
+    emit packetLossAdaptiveEnabledChanged();
     emit dpadTouchIncrementChanged();
     emit dpadTouchShortcut1Changed();
     emit dpadTouchShortcut2Changed();

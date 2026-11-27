@@ -89,6 +89,9 @@ typedef struct chiaki_connect_info_t
 	uint8_t psn_account_id[CHIAKI_PSN_ACCOUNT_ID_SIZE];
 	double packet_loss_max;
 	bool enable_idr_on_fec_failure;
+	bool packet_loss_adaptive; // Report sustained packet loss in full, above packet_loss_max.
+	bool video_profile_auto; // Lower resolution and bitrate of video_profile to what the measured connection suits, see netquality.h.
+	uint32_t video_profile_auto_bitrate_limit; // in kbps, for video_profile_auto, 0 for none
 } ChiakiConnectInfo;
 
 
@@ -114,6 +117,20 @@ CHIAKI_EXPORT const char *chiaki_quit_reason_string(ChiakiQuitReason reason);
 static inline bool chiaki_quit_reason_is_error(ChiakiQuitReason reason)
 {
 	return reason != CHIAKI_QUIT_REASON_STOPPED && reason != CHIAKI_QUIT_REASON_STREAM_CONNECTION_REMOTE_SHUTDOWN;
+}
+
+/**
+ * Whether starting the same session again can get further than last time.
+ * That holds only while the session request was what failed: once ctrl has
+ * been started and stopped, the session is spent and another start would
+ * make one more request to the console only to fail right after it.
+ */
+static inline bool chiaki_quit_reason_is_retriable(ChiakiQuitReason reason)
+{
+	return reason == CHIAKI_QUIT_REASON_SESSION_REQUEST_UNKNOWN
+		|| reason == CHIAKI_QUIT_REASON_SESSION_REQUEST_CONNECTION_REFUSED
+		|| reason == CHIAKI_QUIT_REASON_SESSION_REQUEST_RP_IN_USE
+		|| reason == CHIAKI_QUIT_REASON_SESSION_REQUEST_RP_CRASH;
 }
 
 typedef struct chiaki_quit_event_t
@@ -227,7 +244,16 @@ typedef struct chiaki_session_t
 		bool enable_dualsense;
 		uint8_t psn_account_id[CHIAKI_PSN_ACCOUNT_ID_SIZE];
 		bool enable_idr_on_fec_failure;
+		bool packet_loss_adaptive;
+		bool video_profile_auto;
+		uint32_t video_profile_auto_bitrate_limit;
 	} connect_info;
+
+	// Set once Senkusha has run, right before the stream is asked for.
+	// connect_info.video_profile is what is asked for from then on.
+	bool network_measured; // false if Senkusha failed and mtu and rtt are made up
+	bool network_path_suspicious; // the console is on a local address, but the way there doesn't look local
+	bool video_profile_auto_lowered;
 
 	ChiakiTarget target;
 
@@ -253,6 +279,7 @@ typedef struct chiaki_session_t
 	ChiakiCtrlDisplaySink display_sink;
 
 	ChiakiThread session_thread;
+	bool session_thread_started;
 
 	ChiakiCond state_cond;
 	ChiakiMutex state_mutex;

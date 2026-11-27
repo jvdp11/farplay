@@ -1903,6 +1903,42 @@ DialogView {
 
                         Label {
                             Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                            text: qsTr("Automatic Quality")
+                        }
+
+                        C.CheckBox {
+                            help: qsTr("Measures the connection each time you connect and asks for a lower resolution and bitrate than your stream settings when it looks slow, or when earlier sessions with that console kept losing packets. Never asks for more than your settings.")
+                            checked: Chiaki.settings.autoQualityEnabled
+                            onToggled: Chiaki.settings.autoQualityEnabled = !Chiaki.settings.autoQualityEnabled
+                        }
+
+                        Label {
+                            Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                            text: qsTr("Default: off")
+                            color: theme.muted
+                            font.pixelSize: Math.round(14 * root.ui)
+                        }
+
+                        Label {
+                            Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                            text: qsTr("Report Lasting Packet Loss In Full")
+                        }
+
+                        C.CheckBox {
+                            help: qsTr("Lifts the cap above while packets keep getting lost for seconds, so the console lowers its bitrate to what the connection carries. Single bursts stay capped.")
+                            checked: Chiaki.settings.packetLossAdaptiveEnabled
+                            onToggled: Chiaki.settings.packetLossAdaptiveEnabled = !Chiaki.settings.packetLossAdaptiveEnabled
+                        }
+
+                        Label {
+                            Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                            text: qsTr("Default: off")
+                            color: theme.muted
+                            font.pixelSize: Math.round(14 * root.ui)
+                        }
+
+                        Label {
+                            Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                             text: qsTr("Show Stream Stats While Playing")
                         }
 
