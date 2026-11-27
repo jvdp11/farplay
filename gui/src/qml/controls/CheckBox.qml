@@ -75,7 +75,10 @@ CheckBox {
             break;
         case Qt.Key_Return:
             if (visualFocus) {
+                // toggle() alone changes the switch without telling anyone; most settings
+                // save from onToggled, so the confirm button has to say it was toggled.
                 toggle();
+                toggled();
                 clicked();
             }
             event.accepted = true;

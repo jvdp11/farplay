@@ -25,6 +25,20 @@
   moving through the menus; it can be turned off in the settings.
 - **Steam.** The Steam shortcut button, dialog and reminder are gone.
 
+- **Quality presets.** Best picture, Balanced and Lowest delay set
+  resolution, bitrate, codec and renderer together; the individual
+  settings stay underneath as fine-tuning.
+- **Settings search**, a dot on every setting changed from its default,
+  and Reset This Section.
+- **Controller** as an icon with its battery in the header, a bolt while it
+  charges, and a flyout with connection, power and haptics. Bluetooth is
+  told apart from USB even on a charger.
+- **Smoother stream.** A larger network receive buffer, frames shown as
+  soon as they are decoded in direct mapping, and one render per scene
+  change.
+- The remaining stock-looking dialogs (renderer fine-tuning, controller
+  mapping, PSN sign-in, profile, PIN) share the interface's style.
+
 # Farplay 0.1.0
 
 The first release of Farplay, a fork of chiaki-ng 1.10.1 (plus upstream's
