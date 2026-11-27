@@ -108,14 +108,13 @@ DialogView {
                         Material.roundedScale: root.corner
                         focusPolicy: Qt.NoFocus
                     }
-                    ProgressBar {
+                    C.ProgressBar {
                         id: browserProgresss
-                        Layout.fillHeight: true
+                        Layout.alignment: Qt.AlignVCenter
                         Layout.preferredWidth: 300
                         from: 0
                         to: 100
                         value: webView.web.loadProgress
-                        Material.roundedScale: root.corner
                         focusPolicy: Qt.NoFocus
                     }
                     Button {
@@ -394,7 +393,7 @@ DialogView {
                     contentWidth: logArea.contentWidth
                     contentHeight: logArea.contentHeight
                     flickableDirection: Flickable.AutoFlickIfNeeded
-                    ScrollBar.vertical: ScrollBar {
+                    ScrollBar.vertical: C.ScrollBar {
                         id: logScrollbar
                         policy: ScrollBar.AlwaysOn
                         visible: logFlick.contentHeight > logFlick.implicitHeight

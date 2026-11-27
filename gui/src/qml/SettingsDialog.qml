@@ -378,7 +378,7 @@ DialogView {
                     contentWidth: Math.max(width, generalLayout.width)
                     contentHeight: generalLayout.height
                     flickableDirection: Flickable.AutoFlickIfNeeded
-                    ScrollBar.vertical: ScrollBar {
+                    ScrollBar.vertical: C.ScrollBar {
                         policy: ScrollBar.AlwaysOn
                         visible: generalFlick.contentHeight > generalFlick.height
                     }
@@ -699,7 +699,7 @@ DialogView {
                     contentWidth: Math.max(width, videoGrid.width)
                     contentHeight: videoGrid.height
                     flickableDirection: Flickable.AutoFlickIfNeeded
-                    ScrollBar.vertical: ScrollBar {
+                    ScrollBar.vertical: C.ScrollBar {
                         policy: ScrollBar.AlwaysOn
                         visible: videoFlick.contentHeight > videoFlick.height
                     }
@@ -1082,7 +1082,7 @@ DialogView {
                     contentWidth: Math.max(width, streamGrid.width)
                     contentHeight: streamGrid.height
                     flickableDirection: Flickable.AutoFlickIfNeeded
-                    ScrollBar.vertical: ScrollBar {
+                    ScrollBar.vertical: C.ScrollBar {
                         policy: ScrollBar.AlwaysOn
                         visible: streamFlick.contentHeight > streamFlick.height
                     }
@@ -1555,7 +1555,7 @@ DialogView {
                     contentWidth: Math.max(width, audiowifigrid.width)
                     contentHeight: audiowifigrid.height
                     flickableDirection: Flickable.AutoFlickIfNeeded
-                    ScrollBar.vertical: ScrollBar {
+                    ScrollBar.vertical: C.ScrollBar {
                         id: audiowifiScrollbar
                         policy: ScrollBar.AlwaysOn
                         visible: audiowifiFlick.contentHeight > audiowifiFlick.height
@@ -1917,7 +1917,7 @@ DialogView {
                     contentWidth: Math.max(width, consolesLayout.width)
                     contentHeight: consolesLayout.height
                     flickableDirection: Flickable.AutoFlickIfNeeded
-                    ScrollBar.vertical: ScrollBar {
+                    ScrollBar.vertical: C.ScrollBar {
                         policy: ScrollBar.AlwaysOn
                         visible: consolesFlick.contentHeight > consolesFlick.height
                     }
@@ -1974,7 +1974,7 @@ DialogView {
                             }
                             keyNavigationEnabled: false
                             width: 700
-                            ScrollBar.vertical: ScrollBar {
+                            ScrollBar.vertical: C.ScrollBar {
                                 id: consolesScrollbar
                                 policy: ScrollBar.AlwaysOn
                                 visible: consolesView.contentHeight > consolesView.height
@@ -2174,7 +2174,7 @@ DialogView {
                             }
                             clip: true
                             width: 500
-                            ScrollBar.vertical: ScrollBar {
+                            ScrollBar.vertical: C.ScrollBar {
                                 id: hiddenConsolesScrollbar
                                 policy: ScrollBar.AlwaysOn
                                 visible: hiddenConsolesView.contentHeight > hiddenConsolesView.height
@@ -2268,7 +2268,7 @@ DialogView {
                         else if (bottom > contentY + height)
                             contentY = bottom - height;
                     }
-                    ScrollBar.vertical: ScrollBar {
+                    ScrollBar.vertical: C.ScrollBar {
                         policy: ScrollBar.AlwaysOn
                         visible: keysFlick.contentHeight > keysFlick.height
                     }
@@ -2603,7 +2603,7 @@ DialogView {
                     contentWidth: Math.max(width, controllersLayout.width)
                     contentHeight: controllersLayout.height
                     flickableDirection: Flickable.AutoFlickIfNeeded
-                    ScrollBar.vertical: ScrollBar {
+                    ScrollBar.vertical: C.ScrollBar {
                         id: controllersScrollbar
                         policy: ScrollBar.AlwaysOn
                         visible: controllersFlick.contentHeight > controllersFlick.height
@@ -2949,7 +2949,7 @@ DialogView {
                     contentWidth: Math.max(width, remoteGrid.width)
                     contentHeight: remoteGrid.y + remoteGrid.height
                     flickableDirection: Flickable.AutoFlickIfNeeded
-                    ScrollBar.vertical: ScrollBar {
+                    ScrollBar.vertical: C.ScrollBar {
                         policy: ScrollBar.AlwaysOn
                         visible: remoteFlick.contentHeight > remoteFlick.height
                     }
@@ -3138,7 +3138,7 @@ DialogView {
                     contentWidth: Math.max(width, configGrid.width)
                     contentHeight: configGrid.y + configGrid.height
                     flickableDirection: Flickable.AutoFlickIfNeeded
-                    ScrollBar.vertical: ScrollBar {
+                    ScrollBar.vertical: C.ScrollBar {
                         policy: ScrollBar.AlwaysOn
                         visible: configFlick.contentHeight > configFlick.height
                     }

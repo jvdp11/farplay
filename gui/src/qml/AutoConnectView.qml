@@ -58,7 +58,7 @@ Rectangle {
             bottom: parent.bottom
         }
 
-        BusyIndicator {
+        C.Spinner {
             id: spinner
             anchors.centerIn: parent
             width: 70

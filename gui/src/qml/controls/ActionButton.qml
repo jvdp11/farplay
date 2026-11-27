@@ -29,7 +29,8 @@ Button {
     bottomInset: 0
     implicitHeight: Math.round(46 * root.ui)
     opacity: enabled ? 1.0 : 0.5
-    scale: focused ? 1.05 : 1.0
+    // Pressing sinks the button a little; the focus lifts it.
+    scale: down ? 0.95 : focused ? 1.05 : 1.0
 
     Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
 

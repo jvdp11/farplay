@@ -33,5 +33,9 @@
     <file>controls/RadioButton.qml</file>
     <file>controls/Slider.qml</file>
     <file>controls/TextField.qml</file>
+    <file>controls/InputField.qml</file>
+    <file>controls/Spinner.qml</file>
+    <file>controls/ScrollBar.qml</file>
+    <file>controls/ProgressBar.qml</file>
   </qresource>
 </RCC>

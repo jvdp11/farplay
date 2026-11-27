@@ -29,6 +29,9 @@ Button {
     rightPadding: Math.round(24 * root.ui)
     implicitHeight: Math.round(44 * root.ui)
     opacity: enabled ? 1.0 : 0.4
+    scale: down ? 0.96 : 1.0
+
+    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
     background: Rectangle {
         radius: height / 2

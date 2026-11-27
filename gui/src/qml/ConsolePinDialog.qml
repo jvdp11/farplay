@@ -32,7 +32,7 @@ DialogView {
                             text: qsTr("Login PIN (4 digits)")
                         }
 
-                        TextField {
+                        C.InputField {
                             id: pin
                             validator: RegularExpressionValidator { regularExpression: /[0-9]{4}/ }
                             echoMode: Chiaki.settings.streamerMode ? TextInput.Password : TextInput.Normal

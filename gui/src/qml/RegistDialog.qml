@@ -255,7 +255,7 @@ DialogView {
                     contentWidth: logArea.contentWidth
                     contentHeight: logArea.contentHeight
                     flickableDirection: Flickable.AutoFlickIfNeeded
-                    ScrollBar.vertical: ScrollBar {
+                    ScrollBar.vertical: C.ScrollBar {
                         id: logScrollbar
                         policy: ScrollBar.AlwaysOn
                         visible: logFlick.contentHeight > logFlick.implicitHeight

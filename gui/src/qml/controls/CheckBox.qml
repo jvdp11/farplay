@@ -21,14 +21,17 @@ CheckBox {
 
         Rectangle {
             readonly property real gap: Math.round(4 * root.ui)
-            width: parent.height - 2 * gap
-            height: width
+            // The knob stretches under the finger and springs across.
+            width: height + (control.down ? Math.round(6 * root.ui) : 0)
+            height: parent.height - 2 * gap
             y: gap
             x: control.checked ? parent.width - width - gap : gap
-            radius: width / 2
+            radius: height / 2
             color: control.checked ? theme.accentForeground : theme.foreground
 
-            Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
+            Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: 140 } }
         }
     }
     // What this control does, shown in the dialog's help line while it has

@@ -158,7 +158,7 @@ Item {
                 bottom: parent.bottom
             }
 
-            BusyIndicator {
+            C.Spinner {
                 id: spinner
                 anchors.centerIn: parent
                 width: 70
@@ -1124,7 +1124,7 @@ Item {
         onRejected: Chiaki.stopSession(false)
         Material.roundedScale: root.corner
 
-        TextField {
+        C.InputField {
             id: pinField
             echoMode: Chiaki.settings.streamerMode ? TextInput.Password : TextInput.Normal
             implicitWidth: 200
@@ -1183,7 +1183,7 @@ Item {
                 font.pixelSize: 24
             }
 
-            TextField {
+            C.InputField {
                 id: separatePinField
                 Layout.topMargin: 20
                 Layout.fillWidth: true

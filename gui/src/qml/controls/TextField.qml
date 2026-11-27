@@ -1,8 +1,9 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Controls.Material
 
-TextField {
+// The field as dialogs use it: it is walked over with the D-pad and only
+// takes typing after it is opened with the confirm button or a click.
+InputField {
+    editing: !readOnly
     // What this control does, shown in the dialog's help line while it has
     // focus or the pointer is over it.
     property string help: ""
