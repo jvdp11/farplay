@@ -40,45 +40,53 @@ Rectangle {
         onClicked: view.cancel()
     }
 
-    Label {
-        id: infoLabel
-        anchors.centerIn: parent
-        opacity: view.allowClose ? 1.0 : 0.0
-        visible: opacity
-        text: qsTr("Waking the console…")
-
-        Behavior on opacity { NumberAnimation { duration: 250 } }
-    }
-
     Item {
-        anchors {
-            top: parent.verticalCenter
-            left: parent.left
-            right: parent.right
-            bottom: parent.bottom
-        }
+        anchors.fill: parent
 
+        // The wheel, what is going on under it, and the way out under that.
         C.Spinner {
             id: spinner
-            anchors.centerIn: parent
-            width: 70
+            anchors {
+                centerIn: parent
+                verticalCenterOffset: -Math.round(60 * root.ui)
+            }
+            width: Math.round(84 * root.ui)
             height: width
             running: view.visible
         }
-        Row {
-            id: closeMessageLabel
+
+        Label {
+            id: infoLabel
             anchors {
                 top: spinner.bottom
                 horizontalCenter: spinner.horizontalCenter
-                topMargin: 30
+                topMargin: Math.round(36 * root.ui)
+            }
+            opacity: view.allowClose ? 1.0 : 0.0
+            text: qsTr("Waking the console…")
+            font.pixelSize: Math.round(26 * root.ui)
+            font.bold: true
+
+            Behavior on opacity { NumberAnimation { duration: 250 } }
+        }
+
+        Row {
+            id: closeMessageLabel
+            anchors {
+                top: infoLabel.bottom
+                horizontalCenter: spinner.horizontalCenter
+                topMargin: Math.round(22 * root.ui)
             }
             spacing: Math.round(10 * root.ui)
             opacity: textVisible ? 1.0: 0.0
             visible: opacity
 
+            Behavior on opacity { NumberAnimation { duration: 250 } }
+
             Label {
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Press")
+                color: theme.muted
             }
             C.KeyHint {
                 anchors.verticalCenter: parent.verticalCenter
@@ -89,6 +97,7 @@ Rectangle {
             Label {
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("to cancel")
+                color: theme.muted
             }
         }
     }

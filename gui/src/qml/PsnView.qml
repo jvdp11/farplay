@@ -53,36 +53,48 @@ Rectangle {
         onClicked: view.stop()
     }
 
-    Label {
-        id: infoLabel
-        anchors.centerIn: parent
-        opacity: textVisible ? 1.0: 0.0
-        visible: opacity
-        text: qsTr("Reaching your console through PSN…")
-        Behavior on opacity { NumberAnimation { duration: 250 } }
-    }
-
     Item {
-        anchors {
-            top: parent.verticalCenter
-            left: parent.left
-            right: parent.right
-            bottom: parent.bottom
-        }
+        anchors.fill: parent
 
+        // The wheel, what is going on under it, and the way out under that.
         C.Spinner {
             id: spinner
-            anchors.centerIn: parent
-            width: 70
+            anchors {
+                centerIn: parent
+                verticalCenterOffset: -Math.round(60 * root.ui)
+            }
+            width: Math.round(84 * root.ui)
             height: width
+            running: view.visible && !errorTitleLabel.visible
+            opacity: errorTitleLabel.visible ? 0.0 : 1.0
+
+            Behavior on opacity { NumberAnimation { duration: 250 } }
+        }
+
+        Label {
+            id: infoLabel
+            anchors {
+                top: spinner.bottom
+                horizontalCenter: spinner.horizontalCenter
+                topMargin: Math.round(36 * root.ui)
+            }
+            width: Math.min(implicitWidth, view.width - Math.round(96 * root.ui))
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            opacity: textVisible ? 1.0: 0.0
+            visible: opacity
+            text: qsTr("Reaching your console through PSN…")
+            font.pixelSize: Math.round(26 * root.ui)
+            font.bold: true
+            Behavior on opacity { NumberAnimation { duration: 250 } }
         }
 
         Row {
             id: closeMessageLabel
             anchors {
-                top: spinner.bottom
+                top: infoLabel.bottom
                 horizontalCenter: spinner.horizontalCenter
-                topMargin: 30
+                topMargin: Math.round(22 * root.ui)
             }
             spacing: Math.round(10 * root.ui)
             opacity: (textVisible && !cancelling) ? 1.0: 0.0
@@ -91,6 +103,7 @@ Rectangle {
             Label {
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Press")
+                color: theme.muted
             }
             C.KeyHint {
                 anchors.verticalCenter: parent.verticalCenter
@@ -101,16 +114,18 @@ Rectangle {
             Label {
                 anchors.verticalCenter: parent.verticalCenter
                 text: (registOnly ? qsTr("to cancel the registration") : qsTr("to cancel the connection"))
+                color: theme.muted
             }
         }
 
         Label {
             id: errorTitleLabel
             anchors {
-                bottom: spinner.top
+                bottom: spinner.verticalCenter
                 horizontalCenter: spinner.horizontalCenter
             }
-            font.pixelSize: 24
+            font.pixelSize: Math.round(26 * root.ui)
+            font.bold: true
             visible: text
             onVisibleChanged: {
                 if (visible) {
@@ -128,8 +143,11 @@ Rectangle {
             anchors {
                 top: errorTitleLabel.bottom
                 horizontalCenter: errorTitleLabel.horizontalCenter
-                topMargin: 10
+                topMargin: Math.round(12 * root.ui)
             }
+            horizontalAlignment: Text.AlignHCenter
+            color: theme.muted
+            font.pixelSize: Math.round(18 * root.ui)
         }
     }
 
