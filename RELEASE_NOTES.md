@@ -1,3 +1,12 @@
+# Unreleased
+
+- **The screen stays on while you play.** For the whole of a session, with
+  or without input, Farplay asks the system not to start the screensaver,
+  dim or lock: the idle-inhibit protocol on Wayland, the ScreenSaver and
+  GNOME session services and logind over D-Bus, SetThreadExecutionState on
+  Windows and a power assertion on macOS. The Wayland path is the one that
+  has been run; the Windows and macOS ones have not been built.
+
 # Farplay 0.1.0
 
 The first release of Farplay, a fork of chiaki-ng 1.10.1 (plus upstream's

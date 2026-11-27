@@ -51,6 +51,8 @@ set(SOURCE_FILES
 	src/qmlcontroller.cpp
 	include/qmlsettings.h
 	src/qmlsettings.cpp
+	include/screenawake.h
+	src/screenawake.cpp
 	include/guiwatchdog.h
 	src/guiwatchdog.cpp
 	include/omarchytheme.h
@@ -122,6 +124,35 @@ if (${Qt6DBus_FOUND} AND NOT WIN32)
 if (NOT APPLE)
 	target_compile_definitions(chiaki PRIVATE CHIAKI_HAVE_DBUS)
 endif()
+endif()
+# On Wayland the screen is kept on during a stream with the idle-inhibit
+# protocol, whose client code is generated from the protocol's description.
+if(UNIX AND NOT APPLE)
+	find_package(PkgConfig)
+	if(PkgConfig_FOUND)
+		pkg_check_modules(WAYLAND_CLIENT IMPORTED_TARGET wayland-client)
+		pkg_check_modules(WAYLAND_PROTOCOLS wayland-protocols)
+		find_program(WAYLAND_SCANNER wayland-scanner)
+	endif()
+	if(WAYLAND_CLIENT_FOUND AND WAYLAND_PROTOCOLS_FOUND AND WAYLAND_SCANNER)
+		pkg_get_variable(WAYLAND_PROTOCOLS_DIR wayland-protocols pkgdatadir)
+		set(IDLE_INHIBIT_XML "${WAYLAND_PROTOCOLS_DIR}/unstable/idle-inhibit/idle-inhibit-unstable-v1.xml")
+		set(IDLE_INHIBIT_HEADER "${CMAKE_CURRENT_BINARY_DIR}/idle-inhibit-unstable-v1-client-protocol.h")
+		set(IDLE_INHIBIT_CODE "${CMAKE_CURRENT_BINARY_DIR}/idle-inhibit-unstable-v1-protocol.c")
+		add_custom_command(OUTPUT "${IDLE_INHIBIT_HEADER}"
+			COMMAND "${WAYLAND_SCANNER}" client-header "${IDLE_INHIBIT_XML}" "${IDLE_INHIBIT_HEADER}"
+			DEPENDS "${IDLE_INHIBIT_XML}" VERBATIM)
+		add_custom_command(OUTPUT "${IDLE_INHIBIT_CODE}"
+			COMMAND "${WAYLAND_SCANNER}" private-code "${IDLE_INHIBIT_XML}" "${IDLE_INHIBIT_CODE}"
+			DEPENDS "${IDLE_INHIBIT_XML}" VERBATIM)
+		target_sources(chiaki PRIVATE "${IDLE_INHIBIT_HEADER}" "${IDLE_INHIBIT_CODE}")
+		set_source_files_properties("${IDLE_INHIBIT_HEADER}" "${IDLE_INHIBIT_CODE}" PROPERTIES SKIP_AUTOGEN ON)
+		target_include_directories(chiaki PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+		target_link_libraries(chiaki PkgConfig::WAYLAND_CLIENT)
+		target_compile_definitions(chiaki PRIVATE CHIAKI_HAVE_WAYLAND_IDLE_INHIBIT)
+	else()
+		message(STATUS "wayland-client, wayland-protocols or wayland-scanner not found: no Wayland idle inhibit")
+	endif()
 endif()
 if (${Qt6WebEngineQuick_FOUND})
 	target_link_libraries(chiaki Qt::WebEngineQuick)

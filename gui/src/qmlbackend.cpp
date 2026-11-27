@@ -347,6 +347,13 @@ QmlBackend::QmlBackend(Settings *settings, QmlMainWindow *window)
     updateControllerMappings();
     connect(settings, &Settings::ControllerMappingsUpdated, this, &QmlBackend::updateControllerMappings);
     connect(this, &QmlBackend::controllersChanged, this, &QmlBackend::updateControllerMappings);
+    // For checking the keep-awake without a console: FARPLAY_HOLD_AWAKE=1 holds it from two seconds after start.
+    if (qEnvironmentVariableIsSet("FARPLAY_HOLD_AWAKE"))
+        QTimer::singleShot(2000, this, [this, window] {
+            if (!screen_awake)
+                screen_awake = new ScreenAwake(this);
+            screen_awake->hold(window);
+        });
     auto_connect_mac = settings->GetAutoConnectHost().GetServerMAC();
     auto_connect_nickname = settings->GetAutoConnectHost().GetServerNickname();
     psn_auto_connect_timer = new QTimer(this);
@@ -954,6 +961,10 @@ void QmlBackend::startSession(bool emit_session_changed)
         emit sessionChanged(session);
 
     sleep_inhibit->inhibit();
+    // From here until the session ends the screen stays on, with or without input.
+    if (!screen_awake)
+        screen_awake = new ScreenAwake(this);
+    screen_awake->hold(window);
 }
 
 void QmlBackend::createSession(const StreamSessionConnectInfo &connect_info)
@@ -1186,6 +1197,8 @@ void QmlBackend::createSession(const StreamSessionConnectInfo &connect_info)
         emit sessionChanged(session);
 
         sleep_inhibit->release();
+        if (screen_awake)
+            screen_awake->release();
         setDiscoveryEnabled(true);
 #ifdef Q_OS_WINDOWS
         qCInfo(chiakiGui) << "Checking sleep state: ";
