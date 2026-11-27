@@ -515,8 +515,7 @@ Pane {
     // Nothing to list yet: say why, and what to do about it.
     ColumnLayout {
         anchors.centerIn: parent
-        width: Math.min(parent.width - 2 * consolePane.sideMargin, Math.round(640 * consolePane.u))
-        spacing: Math.round(14 * consolePane.u)
+        spacing: Math.round(10 * consolePane.u)
         visible: consolePane.visibleHosts === 0
 
         Label {
@@ -536,18 +535,85 @@ Pane {
         }
 
         Label {
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
+            Layout.alignment: Qt.AlignHCenter
             color: theme.muted
+            font.pixelSize: Math.round(18 * consolePane.u)
             text: Chiaki.discoveryEnabled
-                ? qsTr("A PS5 or PS4 on this network appears here by itself when it is on or in rest mode. On the console, turn on Remote Play under Settings, System, Remote Play.")
-                : qsTr("Discovery is off, so consoles on this network are not found. Turn it on below, or add a console by its address.")
+                ? qsTr("Consoles on this network appear here by themselves.")
+                : qsTr("Discovery is off, so nothing is being searched for.")
+        }
+
+        // What it takes for a console to show up, one step a line.
+        Rectangle {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: Math.round(14 * consolePane.u)
+            implicitWidth: steps.implicitWidth + Math.round(56 * consolePane.u)
+            implicitHeight: steps.implicitHeight + Math.round(44 * consolePane.u)
+            radius: theme.radius
+            color: Qt.alpha(theme.surface, 0.55)
+            border.color: theme.border
+
+            ColumnLayout {
+                id: steps
+                anchors.centerIn: parent
+                spacing: Math.round(16 * consolePane.u)
+
+                Repeater {
+                    model: Chiaki.discoveryEnabled ? [
+                        { title: qsTr("Turn the console on, or leave it in rest mode"), note: "" },
+                        { title: qsTr("Enable Remote Play on the console"), note: qsTr("Settings  ›  System  ›  Remote Play") },
+                        { title: qsTr("Keep it on the same network as this computer"), note: qsTr("Elsewhere? Add it by address, or sign in to PSN.") }
+                    ] : [
+                        { title: qsTr("Turn discovery back on"), note: qsTr("Select “Discovery is off” at the bottom left.") },
+                        { title: qsTr("Or add a console by its address"), note: qsTr("For a console on another network or behind a VPN.") }
+                    ]
+
+                    RowLayout {
+                        id: step
+                        required property var modelData
+                        required property int index
+                        spacing: Math.round(16 * consolePane.u)
+
+                        Rectangle {
+                            Layout.alignment: Qt.AlignTop
+                            implicitWidth: Math.round(28 * consolePane.u)
+                            implicitHeight: implicitWidth
+                            radius: theme.radius > 0 ? implicitWidth / 2 : 0
+                            color: "transparent"
+                            border.color: theme.accent
+
+                            Label {
+                                anchors.centerIn: parent
+                                text: step.index + 1
+                                color: theme.accent
+                                font.pixelSize: Math.round(14 * consolePane.u)
+                                font.bold: true
+                            }
+                        }
+
+                        ColumnLayout {
+                            spacing: Math.round(3 * consolePane.u)
+
+                            Label {
+                                text: step.modelData.title
+                                font.pixelSize: Math.round(17 * consolePane.u)
+                            }
+
+                            Label {
+                                visible: text !== ""
+                                text: step.modelData.note
+                                color: theme.muted
+                                font.pixelSize: Math.round(14 * consolePane.u)
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: Math.round(10 * consolePane.u)
+            Layout.topMargin: Math.round(18 * consolePane.u)
             spacing: Math.round(10 * consolePane.u)
 
             C.ActionButton {

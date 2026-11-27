@@ -12,6 +12,7 @@ if(Qt6_VERSION VERSION_GREATER_EQUAL "6.10.0")
 	find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
 endif()
 
+find_package(Qt6 REQUIRED COMPONENTS ShaderTools)
 find_package(Qt6 COMPONENTS WebEngineQuick)
 find_package(Qt6 COMPONENTS DBus)
 
@@ -95,6 +96,11 @@ add_executable(chiaki WIN32
 		${SOURCE_FILES}
 )
 target_include_directories(chiaki PRIVATE include)
+# The menu backdrop is a fragment shader, compiled for every graphics API Qt can use.
+qt_add_shaders(chiaki "chiaki_shaders"
+	PREFIX "/shaders"
+	BASE "src/qml/shaders"
+	FILES src/qml/shaders/ambient.frag)
 
 add_library(placebo-libav-impl src/libav_impl.c)
 target_link_libraries(placebo-libav-impl PkgConfig::LIBPLACEBO FFMPEG::avcodec FFMPEG::avutil FFMPEG::avformat)

@@ -3,6 +3,34 @@ import QtQuick.Controls
 import QtQuick.Controls.Material
 
 CheckBox {
+    id: control
+
+    // A switch rather than a tick box: on is the accent, and the knob slides.
+    indicator: Rectangle {
+        implicitWidth: Math.round(46 * root.ui)
+        implicitHeight: Math.round(26 * root.ui)
+        x: control.text ? control.leftPadding : control.leftPadding + (control.availableWidth - width) / 2
+        y: control.topPadding + (control.availableHeight - height) / 2
+        radius: theme.radius > 0 ? height / 2 : 0
+        color: control.checked ? theme.accent : Qt.alpha(theme.foreground, 0.16)
+        border.width: control.visualFocus ? Math.max(2, Math.round(2 * root.ui)) : 0
+        border.color: theme.foreground
+        opacity: control.enabled ? 1.0 : 0.5
+
+        Behavior on color { ColorAnimation { duration: 140 } }
+
+        Rectangle {
+            readonly property real gap: Math.round(4 * root.ui)
+            width: parent.height - 2 * gap
+            height: width
+            y: gap
+            x: control.checked ? parent.width - width - gap : gap
+            radius: theme.radius > 0 ? width / 2 : 0
+            color: control.checked ? theme.accentForeground : theme.foreground
+
+            Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        }
+    }
     // What this control does, shown in the dialog's help line while it has
     // focus or the pointer is over it.
     property string help: ""

@@ -258,12 +258,78 @@ DialogView {
             }
         }
 
-        StackLayout {
+        // The section's name and what it covers.
+        readonly property var blurbs: [
+            qsTr("How sessions end, and what chiaki-ng shows about you."),
+            qsTr("How the stream is decoded and drawn on this computer."),
+            qsTr("What the console sends: resolution, frame rate, bitrate and codec."),
+            qsTr("Speakers, microphone, and how connection trouble is handled."),
+            qsTr("The consoles paired with chiaki-ng."),
+            qsTr("Play with the keyboard: which key is which button."),
+            qsTr("Button mapping, touchpad emulation and haptics."),
+            qsTr("Your PSN sign-in, for automatic registration and playing away from home."),
+            qsTr("Separate setups per person, backups, and troubleshooting.")
+        ]
+
+        Rectangle {
+            id: panel
             anchors {
                 top: parent.top
+                bottom: parent.bottom
                 left: sections.right
                 right: parent.right
-                bottom: parent.bottom
+                topMargin: Math.round(24 * root.ui)
+                bottomMargin: Math.round(20 * root.ui)
+                leftMargin: Math.round(28 * root.ui)
+                rightMargin: Math.round(Math.max(32 * root.ui, dialog.width * 0.04))
+            }
+            radius: theme.radius
+            color: Qt.alpha(theme.background, 0.55)
+            border.color: theme.border
+        }
+
+        ColumnLayout {
+            id: sectionHeading
+            anchors {
+                top: panel.top
+                left: panel.left
+                right: panel.right
+                topMargin: Math.round(28 * root.ui)
+                leftMargin: Math.round(40 * root.ui)
+                rightMargin: Math.round(40 * root.ui)
+            }
+            spacing: Math.round(6 * root.ui)
+
+            Label {
+                text: bar.currentItem ? bar.currentItem.text : ""
+                font.pixelSize: Math.round(30 * root.ui)
+                font.bold: true
+            }
+
+            Label {
+                Layout.fillWidth: true
+                text: parent.parent.blurbs[bar.currentIndex] || ""
+                color: theme.muted
+                font.pixelSize: Math.round(15 * root.ui)
+                elide: Text.ElideRight
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.topMargin: Math.round(14 * root.ui)
+                implicitHeight: 1
+                color: theme.border
+            }
+        }
+
+        StackLayout {
+            anchors {
+                top: sectionHeading.bottom
+                left: panel.left
+                right: panel.right
+                rightMargin: 2
+                bottom: panel.bottom
+                bottomMargin: 2
             }
             currentIndex: bar.currentIndex
             onCurrentIndexChanged: {

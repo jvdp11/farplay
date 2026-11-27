@@ -3,6 +3,27 @@ import QtQuick.Controls
 import QtQuick.Controls.Material
 
 ComboBox {
+    id: control
+    implicitHeight: Math.round(46 * root.ui)
+    topInset: 0
+    bottomInset: 0
+
+    // A flat field; the one in focus takes the accent.
+    background: Rectangle {
+        radius: theme.radius
+        color: Qt.alpha(theme.surface, control.hovered || control.activeFocus ? 0.95 : 0.7)
+        border.width: control.activeFocus ? Math.max(2, Math.round(2 * root.ui)) : 1
+        border.color: control.activeFocus ? theme.accent : theme.border
+        opacity: control.enabled ? 1.0 : 0.5
+
+        Behavior on border.color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: 120 } }
+    }
+    popup.background: Rectangle {
+        radius: theme.radius
+        color: theme.surface
+        border.color: theme.border
+    }
     // What this control does, shown in the dialog's help line while it has
     // focus or the pointer is over it.
     property string help: ""
