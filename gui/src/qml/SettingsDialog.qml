@@ -3395,7 +3395,27 @@ DialogView {
             Material.accent: theme.accent
             Material.background: theme.surface
             Material.foreground: theme.foreground
-            anchors.centerIn: parent
+            x: Math.round((root.width - width) / 2)
+            y: Math.round((root.height - height) / 2)
+            // The overlay has no size of its own here, so the dim takes the root's.
+            Overlay.modal: Item {
+                Rectangle {
+                    width: root.width
+                    height: root.height
+                    color: Qt.alpha("black", theme.light ? 0.3 : 0.55)
+                }
+
+                Behavior on opacity { NumberAnimation { duration: 160 } }
+            }
+            enter: Transition {
+                ParallelAnimation {
+                    NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
+                    NumberAnimation { property: "scale"; from: 0.94; to: 1.0; duration: 220; easing.type: Easing.OutBack }
+                }
+            }
+            exit: Transition {
+                NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 120 }
+            }
             modal: true
             padding: Math.round(36 * root.ui)
             onAboutToHide: aboutButton.forceActiveFocus(Qt.TabFocusReason)

@@ -1,41 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
   <defs>
-    <linearGradient id="plate" x1="0" y1="0" x2="0.9" y2="1">
-      <stop offset="0" stop-color="#2b1f4d"/>
-      <stop offset="1" stop-color="#0c0818"/>
+    <linearGradient id="plate" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#1b2a6b"/>
+      <stop offset="0.55" stop-color="#111a47"/>
+      <stop offset="1" stop-color="#070b22"/>
     </linearGradient>
-    <linearGradient id="orb" x1="0.1" y1="0" x2="0.9" y2="1">
-      <stop offset="0" stop-color="#ff7ab8"/>
-      <stop offset="0.55" stop-color="#b06cff"/>
-      <stop offset="1" stop-color="#5b8cff"/>
-    </linearGradient>
-    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.15"/>
-      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.95"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0.15"/>
-    </linearGradient>
-    <radialGradient id="shine" cx="0.35" cy="0.25" r="0.9">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/>
-      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    <radialGradient id="lift" cx="0.3" cy="0.15" r="0.9">
+      <stop offset="0" stop-color="#6f8cff" stop-opacity="0.45"/>
+      <stop offset="0.6" stop-color="#6f8cff" stop-opacity="0"/>
     </radialGradient>
-    <clipPath id="front"><rect x="0" y="128" width="256" height="128"/></clipPath>
-    <clipPath id="back"><rect x="0" y="0" width="256" height="128"/></clipPath>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#cfd9ff"/>
+    </linearGradient>
   </defs>
 
-
-  <!-- A far-off world you can play: an orbit passing behind it… -->
-  <g transform="rotate(-24 128 128)">
-    <ellipse cx="128" cy="128" rx="102" ry="34" fill="none" stroke="url(#ring)" stroke-width="7" clip-path="url(#back)"/>
+  <!-- The four buttons, where a thumb finds them: triangle up, circle right,
+       cross down, square left. Together they make one diamond. -->
+  <g fill="none" stroke="url(#ink)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M128 43 L153 86 L103 86 Z"/>
+    <circle cx="187" cy="128" r="25"/>
+    <path d="M107 166 L149 208 M149 166 L107 208"/>
+    <rect x="47" y="106" width="44" height="44" rx="4"/>
   </g>
 
-  <!-- …the world itself, with the play mark cut into it… -->
-  <circle cx="128" cy="128" r="62" fill="url(#orb)"/>
-  <circle cx="128" cy="128" r="62" fill="url(#shine)"/>
-  <path d="M110 97 Q110 90 116 93.5 L164 122 Q170 128 164 134 L116 162.500 Q110 166 110 159 Z" fill="#ffffff"/>
-
-  <!-- …and the orbit coming round in front, carrying its signal. -->
-  <g transform="rotate(-24 128 128)">
-    <ellipse cx="128" cy="128" rx="102" ry="34" fill="none" stroke="url(#ring)" stroke-width="7" clip-path="url(#front)"/>
-    <circle cx="206" cy="150" r="9" fill="#ffffff"/>
-  </g>
+  <!-- A play mark at the heart of them. -->
+  <path d="M117 111 Q117 106 121.500 108.500 L146 124 Q150 128 146 132 L121.500 147.500 Q117 150 117 145 Z" fill="#5b8cff"/>
 </svg>
