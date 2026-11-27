@@ -615,8 +615,6 @@ Pane {
             readonly property string nextStep: {
                 if (!modelData.registered && modelData.duid && modelData.discovered)
                     return qsTr("You are signed in to PSN, so this console registers without a code. Choose Register and confirm.");
-                if (!modelData.registered && !modelData.duid)
-                    return qsTr("Register this console once to pair it with Farplay. You need the 8-digit code from its Settings, under System, Remote Play, Link Device.");
                 if (canWake)
                     return qsTr("Connect to wake it and start playing, or wake it now and connect later.");
                 if (standby)
