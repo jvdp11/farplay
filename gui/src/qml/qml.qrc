@@ -26,6 +26,9 @@
     <file>PsnView.qml</file>
     <file>controls/ActionButton.qml</file>
     <file>controls/KeyHint.qml</file>
+    <file>controls/SwitchIndicator.qml</file>
+    <file>controls/PadIcon.qml</file>
+    <file>controls/PlainPill.qml</file>
     <file>controls/Avatar.qml</file>
     <file>controls/SectionButton.qml</file>
     <file>controls/MenuChip.qml</file>

@@ -39,6 +39,8 @@ DialogView {
         // For screenshots: CHIAKI_NG_LOOK=settings:3 opens the fourth section.
         if (lookView.startsWith("settings:"))
             bar.currentIndex = parseInt(lookView.split(":")[1]);
+        if (lookView === "about")
+            Qt.callLater(aboutDialog.open);
     }
     function flickContainsItem(flick, item) {
         let current = item;
@@ -1983,15 +1985,7 @@ DialogView {
                             left: parent.left
                             leftMargin: Math.round(40 * root.ui)
                         }
-                        spacing: 10
-
-                        Label {
-                            text: ""
-                        }
-
-                        Label {
-                            text: ""
-                        }
+                        spacing: Math.round(14 * root.ui)
 
                         C.Button {
                             help: qsTr("Pair a console with Farplay by its address and the 8-digit code from its Remote Play settings.")
@@ -2009,8 +2003,10 @@ DialogView {
                         Label {
                             id: consolesLabel
                             Layout.alignment: Qt.AlignLeft
+                            Layout.topMargin: Math.round(14 * root.ui)
                             text: qsTr("Registered Consoles")
                             font.bold: true
+                            font.pixelSize: Math.round(19 * root.ui)
                         }
 
                         Label {
@@ -2023,12 +2019,12 @@ DialogView {
                         ListView {
                             id: consolesView
                             Layout.alignment: Qt.AlignLeft
-                            height: count ? 170 : 0
+                            Layout.preferredHeight: Math.min(count, 3) * Math.round(88 * root.ui)
                             onCountChanged: {
-                                consolesView.contentHeight = consolesView.count * 80 + consolesView.anchors.topMargin;
+                                consolesView.contentHeight = consolesView.count * Math.round(88 * root.ui) + consolesView.anchors.topMargin;
                             }
                             keyNavigationEnabled: false
-                            width: 700
+                            width: Math.round(760 * root.ui)
                             ScrollBar.vertical: C.ScrollBar {
                                 id: consolesScrollbar
                                 policy: ScrollBar.AlwaysOn
@@ -2037,10 +2033,43 @@ DialogView {
                             clip: true
                             model: Chiaki.settings.registeredHosts
                             delegate: ItemDelegate {
-                                text: "%1 (%2, %3)".arg(Chiaki.settings.streamerMode ? "hidden" : modelData.mac).arg(modelData.ps5 ? "PS5" : "PS4").arg(modelData.name)
-                                height: 80
-                                width: parent ? parent.width : 0
-                                leftPadding: autoConnectButton.width + 40
+                                height: Math.round(88 * root.ui)
+                                width: ListView.view ? ListView.view.width : 0
+                                hoverEnabled: false
+
+                                // A card per console: who it is on the left, what you can do on the right.
+                                background: Rectangle {
+                                    anchors {
+                                        fill: parent
+                                        topMargin: Math.round(5 * root.ui)
+                                        bottomMargin: Math.round(5 * root.ui)
+                                    }
+                                    radius: root.corner
+                                    color: Qt.alpha(theme.foreground, 0.06)
+                                    border.color: theme.border
+                                }
+                                contentItem: Item {}
+
+                                Column {
+                                    anchors {
+                                        left: parent.left
+                                        leftMargin: Math.round(24 * root.ui)
+                                        verticalCenter: parent.verticalCenter
+                                    }
+                                    spacing: Math.round(3 * root.ui)
+
+                                    Label {
+                                        text: modelData.name
+                                        font.bold: true
+                                        font.pixelSize: Math.round(18 * root.ui)
+                                    }
+
+                                    Label {
+                                        text: (modelData.ps5 ? "PlayStation 5" : "PlayStation 4") + "  ·  " + (Chiaki.settings.streamerMode ? qsTr("ID hidden") : modelData.mac)
+                                        color: theme.muted
+                                        font.pixelSize: Math.round(14 * root.ui)
+                                    }
+                                }
 
                                 CheckBox {
                                     property bool firstInFocusChain: false
@@ -2049,13 +2078,14 @@ DialogView {
 
                                     id: autoConnectButton
                                     anchors {
-                                        left: parent.left
+                                        right: deleteConsoleButton.left
                                         verticalCenter: parent.verticalCenter
-                                        leftMargin: 20
+                                        rightMargin: Math.round(24 * root.ui)
                                     }
-                                    text: qsTr("Auto-Connect")
-                                    checked: Chiaki.settings.autoConnectMac == modelData.mac
-                                    onToggled: Chiaki.settings.autoConnectMac = checked ? modelData.mac : "";
+                                    text: qsTr("Connect on start")
+                                    font.pixelSize: Math.round(15 * root.ui)
+                                    spacing: Math.round(10 * root.ui)
+                                    indicator: C.SwitchIndicator { control: autoConnectButton }
 
                                     Keys.onPressed: (event) => {
                                         switch (event.key) {
@@ -2120,10 +2150,9 @@ DialogView {
                                     }
                                 }
 
-                                Button {
+                                C.PlainPill {
                                     property bool firstInFocusChain: false
                                     property bool lastInFocusChain: index > consolesView.count + hiddenConsolesView.count - 2
-                                    Material.background: visualFocus ? Material.accent : undefined
 
                                     Component.onDestruction: {
                                         if (visualFocus) {
@@ -2196,12 +2225,12 @@ DialogView {
                                     anchors {
                                         right: parent.right
                                         verticalCenter: parent.verticalCenter
-                                        rightMargin: 20
+                                        rightMargin: Math.round(22 * root.ui)
                                     }
+                                    id: deleteConsoleButton
+                                    danger: true
                                     text: qsTr("Delete")
-                                    onClicked: root.showConfirmDialog(qsTr("Delete Console"), qsTr("Are you sure you want to delete this console?"), () => Chiaki.settings.deleteRegisteredHost(index));
-                                    Material.roundedScale: root.corner
-                                    Material.accent: Material.Red
+                                    onClicked: root.showConfirmDialog(qsTr("Delete Console"), qsTr("Remove this console's registration?\nYou would have to register it again to connect."), () => Chiaki.settings.deleteRegisteredHost(index));
                                 }
                             }
                         }
@@ -2209,8 +2238,10 @@ DialogView {
                         Label {
                             id: hiddenConsolesLabel
                             Layout.alignment: Qt.AlignLeft
+                            Layout.topMargin: Math.round(14 * root.ui)
                             text: qsTr("Hidden Consoles")
                             font.bold: true
+                            font.pixelSize: Math.round(19 * root.ui)
                         }
                         Label {
                             visible: Chiaki.hiddenHosts.length === 0
@@ -2223,12 +2254,12 @@ DialogView {
                             id: hiddenConsolesView
                             Layout.alignment: Qt.AlignLeft
                             keyNavigationEnabled: false
-                            height: count ? 170 : 0
+                            Layout.preferredHeight: Math.min(count, 3) * Math.round(88 * root.ui)
                             onCountChanged: {
-                                hiddenConsolesView.contentHeight = hiddenConsolesView.count * 80 + hiddenConsolesView.anchors.topMargin;
+                                hiddenConsolesView.contentHeight = hiddenConsolesView.count * Math.round(88 * root.ui) + hiddenConsolesView.anchors.topMargin;
                             }
                             clip: true
-                            width: 500
+                            width: Math.round(760 * root.ui)
                             ScrollBar.vertical: C.ScrollBar {
                                 id: hiddenConsolesScrollbar
                                 policy: ScrollBar.AlwaysOn
@@ -2236,14 +2267,47 @@ DialogView {
                             }
                             model: Chiaki.hiddenHosts
                             delegate: ItemDelegate {
-                                text: "%1 (%2)".arg(Chiaki.settings.streamerMode ? "hidden" : modelData.mac).arg(modelData.name)
-                                height: 80
-                                width: parent ? parent.width : 0
+                                height: Math.round(88 * root.ui)
+                                width: ListView.view ? ListView.view.width : 0
+                                hoverEnabled: false
 
-                                Button {
+                                // A card per console: who it is on the left, what you can do on the right.
+                                background: Rectangle {
+                                    anchors {
+                                        fill: parent
+                                        topMargin: Math.round(5 * root.ui)
+                                        bottomMargin: Math.round(5 * root.ui)
+                                    }
+                                    radius: root.corner
+                                    color: Qt.alpha(theme.foreground, 0.06)
+                                    border.color: theme.border
+                                }
+                                contentItem: Item {}
+
+                                Column {
+                                    anchors {
+                                        left: parent.left
+                                        leftMargin: Math.round(24 * root.ui)
+                                        verticalCenter: parent.verticalCenter
+                                    }
+                                    spacing: Math.round(3 * root.ui)
+
+                                    Label {
+                                        text: modelData.name
+                                        font.bold: true
+                                        font.pixelSize: Math.round(18 * root.ui)
+                                    }
+
+                                    Label {
+                                        text: Chiaki.settings.streamerMode ? qsTr("ID hidden") : modelData.mac
+                                        color: theme.muted
+                                        font.pixelSize: Math.round(14 * root.ui)
+                                    }
+                                }
+
+                                C.PlainPill {
                                     property bool firstInFocusChain: false
                                     property bool lastInFocusChain: index > hiddenConsolesView.count - 2
-                                    Material.background: visualFocus ? Material.accent : undefined
 
                                     Component.onDestruction: {
                                         if (visualFocus) {
@@ -2286,12 +2350,10 @@ DialogView {
                                     anchors {
                                         right: parent.right
                                         verticalCenter: parent.verticalCenter
-                                        rightMargin: 20
+                                        rightMargin: Math.round(22 * root.ui)
                                     }
-                                    text: qsTr("Unhide")
-                                    onClicked: root.showConfirmDialog(qsTr("Unhide Console"), qsTr("Are you sure you want to unhide this console?"), () => Chiaki.unhideHost(modelData.mac));
-                                    Material.roundedScale: root.corner
-                                    Material.accent: Material.Red
+                                    text: qsTr("Show Again")
+                                    onClicked: root.showConfirmDialog(qsTr("Show Console"), qsTr("Show this console on the main screen again?"), () => Chiaki.unhideHost(modelData.mac));
                                 }
                             }
                         }
@@ -2335,18 +2397,16 @@ DialogView {
                             leftMargin: Math.round(40 * root.ui)
                         }
                         columns: 3
-                        rowSpacing: 3
-                        columnSpacing: 10
+                        rowSpacing: Math.round(8 * root.ui)
+                        columnSpacing: Math.round(28 * root.ui)
 
-                        Button {
+                        C.PlainPill {
                             id: resetAllKeys
                             text: qsTr("Reset All Keys")
                             Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                             property bool firstInFocusChain: true
                             property bool lastInFocusChain: false
                             onClicked: Chiaki.settings.clearKeyMapping()
-                            Material.roundedScale: root.corner
-                            Material.background: visualFocus ? Material.accent : undefined
                             onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
 
                             Component.onDestruction: {
@@ -2399,7 +2459,10 @@ DialogView {
                         }
 
                         CheckBox {
-                            text: qsTr("Keyboard as controller")
+                            id: keyboardSwitch
+                            text: qsTr("Use the keyboard as a controller")
+                            spacing: Math.round(10 * root.ui)
+                            indicator: C.SwitchIndicator { control: keyboardSwitch }
                             checked: {
                                 Chiaki.settings.keyboardEnabled
                             }
@@ -2407,8 +2470,6 @@ DialogView {
                             Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                             property bool firstInFocusChain: false
                             property bool lastInFocusChain: false
-                            Material.roundedScale: root.corner
-                            Material.background: visualFocus ? Material.accent : undefined
                             onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
 
                             Component.onDestruction: {
@@ -2471,7 +2532,10 @@ DialogView {
                             }
                         }
                         CheckBox {
-                            text: qsTr("Enable Mouse Touchpad")
+                            id: mouseSwitch
+                            text: qsTr("Use the mouse as the touchpad")
+                            spacing: Math.round(10 * root.ui)
+                            indicator: C.SwitchIndicator { control: mouseSwitch }
                             checked: {
                                 Chiaki.settings.mouseTouchEnabled
                             }
@@ -2479,8 +2543,6 @@ DialogView {
                             Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                             property bool firstInFocusChain: false
                             property bool lastInFocusChain: false
-                            Material.roundedScale: root.corner
-                            Material.background: visualFocus ? Material.accent : undefined
                             onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
 
                             Component.onDestruction: {
@@ -2537,22 +2599,28 @@ DialogView {
                             model: Chiaki.settings.controllerMapping
 
                             RowLayout {
-                                spacing: 20
+                                spacing: Math.round(16 * root.ui)
 
-                                Label {
-                                    Layout.preferredWidth: 200
-                                    horizontalAlignment: Text.AlignRight
-                                    text: modelData.buttonName
+                                // The controller button, drawn rather than named.
+                                Item {
+                                    Layout.preferredWidth: Math.round(70 * root.ui)
+                                    Layout.preferredHeight: padIcon.implicitHeight
+
+                                    C.PadIcon {
+                                        id: padIcon
+                                        anchors {
+                                            right: parent.right
+                                            verticalCenter: parent.verticalCenter
+                                        }
+                                        name: modelData.buttonName
+                                    }
                                 }
 
-                                Button {
+                                C.PlainPill {
                                     property bool firstInFocusChain: false
                                     property bool lastInFocusChain: index == (chiakiKeys.count - 1)
-                                    Layout.preferredWidth: 170
-                                    Layout.preferredHeight: 52
+                                    Layout.preferredWidth: Math.round(170 * root.ui)
                                     text: modelData.keyName
-                                    Material.roundedScale: root.corner
-                                    Material.background: visualFocus ? Material.accent : undefined
                                     onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
                                     Component.onDestruction: {
                                         if (visualFocus) {
@@ -3148,7 +3216,6 @@ DialogView {
 
                         Label {
                             Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
-                            Layout.leftMargin: 100
                             text: qsTr("Default: 75")
                             color: theme.muted
                             font.pixelSize: Math.round(14 * root.ui)
@@ -3185,7 +3252,6 @@ DialogView {
                             text: qsTr("Default: 250")
                             color: theme.muted
                             font.pixelSize: Math.round(14 * root.ui)
-                            Layout.leftMargin: 100
                         }
                     }
                 }
@@ -3329,44 +3395,87 @@ DialogView {
             Material.accent: theme.accent
             Material.background: theme.surface
             Material.foreground: theme.foreground
-            x: Math.round((root.width - width) / 2)
-            y: Math.round((root.height - height) / 2)
-            title: qsTr("About Farplay")
+            anchors.centerIn: parent
             modal: true
-            standardButtons: Dialog.Ok
-            Material.roundedScale: root.corner
+            padding: Math.round(36 * root.ui)
             onAboutToHide: aboutButton.forceActiveFocus(Qt.TabFocusReason)
 
-            RowLayout {
-                spacing: 50
+            background: Rectangle {
+                radius: root.corner * 1.5
+                color: theme.surface
+                border.color: theme.border
+            }
+
+            ColumnLayout {
+                spacing: Math.round(22 * root.ui)
                 onVisibleChanged: if (visible) forceActiveFocus(Qt.TabFocusReason)
                 Keys.onReturnPressed: aboutDialog.close()
                 Keys.onEscapePressed: aboutDialog.close()
 
-                Image {
-                    Layout.preferredWidth: 200
-                    fillMode: Image.PreserveAspectFit
-                    verticalAlignment: Image.AlignTop
-                    source: "qrc:icons/chiaking-logo.svg"
+                RowLayout {
+                    spacing: Math.round(26 * root.ui)
+
+                    Image {
+                        readonly property int side: Math.round(132 * root.ui)
+                        Layout.preferredWidth: side
+                        Layout.preferredHeight: side
+                        sourceSize: Qt.size(side * 2, side * 2)
+                        source: "qrc:/icons/farplay.svg"
+                    }
+
+                    ColumnLayout {
+                        spacing: Math.round(4 * root.ui)
+
+                        Label {
+                            text: "Farplay"
+                            font.pixelSize: Math.round(40 * root.ui)
+                            font.bold: true
+                        }
+
+                        Label {
+                            text: qsTr("Play your PlayStation from another screen")
+                            color: theme.muted
+                            font.pixelSize: Math.round(16 * root.ui)
+                        }
+
+                        Label {
+                            Layout.topMargin: Math.round(6 * root.ui)
+                            text: qsTr("Version %1").arg(Qt.application.version)
+                            color: theme.muted
+                            font.pixelSize: Math.round(14 * root.ui)
+                        }
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 1
+                    color: theme.border
                 }
 
                 Label {
-                    Layout.preferredWidth: 400
-                    verticalAlignment: Text.AlignTop
+                    Layout.preferredWidth: Math.round(560 * root.ui)
                     wrapMode: Text.Wrap
-                    text: "<h1>Farplay</h1> version %1
-                        <p>Farplay is built on <b>chiaki-ng</b> by Street Pea,
-                        which continues <b>Chiaki</b> by Florian Markl. The connection,
-                        streaming and controller support are their work.</p>
+                    textFormat: Text.StyledText
+                    font.pixelSize: Math.round(15 * root.ui)
+                    text: qsTr("Farplay is built on <b>chiaki-ng</b> by Street Pea, which continues <b>Chiaki</b> by Florian Märkl. The connection, streaming and controller support are their work; Farplay adds its own interface, discovery and network handling on top.")
+                }
 
-                        <p>This program is free software: you can redistribute it and/or modify
-                        it under the terms of the GNU Affero General Public License version 3
-                        as published by the Free Software Foundation.</p>
+                Label {
+                    Layout.preferredWidth: Math.round(560 * root.ui)
+                    wrapMode: Text.Wrap
+                    color: theme.muted
+                    font.pixelSize: Math.round(13 * root.ui)
+                    text: qsTr("Free software under the GNU Affero General Public License, version 3: you may use, change and share it, and anyone you share it with must get the source under the same terms. It comes without any warranty. Farplay is not affiliated with or endorsed by Sony Interactive Entertainment; PlayStation is their trademark.")
+                }
 
-                        <p>This program is distributed in the hope that it will be useful,
-                        but WITHOUT ANY WARRANTY; without even the implied warranty of
-                        MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-                        GNU General Public License for more details.</p>".arg(Qt.application.version)
+                C.ActionButton {
+                    Layout.alignment: Qt.AlignRight
+                    text: qsTr("Close")
+                    glyph: "cross"
+                    key: "Enter"
+                    primary: true
+                    onClicked: aboutDialog.close()
                 }
             }
         }

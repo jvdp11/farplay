@@ -91,10 +91,18 @@ DialogView {
                 RowLayout {
                     spacing: 20
 
-                    Label {
-                        Layout.preferredWidth: 150
-                        horizontalAlignment: Text.AlignRight
-                        text: modelData.buttonName
+                    Item {
+                        Layout.preferredWidth: Math.round(70 * root.ui)
+                        Layout.preferredHeight: mappingIcon.implicitHeight
+
+                        C.PadIcon {
+                            id: mappingIcon
+                            anchors {
+                                right: parent.right
+                                verticalCenter: parent.verticalCenter
+                            }
+                            name: modelData.buttonName
+                        }
                     }
 
                     Button {

@@ -16,7 +16,7 @@ Pane {
         forceActiveFocus(Qt.TabFocusReason);
         if (lookView && !root.initialAsk) {
             root.initialAsk = true;
-            if (lookView.startsWith("settings"))
+            if (lookView.startsWith("settings") || lookView === "about")
                 root.showSettingsDialog();
             else if (lookView === "confirm")
                 root.showConfirmDialog(qsTr("Delete Console"), qsTr("Are you sure you want to delete this console?"), () => {});
