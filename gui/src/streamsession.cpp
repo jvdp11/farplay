@@ -2392,7 +2392,9 @@ void StreamSession::Event(ChiakiEvent *event)
 		case CHIAKI_EVENT_QUIT:
 			if(!connected && !holepunch_session && chiaki_quit_reason_is_error(event->quit.reason) && connect_timer.elapsed() < SESSION_RETRY_SECONDS * 1000)
 			{
-				QTimer::singleShot(SESSION_RETRY_SECONDS / 3, this, &StreamSession::Start);
+				// A second between tries; without the factor this fired every 6 ms
+				// and hammered a console that was refusing the connection.
+				QTimer::singleShot(1000, this, &StreamSession::Start);
 				return;
 			}
 			connected = false;

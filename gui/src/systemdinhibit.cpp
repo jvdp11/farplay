@@ -24,6 +24,13 @@ SystemdInhibit::SystemdInhibit(const QString &who, const QString &why, const QSt
                                          QStringLiteral("PrepareForSleep"),
                                          this,
                                          SIGNAL(login1PrepareForSleep(bool)));
+    idle_release.setSingleShot(true);
+    idle_release.setInterval(60 * 1000);
+    connect(&idle_release, &QTimer::timeout, this, [this] {
+        if (idle_fd >= 0)
+            close(idle_fd);
+        idle_fd = -1;
+    });
 #endif
 }
 
@@ -53,9 +60,41 @@ void SystemdInhibit::inhibit()
 #endif
 }
 
+void SystemdInhibit::holdIdleInhibitor()
+{
+#ifdef CHIAKI_HAVE_DBUS
+    idle_release.start();
+    if (idle_fd >= 0 || idle_pending)
+        return;
+    idle_pending = true;
+    QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.login1"),
+                                                       QStringLiteral("/org/freedesktop/login1"),
+                                                       QStringLiteral("org.freedesktop.login1.Manager"),
+                                                       QStringLiteral("Inhibit"));
+    call << QStringLiteral("idle") << who << QStringLiteral("Controller in use") << QStringLiteral("block");
+    QDBusPendingCallWatcher *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(call), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher]() {
+        watcher->deleteLater();
+        idle_pending = false;
+        const QDBusPendingReply<QDBusUnixFileDescriptor> reply = *watcher;
+        if (reply.isError()) {
+            qWarning() << "Idle Inhibit Error:" << reply.error().name() << reply.error().message();
+            return;
+        }
+        const int received = reply.value().fileDescriptor();
+        if (received != -1)
+            idle_fd = fcntl(received, F_DUPFD_CLOEXEC, 3);
+    });
+#endif
+}
+
 void SystemdInhibit::simulateUserActivity()
 {
 #ifdef CHIAKI_HAVE_DBUS
+    if (screensaver_missing) {
+        holdIdleInhibitor();
+        return;
+    }
     QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.ScreenSaver"),
                                                        QStringLiteral("/ScreenSaver"),
                                                        QStringLiteral("org.freedesktop.ScreenSaver"),
@@ -66,8 +105,12 @@ void SystemdInhibit::simulateUserActivity()
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher]() {
         watcher->deleteLater();
         const QDBusPendingReply<void> reply = *watcher;
-        if (reply.isError())
-            qWarning() << "Simulate User Activity Error:" << reply.error().name() << reply.error().message();
+        if (reply.isError() && !screensaver_missing) {
+            // Said once; from here on the idle inhibitor does the job.
+            qInfo() << "No screensaver service to notify (" << reply.error().name() << "); holding a logind idle inhibitor while the controller is in use";
+            screensaver_missing = true;
+            holdIdleInhibitor();
+        }
     });
 #endif
 }

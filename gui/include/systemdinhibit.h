@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QTimer>
 
 class SystemdInhibit : public QObject
 {
@@ -26,4 +27,13 @@ private:
     QString what;
     QString mode;
     int fd = -1;
+
+    // Without a screensaver service to poke (Hyprland has none), controller
+    // use holds a logind idle inhibitor instead, let go a minute after the
+    // last movement. hypridle and other idle daemons honour it.
+    bool screensaver_missing = false;
+    bool idle_pending = false;
+    int idle_fd = -1;
+    QTimer idle_release;
+    void holdIdleInhibitor();
 };
