@@ -4,6 +4,8 @@ import QtQuick.Controls
 import QtQuick.Controls.Material
 import "controls" as C
 
+import org.streetpea.chiaking
+
 Item {
     id: dialog
     property alias header: headerLabel.text
@@ -92,6 +94,9 @@ Item {
             spacing: Math.round(14 * root.ui)
 
             C.ActionButton {
+                // With a controller in hand, circle goes back as on the console and needs no
+                // button. It is there for the mouse and keyboard.
+                visible: Chiaki.controllers.length === 0
                 text: qsTr("Back")
                 key: "Esc"
                 glyph: "moon"

@@ -414,7 +414,8 @@ Pane {
         Material.foreground: theme.foreground
         // Under the chip, its right edge on the chip's.
         x: Math.round(Math.max(12, padButton.mapToItem(root, padButton.width, 0).x - width))
-        y: Math.round(padButton.mapToItem(root, 0, padButton.height).y + 8 * consolePane.u)
+        // Clear of the chip's highlight, which is larger than the chip while it is in focus.
+        y: Math.round(padButton.mapToItem(root, 0, padButton.height).y + 22 * consolePane.u)
         padding: Math.round(22 * consolePane.u)
         focus: true
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
@@ -493,19 +494,6 @@ Pane {
                     }
                 }
 
-                Label {
-                    text: qsTr("Haptics")
-                    color: theme.muted
-                    font.pixelSize: Math.round(15 * consolePane.u)
-                    visible: padFlyout.pad !== null && (padFlyout.pad.dualSense || padFlyout.pad.dualSenseEdge)
-                }
-                Label {
-                    visible: padFlyout.pad !== null && (padFlyout.pad.dualSense || padFlyout.pad.dualSenseEdge)
-                    font.pixelSize: Math.round(15 * consolePane.u)
-                    text: padFlyout.pad && padFlyout.pad.bluetooth
-                        ? qsTr("Rumble over Bluetooth; full haptics need USB")
-                        : qsTr("Full haptics and adaptive triggers")
-                }
             }
 
             C.ActionButton {
@@ -1353,6 +1341,21 @@ Pane {
                         focused: consolePane.centerOpen && consolePane.centerItems[consolePane.centerIndex] === centerQuit
                         onClicked: Qt.quit()
                     }
+                }
+            }
+
+            // Without a controller, say how to leave.
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.topMargin: Math.round(18 * consolePane.u)
+                spacing: Math.round(8 * consolePane.u)
+                visible: Chiaki.controllers.length === 0
+
+                C.KeyHint { key: "Esc"; color: "white" }
+                Label {
+                    text: qsTr("Close")
+                    color: Qt.alpha("white", 0.7)
+                    font.pixelSize: Math.round(14 * consolePane.u)
                 }
             }
         }
