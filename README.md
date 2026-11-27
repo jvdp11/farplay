@@ -89,9 +89,18 @@ sudo pacman -S --needed base-devel cmake ninja qt6-base qt6-declarative \
     openssl protobuf python-protobuf hidapi fftw speexdsp json-c miniupnpc curl
 git clone --recurse-submodules https://github.com/jvdp11/farplay.git
 cd farplay
+make run
+```
+
+`make` on its own lists the everyday commands: `build`, `run`, `rebuild`,
+`status`, `update`, `logs` and more. They wrap CMake and Ninja in `./build`;
+to do it by hand:
+
+```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DCHIAKI_ENABLE_TESTS=OFF -DCHIAKI_ENABLE_CLI=OFF \
-    -DCHIAKI_USE_SYSTEM_CURL=ON -DCHIAKI_ENABLE_STEAMDECK_NATIVE=OFF
+    -DCHIAKI_USE_SYSTEM_CURL=ON -DCHIAKI_ENABLE_STEAMDECK_NATIVE=OFF \
+    -DCHIAKI_ENABLE_STEAM_SHORTCUT=OFF
 cmake --build build
 ./build/gui/farplay
 ```
