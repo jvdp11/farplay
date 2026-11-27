@@ -127,7 +127,6 @@ Pane {
             running: lookView === "menu:zoom"
             onTriggered: {
                 Chiaki.window.videoMode = ChiakiWindow.VideoMode.Zoom;
-                lookMenu.item.initialFocusItem.KeyNavigation.right.forceActiveFocus(Qt.TabFocusReason);
             }
         }
     }
