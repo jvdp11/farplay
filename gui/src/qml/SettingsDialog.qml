@@ -2570,6 +2570,13 @@ DialogView {
                             Material.roundedScale: root.corner
                         }
 
+                        C.Button {
+                            help: qsTr("For a console on another network or behind a VPN, which doesn't show up by itself.")
+                            Layout.alignment: Qt.AlignLeft
+                            text: qsTr("Add a Console by Address")
+                            onClicked: root.showManualHostDialog()
+                        }
+
                         Label {
                             id: consolesLabel
                             Layout.alignment: Qt.AlignLeft
@@ -3779,6 +3786,15 @@ DialogView {
                             }
                             Material.roundedScale: root.corner
                             visible: !Chiaki.settings.psnRefreshToken || !Chiaki.settings.psnAuthToken || !Chiaki.settings.psnAuthTokenExpiry || !Chiaki.settings.psnAccountId
+                        }
+
+                        C.Button {
+                            help: qsTr("Asks PlayStation Network again for your consoles, for playing away from home.")
+                            Layout.alignment: Qt.AlignLeft
+                            Layout.columnSpan: 3
+                            text: qsTr("Refresh Consoles from PSN")
+                            visible: resetPsnTokens.visible
+                            onClicked: Chiaki.refreshPsnToken()
                         }
 
                         C.Button {

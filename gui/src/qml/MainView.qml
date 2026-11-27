@@ -46,7 +46,7 @@ Pane {
     // or the selected console's actions. navItem is the focused button.
     property string zone: "row"
     property Item navItem: null
-    readonly property var topItems: [refreshButton, addButton, settingsButton, quitButton, padButton]
+    readonly property var topItems: [padButton]
     readonly property var actionItems: visibleHosts === 0 ? [emptyDiscoveryButton, emptyAddButton, emptySignInButton] : [connectButton, wakeButton, restButton, pinButton, removeButton]
 
     function shown(items) {
@@ -64,7 +64,7 @@ Pane {
         if (!items.length)
             return;
         zone = name;
-        navItem = name === "top" ? settingsButton : items[0];
+        navItem = items[0];
     }
     function moveConsole(step) {
         if (!hostsView.currentItem || !hostsView.currentItem.visible)
@@ -134,6 +134,19 @@ Pane {
     // The list is rebuilt whenever anything about a console changes, which
     // resets the view's position. The chosen console is remembered by what
     // identifies it and found again.
+    // The menu the PS button brings up over the home screen.
+    property bool centerOpen: false
+    property int centerIndex: 0
+    readonly property var centerItems: [centerSettings, centerRest, centerWake, centerQuit].filter(item => item.visible)
+    function openCenter() {
+        padFlyout.close();
+        centerIndex = 0;
+        centerOpen = true;
+    }
+    function moveCenter(step) {
+        centerIndex = Math.max(0, Math.min(centerItems.length - 1, centerIndex + step));
+    }
+
     property string selectedKey: ""
     function keyOf(host) {
         return host ? (host.mac || host.duid || host.address || host.name || "") : "";
@@ -181,9 +194,11 @@ Pane {
     }
     Component.onCompleted: enterZone("row")
 
-    Keys.onLeftPressed: { moveAcross(-1); root.tick(0); }
-    Keys.onRightPressed: { moveAcross(1); root.tick(0); }
+    Keys.onLeftPressed: { if (centerOpen) moveCenter(-1); else moveAcross(-1); root.tick(0); }
+    Keys.onRightPressed: { if (centerOpen) moveCenter(1); else moveAcross(1); root.tick(0); }
     Keys.onUpPressed: {
+        if (centerOpen)
+            return;
         root.tick(0);
         if (zone === "actions")
             enterZone(visibleHosts === 0 ? "top" : "row");
@@ -191,16 +206,20 @@ Pane {
             enterZone("top");
     }
     Keys.onDownPressed: {
+        if (centerOpen)
+            return;
         root.tick(0);
         if (zone === "top")
             enterZone("row");
         else if (zone === "row")
             enterZone("actions");
     }
-    Keys.onMenuPressed: settingsButton.clicked()
+    Keys.onMenuPressed: root.showSettingsDialog()
     Keys.onReturnPressed: {
         root.tick(1);
-        if (zone !== "row" && navItem)
+        if (centerOpen)
+            centerItems[centerIndex].clicked();
+        else if (zone !== "row" && navItem)
             navItem.clicked();
         else if (current)
             current.connectToHost();
@@ -209,11 +228,13 @@ Pane {
     Keys.onNoPressed: if (current) current.deleteHost()
     Keys.onEscapePressed: {
         root.tick(2);
-        // Back first steps out of the menu or the actions; from the row it asks to quit.
-        if (zone !== "row" && visibleHosts > 0)
+        // Back closes the menu, or steps out of the top row or the actions; from the consoles it opens the menu.
+        if (centerOpen)
+            centerOpen = false;
+        else if (zone !== "row" && visibleHosts > 0)
             enterZone("row");
         else
-            root.showConfirmDialog(qsTr("Quit"), qsTr("Are you sure you want to quit?"), () => Qt.quit());
+            openCenter();
     }
     Keys.onPressed: (event) => {
         if (event.modifiers)
@@ -246,7 +267,15 @@ Pane {
             event.accepted = true;
             break;
         case Qt.Key_S:
-            settingsButton.clicked();
+            root.showSettingsDialog();
+            event.accepted = true;
+            break;
+        case Qt.Key_HomePage:
+            // The controller's PS button.
+            if (centerOpen)
+                centerOpen = false;
+            else
+                openCenter();
             event.accepted = true;
             break;
         }
@@ -300,41 +329,6 @@ Pane {
             }
 
             Item { Layout.fillWidth: true }
-
-            C.ActionButton {
-                id: refreshButton
-                text: qsTr("Refresh")
-                outlined: false
-                focused: consolePane.navItem === refreshButton
-                visible: Chiaki.settings.psnAuthToken
-                onClicked: Chiaki.refreshPsnToken()
-            }
-
-            C.ActionButton {
-                id: addButton
-                text: qsTr("Add Console")
-                outlined: false
-                focused: consolePane.navItem === addButton
-                onClicked: root.showManualHostDialog()
-            }
-
-            C.ActionButton {
-                id: settingsButton
-                text: qsTr("Settings")
-                key: "S"
-                pad: "menu"
-                outlined: false
-                focused: consolePane.navItem === settingsButton
-                onClicked: root.showSettingsDialog()
-            }
-
-            C.ActionButton {
-                id: quitButton
-                text: qsTr("Quit")
-                outlined: false
-                focused: consolePane.navItem === quitButton
-                onClicked: root.showConfirmDialog(qsTr("Quit"), qsTr("Are you sure you want to quit?"), () => Qt.quit())
-            }
 
             // The controller in hand: its picture and its battery, with a bolt while it charges.
             // Choosing it opens the details.
@@ -1198,15 +1192,15 @@ Pane {
 
             Repeater {
                 model: [
-                    { glyph: "cross", key: "Enter", text: consolePane.zone === "row" ? qsTr("Connect") : qsTr("Select") },
-                    { glyph: "moon", key: "Esc", text: consolePane.zone === "row" || consolePane.visibleHosts === 0 ? qsTr("Quit") : qsTr("Back") }
+                    { glyph: "cross", pad: "", key: "Enter", text: consolePane.zone === "row" ? qsTr("Connect") : qsTr("Select") },
+                    { glyph: "", pad: "PS", key: "Esc", text: qsTr("Menu") }
                 ]
 
                 RowLayout {
                     required property var modelData
                     spacing: Math.round(8 * consolePane.u)
 
-                    C.KeyHint { glyph: modelData.glyph; key: modelData.key }
+                    C.KeyHint { glyph: modelData.glyph; pad: modelData.pad; key: modelData.key }
                     Label {
                         text: modelData.text
                         color: theme.muted
@@ -1222,4 +1216,111 @@ Pane {
             }
         }
     }
+
+    // The PS button's menu: the home screen dims and the things that are about
+    // the app as a whole come up, as on the console.
+    Item {
+        id: controlCenter
+        anchors.fill: parent
+        opacity: consolePane.centerOpen ? 1.0 : 0.0
+        visible: opacity > 0
+        z: 10
+
+        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.alpha("black", theme.light ? 0.35 : 0.62)
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: consolePane.centerOpen = false
+            }
+        }
+
+        ColumnLayout {
+            anchors {
+                horizontalCenter: parent.horizontalCenter
+                bottom: parent.bottom
+                bottomMargin: Math.round((consolePane.centerOpen ? 110 : 70) * consolePane.u)
+            }
+            spacing: Math.round(34 * consolePane.u)
+
+            Behavior on anchors.bottomMargin { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+
+            Label {
+                Layout.alignment: Qt.AlignHCenter
+                text: clock.text
+                color: "white"
+                font.pixelSize: Math.round(64 * consolePane.u)
+                font.bold: true
+            }
+
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: Math.round(18 * consolePane.u)
+
+                C.RoundAction {
+                    id: centerSettings
+                    symbol: "gear"
+                    text: qsTr("Settings")
+                    focused: consolePane.centerOpen && consolePane.centerItems[consolePane.centerIndex] === centerSettings
+                    onClicked: {
+                        consolePane.centerOpen = false;
+                        root.showSettingsDialog();
+                    }
+                }
+
+                C.RoundAction {
+                    id: centerRest
+                    symbol: "moon"
+                    text: qsTr("Rest Mode")
+                    visible: consolePane.current !== null && consolePane.current.canRest
+                    focused: consolePane.centerOpen && consolePane.centerItems[consolePane.centerIndex] === centerRest
+                    onClicked: {
+                        consolePane.centerOpen = false;
+                        if (consolePane.current)
+                            consolePane.current.restHost();
+                    }
+                }
+
+                C.RoundAction {
+                    id: centerWake
+                    symbol: "refresh"
+                    text: qsTr("Wake Console")
+                    visible: consolePane.current !== null && consolePane.current.canWake
+                    focused: consolePane.centerOpen && consolePane.centerItems[consolePane.centerIndex] === centerWake
+                    onClicked: {
+                        consolePane.centerOpen = false;
+                        if (consolePane.current)
+                            consolePane.current.wakeUpHost();
+                    }
+                }
+
+                C.RoundAction {
+                    id: centerQuit
+                    symbol: "power"
+                    text: qsTr("Quit Farplay")
+                    focused: consolePane.centerOpen && consolePane.centerItems[consolePane.centerIndex] === centerQuit
+                    onClicked: Qt.quit()
+                }
+            }
+
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: Math.round(8 * consolePane.u)
+
+                C.KeyHint { glyph: "moon"; key: "Esc"; color: "white" }
+                Label {
+                    text: qsTr("Close")
+                    color: Qt.alpha("white", 0.7)
+                    font.pixelSize: Math.round(14 * consolePane.u)
+                }
+            }
+        }
+    }
+
+    // For screenshots: CHIAKI_NG_LOOK=center shows the menu open.
+    Timer { interval: 1500; running: lookView === "center"; onTriggered: consolePane.openCenter() }
 }

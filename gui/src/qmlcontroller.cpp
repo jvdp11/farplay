@@ -21,6 +21,8 @@ static QVector<QPair<uint32_t, Qt::Key>> key_map = {
     { CHIAKI_CONTROLLER_BUTTON_L1, Qt::Key_PageUp },
     { CHIAKI_CONTROLLER_BUTTON_R1, Qt::Key_PageDown },
     { CHIAKI_CONTROLLER_BUTTON_OPTIONS, Qt::Key_Menu },
+    // The PS button opens the menu over the home screen. A key nothing else uses.
+    { CHIAKI_CONTROLLER_BUTTON_PS, Qt::Key_HomePage },
     { CHIAKI_CONTROLLER_BUTTON_L3, Qt::Key_F1},
     { CHIAKI_CONTROLLER_BUTTON_R3, Qt::Key_F2},
 };
