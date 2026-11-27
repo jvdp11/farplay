@@ -537,7 +537,7 @@ Item {
             ToolButton {
                 id: muteButton
                 Layout.rightMargin: 20
-                text: qsTr("Mic")
+                text: qsTr("Microphone")
                 padding: 10
                 checkable: true
                 enabled: Chiaki.session && Chiaki.session.connected
@@ -677,7 +677,7 @@ Item {
 
             ToolButton {
                 id: highQualityAdvancedSpatialButton
-                text: qsTr("HQ + Adv Spatial")
+                text: qsTr("HQ + Advanced Spatial")
                 padding: 10
                 checkable: true
                 checked: Chiaki.window.videoPreset == ChiakiWindow.VideoPreset.HighQualityAdvancedSpatial
@@ -736,7 +736,7 @@ Item {
 
             ToolButton {
                 id: placeboSettingsButton
-                text: qsTr("Placebo")
+                text: qsTr("Renderer")
                 icon.source: "qrc:/icons/settings-20px.svg";
                 padding: 10
                 checkable: false
@@ -938,7 +938,7 @@ Item {
         ColumnLayout {
             Label {
                 Layout.alignment: Qt.AlignCenter
-                text: qsTr("Disconnect Session")
+                text: qsTr("End Session")
                 font.bold: true
                 font.pixelSize: 24
             }
@@ -946,7 +946,7 @@ Item {
             Label {
                 Layout.topMargin: 10
                 Layout.alignment: Qt.AlignCenter
-                text: qsTr("Do you want the Console to go into sleep mode?")
+                text: qsTr("Put the console in rest mode as well?")
                 font.pixelSize: 20
             }
 
@@ -960,7 +960,7 @@ Item {
                     Layout.preferredWidth: 200
                     Layout.minimumHeight: 80
                     Layout.maximumHeight: 80
-                    text: qsTr("Sleep")
+                    text: qsTr("Rest Mode")
                     font.pixelSize: 24
                     Material.roundedScale: theme.radius
                     Material.background: activeFocus ? parent.Material.accent : undefined
@@ -979,7 +979,7 @@ Item {
                     Layout.preferredWidth: 200
                     Layout.minimumHeight: 80
                     Layout.maximumHeight: 80
-                    text: qsTr("No")
+                    text: qsTr("Leave It On")
                     font.pixelSize: 24
                     Material.roundedScale: theme.radius
                     Material.background: activeFocus ? parent.Material.accent : undefined
@@ -1037,7 +1037,7 @@ Item {
 
             Label {
                 Layout.alignment: Qt.AlignCenter
-                text: qsTr("Disconnect Session")
+                text: qsTr("End Session")
                 font.bold: true
                 font.pixelSize: 24
             }
@@ -1045,7 +1045,7 @@ Item {
             Label {
                 Layout.topMargin: 10
                 Layout.alignment: Qt.AlignCenter
-                text: qsTr("Do you want the Console to go into sleep mode?")
+                text: qsTr("Put the console in rest mode as well?")
                 font.pixelSize: 20
             }
 
@@ -1059,7 +1059,7 @@ Item {
                     Layout.preferredWidth: 200
                     Layout.minimumHeight: 80
                     Layout.maximumHeight: 80
-                    text: qsTr("Sleep")
+                    text: qsTr("Rest Mode")
                     font.pixelSize: 24
                     Material.roundedScale: theme.radius
                     Material.background: activeFocus ? parent.Material.accent : undefined
@@ -1077,7 +1077,7 @@ Item {
                     Layout.preferredWidth: 200
                     Layout.minimumHeight: 80
                     Layout.maximumHeight: 80
-                    text: qsTr("No")
+                    text: qsTr("Leave It On")
                     font.pixelSize: 24
                     Material.roundedScale: theme.radius
                     Material.background: activeFocus ? parent.Material.accent : undefined

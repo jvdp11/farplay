@@ -11,7 +11,7 @@ Rectangle {
     property bool textVisible: true
     property bool registOnly: false
     property list<Item> restoreFocusItems
-    color: "black"
+    color: "transparent"
 
     StackView.onActivated: infoLabel.visible = false
 
@@ -20,7 +20,7 @@ Rectangle {
             return;
         allowClose = false;
         cancelling = true;
-        infoLabel.text = qsTr("Cancelling connection with console over PSN ...");
+        infoLabel.text = qsTr("Cancelling…");
         Chiaki.psnCancel(false);
     }
 
@@ -57,7 +57,7 @@ Rectangle {
         anchors.centerIn: parent
         opacity: textVisible ? 1.0: 0.0
         visible: opacity
-        text: qsTr("Establishing connection with console over PSN ...")
+        text: qsTr("Reaching your console through PSN…")
         Behavior on opacity { NumberAnimation { duration: 250 } }
     }
 
@@ -87,7 +87,7 @@ Rectangle {
             visible: opacity
             text: {
                 var typeString = registOnly ? qsTr("automatic registration") : qsTr("remote connection via PSN")
-                qsTr("Press %1 to cancel %2").arg(Chiaki.controllers.length ? (root.controllerButton("circle").includes("deck") ? "B" : "Circle") : "escape or right-click").arg(typeString)
+                qsTr("Press %1 to cancel %2").arg(Chiaki.controllers.length ? (root.controllerButton("circle").includes("deck") ? "B" : "Circle") : qsTr("Esc or right-click")).arg(typeString)
             }
         }
 
@@ -186,18 +186,18 @@ Rectangle {
             switch(Chiaki.connectState)
             {
                 case Chiaki.PsnConnectState.LinkingConsole:
-                    infoLabel.text = registOnly ? qsTr("Registering PlayStation console with chiaki-ng ...") : qsTr("Linking chiaki-ng with PlayStation console ...")
+                    infoLabel.text = registOnly ? qsTr("Registering the console…") : qsTr("Linking with the console…")
                     view.allowClose = false
                     break
                 case Chiaki.PsnConnectState.RegisteringConsole:
                     view.registOnly = true;
                     break
                 case Chiaki.PsnConnectState.RegistrationFinished:
-                    infoLabel.text = qsTr("Successfully registered console")
+                    infoLabel.text = qsTr("Console registered")
                     failTimer.restart()
                     break
                 case Chiaki.PsnConnectState.DataConnectionStart:
-                    infoLabel.text = qsTr("Console Linked ... Establishing data connection with console over PSN ...")
+                    infoLabel.text = qsTr("Linked. Opening the connection…")
                     view.allowClose = true
                     break
                 case Chiaki.PsnConnectState.DataConnectionFinished:
@@ -205,21 +205,21 @@ Rectangle {
                     break
                 case Chiaki.PsnConnectState.ConnectFailed:
                     if(!cancelling)
-                        infoLabel.text = qsTr("Connection over PSN failed closing ...")
+                        infoLabel.text = qsTr("The connection through PSN failed.")
                     failTimer.running = true
                     break
                 case Chiaki.PsnConnectState.ConnectFailedStart:
                     if(!cancelling)
-                        infoLabel.text = qsTr("PSN couldn't establish connection with PlayStation. Please try again ...")
+                        infoLabel.text = qsTr("PSN couldn't reach your console. Please try again.")
                     failTimer.running = true
                     break
                 case Chiaki.PsnConnectState.ConnectFailedConsoleUnreachable:
                     if(!cancelling)
-                        infoLabel.text = qsTr("Couldn't contact PlayStation over established connection, likely unsupported network type")
+                        infoLabel.text = qsTr("Connected, but the console doesn't answer. This network type is probably not supported.")
                     failTimer.running = true
                     break
                 case Chiaki.PsnConnectState.WaitingForInternet:
-                    infoLabel.text = qsTr("Establishing Internet Connection to PSN...")
+                    infoLabel.text = qsTr("Connecting to PSN…")
                     break
             }
         }

@@ -12,15 +12,16 @@ DialogView {
     property bool opening: false
     property bool succeeded: false
     property bool fromReminder
-    title: qsTr("Create Non-Steam Game")
-    buttonText: qsTr("Create")
+    title: qsTr("Add to Steam")
+    description: qsTr("Adds chiaki-ng to your Steam library as a non-Steam game, with artwork and a controller layout, so you can start it from Steam or Big Picture. Steam needs a restart afterwards.")
+    buttonText: qsTr("Add")
     buttonEnabled: name.text.trim() && !opening
     function close() {
         root.closeDialog();
         if(dialog.fromReminder && Chiaki.settings.remotePlayAsk)
         {
             if(!Chiaki.settings.psnRefreshToken || !Chiaki.settings.psnAuthToken || !Chiaki.settings.psnAuthTokenExpiry || !Chiaki.settings.psnAccountId)
-                root.showRemindDialog(qsTr("Remote Play via PSN"), qsTr("Would you like to connect to PSN?\nThis enables:\n- Automatic registration\n- Playing outside of your home network without port forwarding?") + "\n\n" + qsTr("(Note: If you select no now and want to do this later, go to the Config section of the settings.)"), true, () => root.showPSNTokenDialog(false));
+                root.showRemindDialog(qsTr("Sign in to PSN?"), qsTr("Signing in lets consoles register by themselves\nand lets you play away from home without port forwarding.") + "\n\n" + qsTr("You can do this later in Settings, under PlayStation Network."), true, () => root.showPSNTokenDialog(false));
             else
                 Chiaki.settings.remotePlayAsk = false;
         }
@@ -60,11 +61,12 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Steam Game Name")
+                text: qsTr("Name in Steam")
             }
 
             C.TextField {
                 id: name
+                help: qsTr("What the entry is called in your Steam library.")
                 Layout.preferredWidth: 400
                 text: Chiaki.settings.currentProfile ? qsTr("chiaki-ng ") + Chiaki.settings.currentProfile: qsTr("chiaki-ng")
                 firstInFocusChain: true
@@ -72,18 +74,19 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Launch Options [Optional]")
+                text: qsTr("Launch Options (optional)")
             }
 
             C.TextField {
                 id: options
+                help: qsTr("Extra arguments Steam passes to chiaki-ng, such as a profile. Usually left as it is.")
                 text: Chiaki.settings.currentProfile ? qsTr("--profile=") + Chiaki.settings.currentProfile : ""
                 Layout.preferredWidth: 400
             }
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Custom Steam Base Path (Optional)")
+                text: qsTr("Steam Folder (optional)")
             }
 
             Label {
@@ -97,7 +100,8 @@ DialogView {
 
             C.Button {
                 id: choosePathButton
-                text: qsTr("Choose new steam base path")
+                help: qsTr("Only if Steam is installed somewhere unusual and isn't found by itself.")
+                text: qsTr("Choose Folder…")
                 onClicked: {
                     shortcutGrid.steamBasePath = Chiaki.settings.chooseSteamBasePath();
                 }
@@ -116,7 +120,7 @@ DialogView {
                 Material.foreground: theme.foreground
                 x: Math.round((root.width - width) / 2)
                 y: Math.round((root.height - height) / 2)
-                title: qsTr("Create non-Steam game")
+                title: qsTr("Adding to Steam")
                 modal: true
                 closePolicy: Popup.NoAutoClose
                 standardButtons: Dialog.Cancel
@@ -174,7 +178,7 @@ DialogView {
             Material.foreground: theme.foreground
             x: Math.round((root.width - width) / 2)
             y: Math.round((root.height - height) / 2)
-            title: qsTr("Please Restart Steam")
+            title: qsTr("Restart Steam")
             modal: true
             closePolicy: Popup.NoAutoClose
             standardButtons: Dialog.Close
@@ -194,7 +198,7 @@ DialogView {
 
                 Label {
                     id: restartArea
-                    text: "In order for " + name.text.trim() + " to appear in Steam,\nSteam must be restarted!"
+                    text: qsTr("%1 appears in your library after Steam restarts.").arg(name.text.trim())
                     wrapMode: Text.Wrap
                     Keys.onReturnPressed: if (restartDialog.standardButtons == Dialog.Close) restartDialog.close()
                     Keys.onEscapePressed: restartDialog.close()

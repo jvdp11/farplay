@@ -8,12 +8,14 @@ import org.streetpea.chiaking
 
 Pane {
     padding: 0
+    // The animated backdrop shows through.
+    background: null
     id: consolePane
     StackView.onActivated: {
         forceActiveFocus(Qt.TabFocusReason);
         if (lookView && !root.initialAsk) {
             root.initialAsk = true;
-            if (lookView === "settings")
+            if (lookView.startsWith("settings"))
                 root.showSettingsDialog();
             else if (lookView === "confirm")
                 root.showConfirmDialog(qsTr("Delete Console"), qsTr("Are you sure you want to delete this console?"), () => {});
@@ -27,14 +29,30 @@ Pane {
         {
             root.initialAsk = true;
             if(Chiaki.settings.addSteamShortcutAsk && (typeof Chiaki.createSteamShortcut === "function"))
-                root.showRemindDialog(qsTr("Official Steam artwork + controller layout"), qsTr("Would you like to either create a new non-Steam game for chiaki-ng\nor update an existing non-Steam game with the official artwork and controller layout?") + "\n\n" + qsTr("(Note: If you select no now and want to do this later, click the button or press R3 from the main menu.)"), false, () => root.showSteamShortcutDialog(true));
+                root.showRemindDialog(qsTr("Add chiaki-ng to Steam?"), qsTr("This adds chiaki-ng to your Steam library with artwork and a controller layout,\nor updates the entry if it is already there.") + "\n\n" + qsTr("You can do this later with Steam Shortcut on the main screen."), false, () => root.showSteamShortcutDialog(true));
             else if(Chiaki.settings.remotePlayAsk)
             {
                 if(!Chiaki.settings.psnRefreshToken || !Chiaki.settings.psnAuthToken || !Chiaki.settings.psnAuthTokenExpiry || !Chiaki.settings.psnAccountId)
-                    root.showRemindDialog(qsTr("Remote Play via PSN"), qsTr("Would you like to connect to PSN?\nThis enables:\n- Automatic registration\n- Playing outside of your home network without port forwarding?") + "\n\n" + qsTr("(Note: If you select no now and want to do this later, go to the Config section of the settings.)"), true, () => root.showPSNTokenDialog(false));
+                    root.showRemindDialog(qsTr("Sign in to PSN?"), qsTr("Signing in lets consoles register by themselves\nand lets you play away from home without port forwarding.") + "\n\n" + qsTr("You can do this later in Settings, under PlayStation Network."), true, () => root.showPSNTokenDialog(false));
                 else
                     Chiaki.settings.remotePlayAsk = false;
             }
+        }
+    }
+    Keys.onLeftPressed: {
+        if(hostsView.currentItem && hostsView.currentItem.visible)
+        {
+            hostsView.decrementCurrentIndex()
+            while(!hostsView.currentItem.visible)
+                hostsView.decrementCurrentIndex()
+        }
+    }
+    Keys.onRightPressed: {
+        if(hostsView.currentItem && hostsView.currentItem.visible)
+        {
+            hostsView.incrementCurrentIndex()
+            while(!hostsView.currentItem.visible)
+                 hostsView.incrementCurrentIndex()
         }
     }
     Keys.onUpPressed: {
@@ -106,9 +124,13 @@ Pane {
                 ++n;
         return n;
     }
-    readonly property int listWidth: Math.min(width - 48, 980)
+    readonly property real u: root.ui
+    readonly property real sideMargin: Math.round(Math.max(48 * u, width * 0.06))
+    readonly property real tile: Math.round(168 * u)
+    // The selected console; the panel under the row describes it.
+    readonly property Item current: hostsView.currentItem && hostsView.currentItem.visible ? hostsView.currentItem : null
 
-    // Header: the app's name, and everything that isn't about one console.
+    // Header: the app's name, everything that isn't about one console, the time.
     Item {
         id: toolBar
         anchors {
@@ -116,26 +138,27 @@ Pane {
             left: parent.left
             right: parent.right
         }
-        height: 60
+        height: Math.round(76 * consolePane.u)
 
         RowLayout {
             anchors {
                 fill: parent
-                leftMargin: 24
-                rightMargin: 16
+                leftMargin: consolePane.sideMargin
+                rightMargin: consolePane.sideMargin - 16 * consolePane.u
             }
-            spacing: 8
+            spacing: Math.round(6 * consolePane.u)
 
             Label {
                 text: "chiaki-ng"
-                font.pixelSize: 18
+                font.pixelSize: Math.round(22 * consolePane.u)
                 font.bold: true
             }
 
             Label {
-                Layout.leftMargin: 6
+                Layout.leftMargin: 8 * consolePane.u
                 text: qsTr("Remote Play")
                 color: theme.muted
+                font.pixelSize: Math.round(18 * consolePane.u)
             }
 
             Item { Layout.fillWidth: true }
@@ -180,50 +203,47 @@ Pane {
                 key: "Esc"
                 glyph: "moon"
                 outlined: false
-                onClicked: Qt.quit()
+                onClicked: root.showConfirmDialog(qsTr("Quit"), qsTr("Are you sure you want to quit?"), () => Qt.quit())
             }
-        }
 
-        Rectangle {
-            anchors {
-                left: parent.left
-                right: parent.right
-                bottom: parent.bottom
+            Label {
+                id: clock
+                Layout.leftMargin: 18 * consolePane.u
+                Layout.rightMargin: 16 * consolePane.u
+                font.pixelSize: Math.round(20 * consolePane.u)
+                function tick() { text = Qt.formatTime(new Date(), "HH:mm"); }
+                Component.onCompleted: tick()
+
+                // A clock has nothing to react to but time; it rests with the view.
+                Timer {
+                    interval: 5000
+                    repeat: true
+                    running: consolePane.visible
+                    onTriggered: clock.tick()
+                }
             }
-            height: 1
-            color: theme.border
         }
     }
 
-    Label {
-        id: listTitle
-        anchors {
-            top: toolBar.bottom
-            topMargin: 28
-            horizontalCenter: parent.horizontalCenter
-        }
-        width: consolePane.listWidth
-        visible: consolePane.visibleHosts > 0
-        text: qsTr("Consoles")
-        color: theme.muted
-        font.pixelSize: 13
-        font.bold: true
-        font.capitalization: Font.AllUppercase
-        font.letterSpacing: 1.2
-    }
-
+    // The consoles, in a row. The selected one grows and takes the accent.
     ListView {
         id: hostsView
         keyNavigationWraps: true
+        orientation: ListView.Horizontal
         anchors {
-            top: listTitle.bottom
-            topMargin: 12
-            bottom: statusBar.top
-            bottomMargin: 12
-            horizontalCenter: parent.horizontalCenter
+            top: toolBar.bottom
+            topMargin: Math.round(Math.max(24 * consolePane.u, consolePane.height * 0.07))
+            left: parent.left
+            right: parent.right
         }
-        width: consolePane.listWidth
-        clip: true
+        height: Math.round(consolePane.tile * 1.3)
+        leftMargin: consolePane.sideMargin
+        rightMargin: consolePane.sideMargin
+        visible: consolePane.visibleHosts > 0
+        highlightMoveDuration: 220
+        preferredHighlightBegin: consolePane.sideMargin
+        preferredHighlightEnd: width - consolePane.sideMargin
+        highlightRangeMode: ListView.ApplyRange
         model: Chiaki.hosts
         onCountChanged: {
             if(!hostsView.currentItem)
@@ -242,35 +262,56 @@ Pane {
                 }
             }
         }
-        delegate: ItemDelegate {
-            visible: modelData.display
+        delegate: Item {
             id: delegate
-            width: ListView.view ? ListView.view.width : 0
-            height: modelData.display ? 108 : 0
-            highlighted: ListView.isCurrentItem
-            padding: 0
-            onClicked: {
-                ListView.view.currentIndex = index;
-                connectToHost();
-            }
+            visible: modelData.display
+            width: modelData.display ? Math.round(consolePane.tile * (selected ? 1.3 : 1.0) + 18 * consolePane.u) : 0
+            height: ListView.view ? ListView.view.height : 0
 
+            readonly property var host: modelData
+            readonly property bool selected: ListView.isCurrentItem
             readonly property bool standby: modelData.state === "standby"
             readonly property bool ready: modelData.state === "ready"
             readonly property bool canWake: modelData.registered && !modelData.duid && !modelData.discovered
             readonly property bool canRemove: modelData.manual || (modelData.discovered && !modelData.registered)
+            readonly property string title: modelData.name || modelData.address || qsTr("Console")
             readonly property string statusText: {
                 if (modelData.duid)
                     return modelData.discovered ? qsTr("Automatic registration available") : qsTr("Remote via PSN");
                 if (ready)
-                    return modelData.app ? qsTr("Playing %1").arg(modelData.app) : qsTr("Ready");
+                    return modelData.app ? qsTr("Playing %1").arg(modelData.app) : qsTr("On and ready");
                 if (standby)
-                    return qsTr("Rest mode");
+                    return qsTr("In rest mode");
                 return qsTr("Not seen on this network");
             }
             readonly property color statusColor: modelData.duid ? theme.colors.blue
                                                : ready ? theme.colors.green
                                                : standby ? theme.colors.orange
                                                : theme.muted
+            readonly property string details: {
+                let parts = [];
+                if (modelData.ps5 !== undefined)
+                    parts.push(modelData.ps5 ? "PlayStation 5" : "PlayStation 4");
+                if (modelData.address)
+                    parts.push(Chiaki.settings.streamerMode ? qsTr("address hidden") : modelData.address);
+                if (modelData.mac)
+                    parts.push(Chiaki.settings.streamerMode ? qsTr("ID hidden") : modelData.mac);
+                parts.push(modelData.registered ? qsTr("registered") : qsTr("not registered yet"));
+                if (modelData.manual)
+                    parts.push(qsTr("added by address"));
+                return parts.join("  ·  ");
+            }
+            readonly property string nextStep: {
+                if (!modelData.registered && !modelData.duid)
+                    return qsTr("Register this console once to pair it with chiaki-ng. You need the 8-digit code from its Settings, under System, Remote Play, Link Device.");
+                if (canWake)
+                    return qsTr("Connect to wake it and start playing, or wake it now and connect later.");
+                if (standby)
+                    return qsTr("Connecting wakes it from rest mode, which takes a few seconds.");
+                return "";
+            }
+
+            Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
             function connectToHost() {
                 if(modelData.discovered)
@@ -286,174 +327,212 @@ Pane {
 
             function deleteHost() {
                 if (modelData.manual)
-                    root.showConfirmDialog(qsTr("Delete Console"), qsTr("Are you sure you want to delete this console?"), () => {Chiaki.deleteHost(index)});
-                        
+                    root.showConfirmDialog(qsTr("Delete Console"), qsTr("Remove this console from the list?\nIts registration is kept, so you can add it again later."), () => {Chiaki.deleteHost(index)});
                 else if (modelData.discovered && !modelData.registered)
-                    root.showConfirmDialog(qsTr("Hide Console"), qsTr("Are you sure you want to hide this console?") + "\n\n" + qsTr("Note: You can unhide from the Consoles section of the Settings under Hidden Consoles"), () => Chiaki.hideHost(modelData.mac, modelData.name));
-
+                    root.showConfirmDialog(qsTr("Hide Console"), qsTr("Hide this console from the list?") + "\n\n" + qsTr("You can bring it back in Settings, under Consoles, Hidden Consoles."), () => Chiaki.hideHost(modelData.mac, modelData.name));
             }
 
             function setConsolePin() {
                 root.showConsolePinDialog(index);
             }
 
-            background: Rectangle {
+            Rectangle {
+                id: card
                 anchors {
-                    fill: parent
-                    topMargin: 4
-                    bottomMargin: 4
+                    left: parent.left
+                    bottom: parent.bottom
+                    bottomMargin: Math.round(6 * consolePane.u)
                 }
+                width: Math.round(consolePane.tile * (delegate.selected ? 1.3 : 1.0))
+                height: width
                 radius: theme.radius
-                color: delegate.highlighted || delegate.hovered ? theme.surface : "transparent"
-                border.width: delegate.highlighted ? 2 : 1
-                border.color: delegate.highlighted ? theme.accent : theme.border
-            }
+                color: Qt.alpha(theme.surface, delegate.selected ? 0.95 : 0.6)
+                border.width: delegate.selected ? Math.max(2, Math.round(3 * consolePane.u)) : 1
+                border.color: delegate.selected ? theme.accent : theme.border
+                opacity: delegate.selected || cardMouse.containsMouse ? 1.0 : 0.7
 
-            contentItem: RowLayout {
-                spacing: 20
+                Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: 160 } }
+                Behavior on border.color { ColorAnimation { duration: 160 } }
 
-                // The console drawings are dark, so they sit on a lighter tile.
+                // The console drawings are dark, so they sit on a lighter plate.
                 Rectangle {
-                    Layout.leftMargin: 20
-                    implicitWidth: 72
-                    implicitHeight: 72
+                    anchors {
+                        fill: parent
+                        margins: Math.round(14 * consolePane.u)
+                        bottomMargin: Math.round(40 * consolePane.u)
+                    }
                     radius: theme.radius
-                    color: theme.light ? theme.surface : Qt.alpha(theme.foreground, 0.16)
+                    color: theme.light ? "transparent" : Qt.alpha(theme.foreground, 0.14)
 
                     Image {
                         anchors.centerIn: parent
-                        width: 56
-                        height: 56
+                        width: parent.width * 0.78
+                        height: parent.height * 0.78
                         fillMode: Image.PreserveAspectFit
                         source: "image://svg/console-ps" + (modelData.ps5 ? "5" : "4") + (delegate.standby ? "#light_standby" : "#light_on")
                         sourceSize: Qt.size(width, height)
                     }
                 }
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 4
-
-                    RowLayout {
-                        spacing: 10
-
-                        Label {
-                            text: modelData.name || modelData.address || qsTr("Console")
-                            font.pixelSize: 18
-                            font.bold: true
-                            elide: Text.ElideRight
-                        }
-
-                        Label {
-                            text: modelData.ps5 ? "PS5" : "PS4"
-                            visible: modelData.ps5 !== undefined
-                            color: theme.muted
-                            font.pixelSize: 12
-                            font.bold: true
-                        }
+                RowLayout {
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        bottom: parent.bottom
+                        margins: Math.round(14 * consolePane.u)
+                        bottomMargin: Math.round(11 * consolePane.u)
                     }
+                    spacing: Math.round(8 * consolePane.u)
 
-                    RowLayout {
-                        spacing: 8
-
-                        Rectangle {
-                            implicitWidth: 8
-                            implicitHeight: 8
-                            radius: 4
-                            color: delegate.statusColor
-                        }
-
-                        Label {
-                            text: delegate.statusText
-                            color: delegate.statusColor
-                            font.pixelSize: 14
-                        }
+                    Rectangle {
+                        implicitWidth: Math.round(9 * consolePane.u)
+                        implicitHeight: implicitWidth
+                        radius: implicitWidth / 2
+                        color: delegate.statusColor
                     }
 
                     Label {
                         Layout.fillWidth: true
-                        color: theme.muted
-                        font.pixelSize: 13
+                        text: delegate.title
+                        font.pixelSize: Math.round(14 * consolePane.u)
+                        font.bold: true
                         elide: Text.ElideRight
-                        text: {
-                            let parts = [];
-                            if (modelData.address)
-                                parts.push(Chiaki.settings.streamerMode ? qsTr("address hidden") : modelData.address);
-                            if (modelData.mac)
-                                parts.push(Chiaki.settings.streamerMode ? qsTr("ID hidden") : modelData.mac);
-                            parts.push(modelData.registered ? qsTr("registered") : qsTr("not registered"));
-                            if (modelData.manual)
-                                parts.push(qsTr("added by address"));
-                            if (modelData.titleId)
-                                parts.push(modelData.titleId);
-                            return parts.join("  ·  ");
-                        }
                     }
                 }
 
-                // What this console can do; shown for the selected one, so the
-                // list stays calm.
-                RowLayout {
-                    Layout.rightMargin: 20
-                    spacing: 8
-                    visible: delegate.highlighted
-
-                    C.ActionButton {
-                        text: modelData.manual ? qsTr("Delete") : qsTr("Hide")
-                        key: "Del"
-                        glyph: "box"
-                        visible: delegate.canRemove
-                        onClicked: delegate.deleteHost()
-                    }
-
-                    C.ActionButton {
-                        text: qsTr("PIN")
-                        key: "P"
-                        pad: "L1"
-                        visible: modelData.registered
-                        onClicked: delegate.setConsolePin()
-                    }
-
-                    C.ActionButton {
-                        text: qsTr("Wake")
-                        key: "W"
-                        glyph: "pyramid"
-                        visible: delegate.canWake
-                        onClicked: delegate.wakeUpHost()
-                    }
-
-                    C.ActionButton {
-                        text: modelData.registered || modelData.duid ? qsTr("Connect") : qsTr("Register")
-                        key: "Enter"
-                        glyph: "cross"
-                        primary: true
-                        onClicked: delegate.connectToHost()
+                MouseArea {
+                    id: cardMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        if (delegate.selected)
+                            delegate.connectToHost();
+                        else
+                            hostsView.currentIndex = index;
                     }
                 }
             }
         }
     }
 
+    // The selected console: what it is, how it is doing, and what you can do.
+    ColumnLayout {
+        id: detail
+        anchors {
+            top: hostsView.bottom
+            topMargin: Math.round(28 * consolePane.u)
+            left: parent.left
+            leftMargin: consolePane.sideMargin
+            right: parent.right
+            rightMargin: consolePane.sideMargin
+        }
+        spacing: Math.round(10 * consolePane.u)
+        visible: consolePane.current !== null
+
+        Label {
+            Layout.fillWidth: true
+            text: consolePane.current ? consolePane.current.title : ""
+            font.pixelSize: Math.round(40 * consolePane.u)
+            font.bold: true
+            elide: Text.ElideRight
+        }
+
+        RowLayout {
+            spacing: Math.round(10 * consolePane.u)
+
+            Rectangle {
+                implicitWidth: Math.round(11 * consolePane.u)
+                implicitHeight: implicitWidth
+                radius: implicitWidth / 2
+                color: consolePane.current ? consolePane.current.statusColor : "transparent"
+            }
+
+            Label {
+                text: consolePane.current ? consolePane.current.statusText : ""
+                color: consolePane.current ? consolePane.current.statusColor : theme.muted
+                font.pixelSize: Math.round(19 * consolePane.u)
+            }
+        }
+
+        Label {
+            Layout.fillWidth: true
+            text: consolePane.current ? consolePane.current.details : ""
+            color: theme.muted
+            font.pixelSize: Math.round(15 * consolePane.u)
+            elide: Text.ElideRight
+        }
+
+        RowLayout {
+            Layout.topMargin: Math.round(14 * consolePane.u)
+            spacing: Math.round(10 * consolePane.u)
+
+            C.ActionButton {
+                text: consolePane.current && (consolePane.current.host.registered || consolePane.current.host.duid) ? qsTr("Connect") : qsTr("Register")
+                key: "Enter"
+                glyph: "cross"
+                primary: true
+                onClicked: consolePane.current.connectToHost()
+            }
+
+            C.ActionButton {
+                text: qsTr("Wake")
+                key: "W"
+                glyph: "pyramid"
+                visible: consolePane.current !== null && consolePane.current.canWake
+                onClicked: consolePane.current.wakeUpHost()
+            }
+
+            C.ActionButton {
+                text: qsTr("Console PIN")
+                key: "P"
+                pad: "L1"
+                visible: consolePane.current !== null && consolePane.current.host.registered
+                onClicked: consolePane.current.setConsolePin()
+            }
+
+            C.ActionButton {
+                text: consolePane.current && consolePane.current.host.manual ? qsTr("Delete") : qsTr("Hide")
+                key: "Del"
+                glyph: "box"
+                visible: consolePane.current !== null && consolePane.current.canRemove
+                onClicked: consolePane.current.deleteHost()
+            }
+        }
+
+        Label {
+            Layout.topMargin: Math.round(8 * consolePane.u)
+            Layout.maximumWidth: Math.round(760 * consolePane.u)
+            Layout.fillWidth: true
+            visible: text !== ""
+            text: consolePane.current ? consolePane.current.nextStep : ""
+            color: theme.muted
+            font.pixelSize: Math.round(15 * consolePane.u)
+            wrapMode: Text.WordWrap
+        }
+    }
+
     // Nothing to list yet: say why, and what to do about it.
     ColumnLayout {
         anchors.centerIn: parent
-        width: Math.min(consolePane.listWidth, 560)
-        spacing: 14
+        width: Math.min(parent.width - 2 * consolePane.sideMargin, Math.round(640 * consolePane.u))
+        spacing: Math.round(14 * consolePane.u)
         visible: consolePane.visibleHosts === 0
-
-        Image {
-            Layout.alignment: Qt.AlignHCenter
-            source: "qrc:/icons/chiaking-logo-white.svg"
-            sourceSize: Qt.size(120, 120)
-            opacity: theme.light ? 0.0 : 0.25
-            visible: !theme.light
-        }
 
         Label {
             Layout.alignment: Qt.AlignHCenter
             text: Chiaki.discoveryEnabled ? qsTr("Looking for consoles…") : qsTr("No consoles yet")
-            font.pixelSize: 22
+            font.pixelSize: Math.round(30 * consolePane.u)
             font.bold: true
+
+            // Breathes while the search runs.
+            SequentialAnimation on opacity {
+                running: Chiaki.discoveryEnabled && consolePane.visibleHosts === 0
+                loops: Animation.Infinite
+                alwaysRunToEnd: true
+                NumberAnimation { to: 0.55; duration: 1400; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 1.0; duration: 1400; easing.type: Easing.InOutSine }
+            }
         }
 
         Label {
@@ -462,14 +541,14 @@ Pane {
             wrapMode: Text.WordWrap
             color: theme.muted
             text: Chiaki.discoveryEnabled
-                ? qsTr("A PS5 or PS4 on this network shows up here by itself once it is on or in rest mode, with Remote Play enabled in its settings.")
+                ? qsTr("A PS5 or PS4 on this network appears here by itself when it is on or in rest mode. On the console, turn on Remote Play under Settings, System, Remote Play.")
                 : qsTr("Discovery is off, so consoles on this network are not found. Turn it on below, or add a console by its address.")
         }
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: 8
-            spacing: 10
+            Layout.topMargin: Math.round(10 * consolePane.u)
+            spacing: Math.round(10 * consolePane.u)
 
             C.ActionButton {
                 text: qsTr("Add Console by Address")
@@ -487,7 +566,7 @@ Pane {
         }
     }
 
-    // Status line: discovery, and the version.
+    // Status line: discovery, how to move, and the version.
     Item {
         id: statusBar
         anchors {
@@ -495,57 +574,61 @@ Pane {
             right: parent.right
             bottom: parent.bottom
         }
-        height: 40
+        height: Math.round(52 * consolePane.u)
 
-        Rectangle {
+        RowLayout {
             anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
+                fill: parent
+                leftMargin: consolePane.sideMargin
+                rightMargin: consolePane.sideMargin
             }
-            height: 1
-            color: theme.border
-        }
+            spacing: Math.round(20 * consolePane.u)
 
-        AbstractButton {
-            id: discoveryToggle
-            anchors {
-                left: parent.left
-                leftMargin: 24
-                verticalCenter: parent.verticalCenter
-            }
-            focusPolicy: Qt.NoFocus
-            checkable: true
-            checked: Chiaki.discoveryEnabled
-            onToggled: Chiaki.discoveryEnabled = !Chiaki.discoveryEnabled
+            AbstractButton {
+                id: discoveryToggle
+                focusPolicy: Qt.NoFocus
+                checkable: true
+                checked: Chiaki.discoveryEnabled
+                onToggled: Chiaki.discoveryEnabled = !Chiaki.discoveryEnabled
 
-            contentItem: RowLayout {
-                spacing: 8
+                contentItem: RowLayout {
+                    spacing: Math.round(8 * consolePane.u)
 
-                Rectangle {
-                    implicitWidth: 8
-                    implicitHeight: 8
-                    radius: 4
-                    color: Chiaki.discoveryEnabled ? theme.colors.green : theme.muted
+                    Rectangle {
+                        implicitWidth: Math.round(9 * consolePane.u)
+                        implicitHeight: implicitWidth
+                        radius: implicitWidth / 2
+                        color: Chiaki.discoveryEnabled ? theme.colors.green : theme.muted
+                    }
+
+                    Label {
+                        text: Chiaki.discoveryEnabled ? qsTr("Looking for consoles on this network") : qsTr("Discovery is off")
+                        color: discoveryToggle.hovered ? theme.foreground : theme.muted
+                        font.pixelSize: Math.round(14 * consolePane.u)
+                    }
                 }
+            }
 
+            Item { Layout.fillWidth: true }
+
+            RowLayout {
+                spacing: Math.round(6 * consolePane.u)
+                visible: consolePane.visibleHosts > 1
+
+                C.KeyHint { key: "←"; pad: "←" }
+                C.KeyHint { key: "→"; pad: "→" }
                 Label {
-                    text: Chiaki.discoveryEnabled ? qsTr("Discovery on") : qsTr("Discovery off")
-                    color: discoveryToggle.hovered ? theme.foreground : theme.muted
-                    font.pixelSize: 13
+                    text: qsTr("Choose console")
+                    color: theme.muted
+                    font.pixelSize: Math.round(14 * consolePane.u)
                 }
             }
-        }
 
-        Label {
-            anchors {
-                right: parent.right
-                rightMargin: 24
-                verticalCenter: parent.verticalCenter
+            Label {
+                text: qsTr("Version %1").arg(Qt.application.version)
+                color: theme.muted
+                font.pixelSize: Math.round(14 * consolePane.u)
             }
-            text: Qt.application.version
-            color: theme.muted
-            font.pixelSize: 13
         }
     }
 }

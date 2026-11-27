@@ -38,7 +38,6 @@ DialogView {
     }
     id: dialog
     title: qsTr("Color Mapping Settings")
-    header: qsTr("* Defaults in () to right of value or marked with (Default)")
     buttonVisible: false
     Keys.onPressed: (event) => {
         if (event.modifiers)
@@ -115,7 +114,7 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Gamut Mapping Function:")
+                        text: qsTr("Gamut Mapping Function")
                     }
 
                     C.ComboBox {
@@ -128,12 +127,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Perceptual)")
+                        text: qsTr("Default: Perceptual")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Perceptual Deadzone:")
+                        text: qsTr("Perceptual Deadzone")
                         visible: Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.Perceptual
                     }
 
@@ -158,13 +159,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.30)")
+                        text: qsTr("Default: 0.30")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.Perceptual
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Perceptual Strength:")
+                        text: qsTr("Perceptual Strength")
                         visible: Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.Perceptual
                     }
 
@@ -190,13 +193,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.80)")
+                        text: qsTr("Default: 0.80")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.Perceptual
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Colorimetric Gamma:")
+                        text: qsTr("Colorimetric Gamma")
                         visible: Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.Relative || Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.Absolute || Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.Darken
                     }
 
@@ -221,13 +226,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(1.80)")
+                        text: qsTr("Default: 1.80")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.Relative || Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.Absolute || Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.Darken
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Soft Clip Knee:")
+                        text: qsTr("Soft Clip Knee")
                         visible: Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.Perceptual || Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.SoftClip
                     }
 
@@ -252,13 +259,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.70)")
+                        text: qsTr("Default: 0.70")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.Perceptual || Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.SoftClip
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Soft Clip Desaturation:")
+                        text: qsTr("Soft Clip Desaturation")
                         visible: Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.SoftClip
                     }
 
@@ -283,7 +292,9 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.35)")
+                        text: qsTr("Default: 0.35")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboGamutMappingFunction == PlaceboColorMappingDialog.GamutMappingFunction.SoftClip
                     }
                 }
@@ -303,7 +314,7 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("LUT 3D Size I:")
+                        text: qsTr("LUT 3D Size I")
                     }
 
                     C.Slider {
@@ -326,12 +337,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(48)")
+                        text: qsTr("Default: 48")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("LUT 3D Size C:")
+                        text: qsTr("LUT 3D Size C")
                     }
 
                     C.Slider {
@@ -354,12 +367,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(32)")
+                        text: qsTr("Default: 32")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("LUT 3D Size h:")
+                        text: qsTr("LUT 3D Size h")
                     }
 
                     C.Slider {
@@ -382,12 +397,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(256)")
+                        text: qsTr("Default: 256")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("LUT 3D Tricubic Enabled:")
+                        text: qsTr("LUT 3D Tricubic Enabled")
                     }
 
                     C.CheckBox {
@@ -398,12 +415,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Unchecked)")
+                        text: qsTr("Default: off")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Gamut Expansion Enabled:")
+                        text: qsTr("Gamut Expansion Enabled")
                     }
 
                     C.CheckBox {
@@ -414,7 +433,9 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Unchecked)")
+                        text: qsTr("Default: off")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
                 }
             }
@@ -433,7 +454,7 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Tone-mapping Function:")
+                        text: qsTr("Tone-mapping Function")
                     }
 
                     C.ComboBox {
@@ -446,12 +467,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Spline)")
+                        text: qsTr("Default: Spline")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Knee Adaptation:")
+                        text: qsTr("Knee Adaptation")
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Spline || Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.St209440 || Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.St209410
                     }
 
@@ -477,13 +500,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.40)")
+                        text: qsTr("Default: 0.40")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Spline || Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.St209440 || Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.St209410
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Knee Minimum:")
+                        text: qsTr("Knee Minimum")
                         visible: kneeadaptation.visible
                     }
 
@@ -508,13 +533,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.10)")
+                        text: qsTr("Default: 0.10")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: kneeadaptation.visible
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Knee Maximum:")
+                        text: qsTr("Knee Maximum")
                         visible: kneeadaptation.visible
                     }
 
@@ -539,13 +566,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.80)")
+                        text: qsTr("Default: 0.80")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: kneeadaptation.visible
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Knee Default:")
+                        text: qsTr("Knee Default")
                     }
 
                     C.Slider {
@@ -568,12 +597,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.40)")
+                        text: qsTr("Default: 0.40")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Knee Offset:")
+                        text: qsTr("Knee Offset")
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Bt2390
                     }
 
@@ -598,7 +629,9 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(1.00)")
+                        text: qsTr("Default: 1.00")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Bt2390
                     }
                 }
@@ -618,7 +651,7 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Slope Tuning:")
+                        text: qsTr("Slope Tuning")
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Spline
                     }
 
@@ -644,13 +677,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(1.5)")
+                        text: qsTr("Default: 1.5")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Spline
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Slope Offset:")
+                        text: qsTr("Slope Offset")
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Spline
                     }
 
@@ -675,13 +710,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.20)")
+                        text: qsTr("Default: 0.20")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Spline
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Spline Contrast:")
+                        text: qsTr("Spline Contrast")
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Spline
                     }
 
@@ -706,13 +743,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.50)")
+                        text: qsTr("Default: 0.50")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Spline
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Reinhard Contrast:")
+                        text: qsTr("Reinhard Contrast")
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Reinhard
                     }
 
@@ -737,13 +776,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.50)")
+                        text: qsTr("Default: 0.50")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Reinhard
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Linear Knee:")
+                        text: qsTr("Linear Knee")
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Mobius || Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Gamma
                     }
 
@@ -768,13 +809,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.3)")
+                        text: qsTr("Default: 0.3")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Mobius || Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Gamma
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Exposure:")
+                        text: qsTr("Exposure")
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Linear || Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.LinearLight
                     }
 
@@ -799,7 +842,9 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(1.0)")
+                        text: qsTr("Default: 1.0")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.Linear || Chiaki.settings.placeboToneMappingFunction == PlaceboColorMappingDialog.ToneMappingFunction.LinearLight
                     }
                 }
@@ -819,7 +864,7 @@ DialogView {
 
                    Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Inverse Tone-mapping Enabled:")
+                        text: qsTr("Inverse Tone-mapping Enabled")
                     }
 
                     C.CheckBox {
@@ -830,12 +875,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Unchecked)")
+                        text: qsTr("Default: off")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Tone-mapping Metadata:")
+                        text: qsTr("Tone-mapping Metadata")
                     }
 
                     C.ComboBox {
@@ -848,12 +895,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Any)")
+                        text: qsTr("Default: Any")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Tone LUT Size:")
+                        text: qsTr("Tone LUT Size")
                     }
 
                     C.Slider {
@@ -876,12 +925,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(256)")
+                        text: qsTr("Default: 256")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Contrast Recovery:")
+                        text: qsTr("Contrast Recovery")
                     }
 
                     C.Slider {
@@ -904,12 +955,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.30)")
+                        text: qsTr("Default: 0.30")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Contrast Smoothness:")
+                        text: qsTr("Contrast Smoothness")
                     }
 
                     C.Slider {
@@ -932,7 +985,9 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(3.5)")
+                        text: qsTr("Default: 3.5")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
                 }
             }

@@ -11,6 +11,7 @@ DialogView {
     property bool ps5: true
     property alias host: hostField.text
     title: qsTr("Register Console")
+    description: ps5 ? qsTr("Pairs chiaki-ng with your console, once. On the PS5, open Settings, System, Remote Play, Link Device to get the 8-digit code. It is valid for five minutes.") : qsTr("Pairs chiaki-ng with your console, once. On the PS4, open Settings, Remote Play Connection Settings, Add Device to get the 8-digit code. It is valid for five minutes.")
     buttonText: qsTr("Register")
     buttonEnabled: hostField.text.trim() && pin.acceptableInput && cpin.acceptableInput && (!onlineId.visible || onlineId.text.trim()) && (!accountId.visible || accountId.text.trim())
     StackView.onActivated: {
@@ -44,11 +45,12 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Host:")
+                text: qsTr("Console Address")
             }
 
             C.TextField {
                 id: hostField
+                help: qsTr("The console's IP address or hostname. It is filled in for consoles found on this network.")
                 echoMode: Chiaki.settings.streamerMode ? TextInput.Password : TextInput.Normal
                 Layout.preferredWidth: 400
                 firstInFocusChain: true
@@ -56,29 +58,31 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("PSN Online-ID:")
+                text: qsTr("PSN Online ID")
                 visible: onlineId.visible
             }
 
             C.TextField {
                 id: onlineId
+                help: qsTr("Your PSN name exactly as shown on your profile. Older PS4 software registers with the name instead of the account ID.")
                 echoMode: Chiaki.settings.streamerMode ? TextInput.Password : TextInput.Normal
                 visible: ps4_7.checked
-                placeholderText: qsTr("username, case-sensitive")
+                placeholderText: qsTr("your PSN name, case-sensitive")
                 Layout.preferredWidth: 400
             }
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("PSN Account-ID:")
+                text: qsTr("PSN Account ID")
                 visible: accountId.visible
             }
 
             C.TextField {
                 id: accountId
+                help: qsTr("The hidden ID of your PSN account, not your name. Sign In fetches it from PlayStation; Look Up finds it from a public PSN name.")
                 visible: !ps4_7.checked
                 echoMode: Chiaki.settings.streamerMode ? TextInput.Password : TextInput.Normal
-                placeholderText: qsTr("base64")
+                placeholderText: qsTr("use Sign In or Look Up")
                 Layout.preferredWidth: 400 - loginButton.width - 10
                 KeyNavigation.priority: {
                     if(readOnly)
@@ -92,14 +96,13 @@ DialogView {
 
                 C.Button {
                     id: loginButton
+                    help: qsTr("Sign in to PlayStation in a browser to fetch your account ID. chiaki-ng never sees your password.")
                     anchors {
                         left: parent.right
                         verticalCenter: parent.verticalCenter
                         leftMargin: 10
                     }
-                    topPadding: 18
-                    bottomPadding: 18
-                    text: qsTr("PSN Login")
+                    text: qsTr("Sign In")
                     onClicked: stack.push(psnLoginDialogComponent, {login: true, callback: (id) => accountId.text = id})
                     visible: !Chiaki.settings.psnAccountId
                     Material.roundedScale: theme.radius
@@ -111,14 +114,13 @@ DialogView {
                 }
                 C.Button {
                     id: lookupButton
+                    help: qsTr("Find the account ID from a PSN name. Works only if the profile is public.")
                     anchors {
                         left: loginButton.right
                         verticalCenter: parent.verticalCenter
                         leftMargin: 10
                     }
-                    topPadding: 18
-                    bottomPadding: 18
-                    text: qsTr("Public Lookup")
+                    text: qsTr("Look Up")
                     onClicked: stack.push(psnLoginDialogComponent, {login: false, callback: (id) => accountId.text = id})
                     visible: !Chiaki.settings.psnAccountId
                     Material.roundedScale: theme.radius
@@ -132,11 +134,12 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Remote Play PIN:")
+                text: qsTr("Link Code")
             }
 
             C.TextField {
                 id: pin
+                help: qsTr("The 8-digit code the console shows under Link Device. Enter it without the space.")
                 validator: RegularExpressionValidator { regularExpression: /[0-9]{8}/ }
                 Layout.preferredWidth: 400
                 echoMode: Chiaki.settings.streamerMode ? TextInput.Password : TextInput.Normal
@@ -151,11 +154,12 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Console Pin [Optional]")
+                text: qsTr("Console Login PIN (optional)")
             }
 
             C.TextField {
                 id: cpin
+                help: qsTr("Only if your console account asks for a 4-digit PIN at sign-in. chiaki-ng then enters it for you.")
                 echoMode: Chiaki.settings.streamerMode ? TextInput.Password : TextInput.Normal
                 validator: RegularExpressionValidator { regularExpression: /^$|[0-9]{4}/ }
                 Layout.preferredWidth: 400
@@ -163,7 +167,7 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Console:")
+                text: qsTr("Console")
             }
 
             ColumnLayout {
@@ -172,19 +176,19 @@ DialogView {
                 C.RadioButton {
                     id: ps4_7
                     property int target: 800
-                    text: qsTr("PS4 Firmware < 7.0")
+                    text: qsTr("PS4, system software below 7.0")
                 }
 
                 C.RadioButton {
                     id: ps4_75
                     property int target: 900
-                    text: qsTr("PS4 Firmware >= 7.0, < 8.0")
+                    text: qsTr("PS4, system software 7.0 to 7.5")
                 }
 
                 C.RadioButton {
                     id: ps4_8
                     property int target: 1000
-                    text: qsTr("PS4 Firmware >= 8.0")
+                    text: qsTr("PS4, system software 8.0 or later")
                     checked: !ps5
                 }
 

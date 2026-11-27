@@ -8,7 +8,8 @@ import org.streetpea.chiaking
 import "controls" as C
 
 DialogView {
-    title: qsTr("Add Manual Console")
+    title: qsTr("Add Console by Address")
+    description: qsTr("For a console that doesn't show up by itself, such as one on another network or reached over a VPN. Consoles on this network are found automatically.")
     buttonText: qsTr("Add")
     buttonEnabled: hostField.text.trim() && (consoleCombo.model[consoleCombo.currentIndex].index != -1)
     onAccepted: {
@@ -29,11 +30,12 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Host:")
+                text: qsTr("Address")
             }
 
             C.TextField {
                 id: hostField
+                help: qsTr("The console's IP address or hostname, for example 192.168.1.50. Press Enter to type.")
                 echoMode: Chiaki.settings.streamerMode ? TextInput.Password : TextInput.Normal
                 Layout.preferredWidth: 400
                 firstInFocusChain: true
@@ -41,11 +43,12 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Registered Consoles:")
+                text: qsTr("Registration")
             }
 
             C.ComboBox {
                 id: consoleCombo
+                help: qsTr("Use an existing registration if this console is already paired, or register it the first time you connect.")
                 Layout.preferredWidth: 400
                 lastInFocusChain: true
                 textRole: "name"
@@ -54,7 +57,7 @@ DialogView {
                     if(Chiaki.settings.registeredHosts.length > 0)
                     {
                         m.push({
-                            name: qsTr("Select an Option"),
+                            name: qsTr("Choose…"),
                             index: -1,
                         });
                     }
@@ -67,7 +70,7 @@ DialogView {
                         });
                     }
                     m.push({
-                        name: qsTr("Register on first Connection"),
+                        name: qsTr("Register when first connecting"),
                         index: i,
                     });
                     return m;

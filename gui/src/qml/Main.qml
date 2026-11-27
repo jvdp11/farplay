@@ -10,6 +10,11 @@ Item {
     id: root
     property list<Item> restoreFocusItems
     property bool initialAsk: false
+    // The help of the control under the pointer; dialogs show it in their help line.
+    property string hoverHelp: ""
+    // Everything is sized for a screen across the room and grows with the
+    // window, so it reads the same on a desk monitor and on a television.
+    readonly property real ui: Math.max(1.0, Math.min(2.0, height / 900))
     readonly property bool preferSeparateStreamSettingsWindows: Chiaki.window.runtimeRendererBackend === 1 && Chiaki.session
     property bool useSeparateStreamSettingsWindows: false
     Material.theme: theme.light ? Material.Light : Material.Dark
@@ -253,7 +258,7 @@ Item {
             stack.replace(stack.get(0), autoConnectViewComponent, {}, StackView.Immediate);
     }
 
-    Pane {
+    AmbientBackground {
         anchors.fill: parent
         visible: !Chiaki.window.hasVideo && !Chiaki.window.keepVideo
     }
@@ -263,7 +268,27 @@ Item {
         anchors.fill: parent
         hoverEnabled: false
         initialItem: mainViewComponent
-        font.pixelSize: 16
+        font.pixelSize: Math.round(17 * root.ui)
+
+        // Pages slide a little and fade, in and out the same way.
+        pushEnter: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 220; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "x"; from: 48 * root.ui; to: 0; duration: 220; easing.type: Easing.OutCubic }
+            }
+        }
+        pushExit: Transition {
+            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 160; easing.type: Easing.OutCubic }
+        }
+        popEnter: Transition {
+            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 220; easing.type: Easing.OutCubic }
+        }
+        popExit: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 160; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "x"; from: 0; to: 48 * root.ui; duration: 160; easing.type: Easing.OutCubic }
+            }
+        }
 
         replaceEnter: Transition {
             PropertyAnimation {
@@ -552,9 +577,9 @@ Item {
             else
             {
                 if(ps5)
-                    root.showConfirmDialog(qsTr("Registration Type"), qsTr("Would you like to use automatic registration?"), () => root.autoRegister(true, host, ps5), () => root.autoRegister(false, host, ps5))
+                    root.showConfirmDialog(qsTr("Register Console"), qsTr("Register this console automatically through your PSN account?\nChoose No to enter the 8-digit link code yourself."), () => root.autoRegister(true, host, ps5), () => root.autoRegister(false, host, ps5))
                 else
-                    root.showConfirmDialog(qsTr("Registration Type"), qsTr("Would you like to use automatic registration (must be main PS4 console registered to your PSN)?"), () => root.autoRegister(true, host, ps5), () => root.autoRegister(false, host, ps5))
+                    root.showConfirmDialog(qsTr("Register Console"), qsTr("Register this console automatically through your PSN account?\nThis works only for the PS4 set as your primary console. Choose No to enter the 8-digit link code yourself."), () => root.autoRegister(true, host, ps5), () => root.autoRegister(false, host, ps5))
             }
         }
 

@@ -14,7 +14,8 @@ DialogView {
     property bool submitting: false
     property bool closing: false
     property var psnurl: ""
-    title: qsTr("PSN Login")
+    title: qsTr("PSN Account ID")
+    description: qsTr("Registering a console needs the hidden ID of your PSN account. Sign in on PlayStation's own page to fetch it, or look it up from a public PSN name.")
     buttonVisible: false
     buttonText: qsTr("Get Account ID")
     buttonEnabled: !submitting && url.text.trim()
@@ -90,7 +91,7 @@ DialogView {
                         Layout.fillHeight: true
                         Layout.preferredWidth: 350
                         flat: true
-                        text: "reload + clear cookies"
+                        text: qsTr("Reload and Clear Cookies")
                         C.KeyHint {
                             anchors {
                                 left: parent.left
@@ -127,7 +128,7 @@ DialogView {
                             pad: "R1"
                         }
                         focusPolicy: Qt.NoFocus
-                        text: "Use external browser"
+                        text: qsTr("Use My Own Browser")
                         onClicked: {
                             nativeLoginForm.visible = false;
                             psnLoginToolbar.visible = false;
@@ -179,7 +180,7 @@ DialogView {
                 columnSpacing: 20
                 Label {
                     id: nativeErrorHeader
-                    text: "Retrieving PSN account ID failed with error: "
+                    text: qsTr("Could not get your PSN account ID:")
                     Layout.fillHeight: true
                     Layout.preferredWidth: 400
                     Layout.leftMargin: 20
@@ -194,7 +195,7 @@ DialogView {
 
                 Label {
                     id: retryButton
-                    text: "Retry process"
+                    text: qsTr("Try signing in again")
                     Layout.fillHeight: true
                     Layout.preferredWidth: 300
                     Layout.leftMargin: 20
@@ -202,7 +203,7 @@ DialogView {
                 C.Button {
                     firstInFocusChain: true
                     lastInFocusChain: true
-                    text: "Retry"
+                    text: qsTr("Try Again")
                     onClicked: {
                         nativeErrorGrid.visible = false;
                         nativeErrorLabel.text = "";
@@ -283,7 +284,7 @@ DialogView {
             Label {
                 id: errorHeader
                 visible: false
-                text: "Retrieving PSN account ID failed with error"
+                text: qsTr("Could not get your PSN account ID")
             }
 
             Label {
@@ -292,7 +293,7 @@ DialogView {
             }
 
             Label {
-                text: qsTr("Open Web Browser with copied URL")
+                text: qsTr("1. Open this address in your browser and sign in")
                 visible: psnurl
             }
 
@@ -306,7 +307,7 @@ DialogView {
 
             C.Button {
                 id: copyUrl
-                text: qsTr("Click to Re-Copy URL")
+                text: qsTr("Copy Address Again")
                 onClicked: {
                     openurl.selectAll()
                     openurl.copy()
@@ -318,7 +319,7 @@ DialogView {
             }
 
             Label {
-                text: qsTr("Redirect URL from Web Browser")
+                text: qsTr("2. Paste the address the browser ends on")
             }
 
             TextField {
@@ -341,7 +342,7 @@ DialogView {
                 KeyNavigation.right: pasteUrl
                 C.Button {
                     id: pasteUrl
-                    text: qsTr("Click to Paste URL")
+                    text: qsTr("Paste Address")
                     anchors {
                         left: parent.right
                         verticalCenter: parent.verticalCenter
@@ -375,7 +376,7 @@ DialogView {
                 id: formLabel
                 Layout.alignment: Qt.AlignCenter
                 Layout.bottomMargin: 50
-                text: qsTr("This requires your PSN privacy settings to allow anyone to find you in your search")
+                text: qsTr("Works only if your PSN privacy settings let anyone find you in search.")
             }
 
             C.TextField {
@@ -384,7 +385,7 @@ DialogView {
                 Layout.preferredWidth: 400
                 Layout.alignment: Qt.AlignCenter
                 firstInFocusChain: true
-                placeholderText: qsTr("Username")
+                placeholderText: qsTr("PSN name")
                 onAccepted: submitButton.clicked()
             }
 
@@ -393,7 +394,7 @@ DialogView {
                 Layout.preferredWidth: 400
                 Layout.alignment: Qt.AlignCenter
                 lastInFocusChain: true
-                text: qsTr("Submit")
+                text: qsTr("Look Up")
                 onClicked: {
                     const username = usernameField.text.trim();
                     if (!username.length || !enabled)
@@ -408,7 +409,7 @@ DialogView {
                                 dialog.close();
                             } else {
                                 enabled = true;
-                                formLabel.text = qsTr("Error: %1!").arg(response["error"]);
+                                formLabel.text = qsTr("That didn't work: %1").arg(response["error"]);
                             }
                         }
                     }

@@ -13,7 +13,6 @@ DialogView {
     id: dialog
     property alias gridHeight: displayGrid.height
     title: qsTr("Display Settings")
-    header: qsTr("* Defaults in () to right of value or marked with (Default)")
     buttonVisible: false
 
     Item {
@@ -31,7 +30,7 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Target Primaries:")
+                text: qsTr("Target Primaries")
             }
 
             C.ComboBox {
@@ -44,12 +43,14 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("(Auto)")
+                text: qsTr("Default: Auto")
+                color: theme.muted
+                font.pixelSize: Math.round(14 * root.ui)
             }
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Target Transfer Characteristics:")
+                text: qsTr("Target Transfer Characteristics")
             }
 
             C.ComboBox {
@@ -61,12 +62,14 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("(Auto)")
+                text: qsTr("Default: Auto")
+                color: theme.muted
+                font.pixelSize: Math.round(14 * root.ui)
             }
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Target Peak:")
+                text: qsTr("Target Peak")
             }
 
             C.ComboBox {
@@ -89,12 +92,14 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("(Auto)")
+                text: qsTr("Default: Auto")
+                color: theme.muted
+                font.pixelSize: Math.round(14 * root.ui)
             }
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Target Peak Value:")
+                text: qsTr("Target Peak Value")
                 visible: targetPeakChoice.currentIndex == 1
             }
             
@@ -120,13 +125,15 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("(1000 nits)")
+                text: qsTr("Default: 1000 nits")
+                color: theme.muted
+                font.pixelSize: Math.round(14 * root.ui)
                 visible: targetPeakChoice.currentIndex == 1
             }
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Target Contrast:")
+                text: qsTr("Target Contrast")
             }
 
             C.ComboBox {
@@ -154,12 +161,14 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("(Auto)")
+                text: qsTr("Default: Auto")
+                color: theme.muted
+                font.pixelSize: Math.round(14 * root.ui)
             }
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Target Contrast Value:")
+                text: qsTr("Target Contrast Value")
                 visible: targetContrastChoice.currentIndex == 2
             }
             

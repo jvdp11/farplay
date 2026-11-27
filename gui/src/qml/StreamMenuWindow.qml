@@ -149,7 +149,7 @@ Window {
             ToolButton {
                 id: muteButton
                 Layout.rightMargin: 20
-                text: qsTr("Mic")
+                text: qsTr("Microphone")
                 padding: 10
                 checkable: true
                 enabled: Chiaki.session && Chiaki.session.connected
@@ -278,7 +278,7 @@ Window {
 
             ToolButton {
                 id: highQualityAdvancedSpatialButton
-                text: qsTr("HQ + Adv Spatial")
+                text: qsTr("HQ + Advanced Spatial")
                 padding: 10
                 checkable: true
                 checked: Chiaki.window.videoPreset == ChiakiWindow.VideoPreset.HighQualityAdvancedSpatial
@@ -329,7 +329,7 @@ Window {
 
             ToolButton {
                 id: placeboSettingsButton
-                text: qsTr("Placebo")
+                text: qsTr("Renderer")
                 icon.source: "qrc:/icons/settings-20px.svg"
                 padding: 10
                 checkable: false

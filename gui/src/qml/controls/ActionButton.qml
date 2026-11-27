@@ -14,15 +14,15 @@ Button {
     readonly property color textColor: primary ? theme.accentForeground : theme.foreground
 
     flat: true
-    font.pixelSize: 14
+    font.pixelSize: Math.round(15 * root.ui)
     focusPolicy: Qt.NoFocus
     topPadding: 0
     bottomPadding: 0
-    leftPadding: 14
-    rightPadding: 14
+    leftPadding: Math.round(16 * root.ui)
+    rightPadding: Math.round(16 * root.ui)
     topInset: 0
     bottomInset: 0
-    implicitHeight: 38
+    implicitHeight: Math.round(42 * root.ui)
     opacity: enabled ? 1.0 : 0.4
 
     background: Rectangle {
@@ -31,6 +31,8 @@ Button {
                                : (control.down ? theme.border : control.hovered ? theme.surface : "transparent")
         border.width: control.outlined && !control.primary ? 1 : 0
         border.color: theme.border
+
+        Behavior on color { ColorAnimation { duration: 120 } }
     }
 
     contentItem: RowLayout {

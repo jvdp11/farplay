@@ -13,7 +13,6 @@ DialogView {
     id: dialog
     property string options_url: ""
     title: qsTr("Placebo Renderer Settings")
-    header: qsTr("* Defaults in () to right of value or marked with (Default)")
     buttonVisible: false
     Keys.onPressed: (event) => {
         if (event.modifiers)
@@ -187,7 +186,7 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Upscaler:")
+                        text: qsTr("Upscaler")
                     }
 
                     C.ComboBox {
@@ -200,12 +199,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(EwaLanczos)")
+                        text: qsTr("Default: EwaLanczos")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Plane Upscaler:")
+                        text: qsTr("Plane Upscaler")
                     }
 
                     C.ComboBox {
@@ -218,12 +219,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Chosen Upscaler)")
+                        text: qsTr("Default: Chosen Upscaler")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Downscaler:")
+                        text: qsTr("Downscaler")
                     }
 
                     C.ComboBox {
@@ -236,12 +239,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Hermite)")
+                        text: qsTr("Default: Hermite")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Plane Downscaler:")
+                        text: qsTr("Plane Downscaler")
                     }
 
                     C.ComboBox {
@@ -254,12 +259,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Chosen Downscaler)")
+                        text: qsTr("Default: Chosen Downscaler")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Anti-ringing Strength:")
+                        text: qsTr("Anti-ringing Strength")
                     }
 
                     C.Slider {
@@ -282,7 +289,9 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.00)")
+                        text: qsTr("Default: 0.00")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
                 }
             }
@@ -301,7 +310,7 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Enable Deinterlace:")
+                        text: qsTr("Enable Deinterlace")
                     }
 
                     C.CheckBox {
@@ -311,12 +320,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(no)")
+                        text: qsTr("Default: no")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Preset:")
+                        text: qsTr("Preset")
                         visible: Chiaki.settings.placeboDeinterlaceEnabled
                     }
 
@@ -331,13 +342,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Default)")
+                        text: qsTr("Default: Default")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboDeinterlaceEnabled
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Algorithm:")
+                        text: qsTr("Algorithm")
                         visible: Chiaki.settings.placeboDeinterlaceEnabled
                     }
 
@@ -352,13 +365,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Yadif)")
+                        text: qsTr("Default: Yadif")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboDeinterlaceEnabled
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Skip spatial check:")
+                        text: qsTr("Skip spatial check")
                         visible: Chiaki.settings.placeboDeinterlaceEnabled
                     }
 
@@ -372,7 +387,9 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(no)")
+                        text: qsTr("Default: no")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboDeinterlaceEnabled
                     }
                 }
@@ -392,7 +409,7 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Deband Enabled:")
+                        text: qsTr("Deband Enabled")
                     }
 
                     C.CheckBox {
@@ -404,12 +421,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Checked)")
+                        text: qsTr("Default: on")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Deband Preset:")
+                        text: qsTr("Deband Preset")
                         visible: Chiaki.settings.placeboDebandEnabled
                     }
 
@@ -423,13 +442,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Custom)")
+                        text: qsTr("Default: Custom")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboDebandEnabled
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Deband Iterations:")
+                        text: qsTr("Deband Iterations")
                         visible: Chiaki.settings.placeboDebandEnabled && (Chiaki.settings.placeboDebandPreset == 0)
                     }
 
@@ -454,13 +475,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(1)")
+                        text: qsTr("Default: 1")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboDebandEnabled && (Chiaki.settings.placeboDebandPreset == 0)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Deband Threshold:")
+                        text: qsTr("Deband Threshold")
                         visible: Chiaki.settings.placeboDebandEnabled && (Chiaki.settings.placeboDebandPreset == 0)
                     }
 
@@ -485,13 +508,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(3.0)")
+                        text: qsTr("Default: 3.0")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboDebandEnabled && (Chiaki.settings.placeboDebandPreset == 0)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Deband Radius:")
+                        text: qsTr("Deband Radius")
                         visible: Chiaki.settings.placeboDebandEnabled && (Chiaki.settings.placeboDebandPreset == 0)
                     }
 
@@ -516,13 +541,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(16.0)")
+                        text: qsTr("Default: 16.0")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboDebandEnabled && (Chiaki.settings.placeboDebandPreset == 0)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Deband Grain:")
+                        text: qsTr("Deband Grain")
                         visible: Chiaki.settings.placeboDebandEnabled && (Chiaki.settings.placeboDebandPreset == 0)
                     }
 
@@ -547,7 +574,9 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(4.0)")
+                        text: qsTr("Default: 4.0")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboDebandEnabled && (Chiaki.settings.placeboDebandPreset == 0)
                     }
                 }
@@ -567,7 +596,7 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Sigmoidization Enabled:")
+                        text: qsTr("Sigmoidization Enabled")
                     }
 
                     C.CheckBox {
@@ -578,12 +607,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Checked)")
+                        text: qsTr("Default: on")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Sigmoid Preset:")
+                        text: qsTr("Sigmoid Preset")
                         visible: Chiaki.settings.placeboSigmoidEnabled
                     }
 
@@ -597,13 +628,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Custom)")
+                        text: qsTr("Default: Custom")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboSigmoidEnabled
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Sigmoid Center:")
+                        text: qsTr("Sigmoid Center")
                         visible: Chiaki.settings.placeboSigmoidEnabled && (Chiaki.settings.placeboSigmoidPreset == 0)
                     }
 
@@ -628,13 +661,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.75)")
+                        text: qsTr("Default: 0.75")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboSigmoidEnabled && (Chiaki.settings.placeboSigmoidPreset == 0)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Sigmoid Slope:")
+                        text: qsTr("Sigmoid Slope")
                         visible: Chiaki.settings.placeboSigmoidEnabled && (Chiaki.settings.placeboSigmoidPreset == 0)
                     }
 
@@ -659,7 +694,9 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(6.5)")
+                        text: qsTr("Default: 6.5")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboSigmoidEnabled && (Chiaki.settings.placeboSigmoidPreset == 0)
                     }
                 }
@@ -679,7 +716,7 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Color Adjustment Enabled:")
+                        text: qsTr("Color Adjustment Enabled")
                     }
 
                     C.CheckBox {
@@ -690,12 +727,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Checked)")
+                        text: qsTr("Default: on")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Color Adjustment Preset:")
+                        text: qsTr("Color Adjustment Preset")
                         visible: Chiaki.settings.placeboColorAdjustmentEnabled
                     }
 
@@ -709,13 +748,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Custom)")
+                        text: qsTr("Default: Custom")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboColorAdjustmentEnabled
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Brightness:")
+                        text: qsTr("Brightness")
                         visible: Chiaki.settings.placeboColorAdjustmentEnabled && (Chiaki.settings.placeboColorAdjustmentPreset == 0)
                     }
 
@@ -740,13 +781,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.00)")
+                        text: qsTr("Default: 0.00")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboColorAdjustmentEnabled && (Chiaki.settings.placeboColorAdjustmentPreset == 0)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Contrast:")
+                        text: qsTr("Contrast")
                         visible: Chiaki.settings.placeboColorAdjustmentEnabled && (Chiaki.settings.placeboColorAdjustmentPreset == 0)
                     }
 
@@ -771,13 +814,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(1.0)")
+                        text: qsTr("Default: 1.0")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboColorAdjustmentEnabled && (Chiaki.settings.placeboColorAdjustmentPreset == 0)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Saturation:")
+                        text: qsTr("Saturation")
                         visible: Chiaki.settings.placeboColorAdjustmentEnabled && (Chiaki.settings.placeboColorAdjustmentPreset == 0)
                     }
 
@@ -802,13 +847,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(1.0)")
+                        text: qsTr("Default: 1.0")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboColorAdjustmentEnabled && (Chiaki.settings.placeboColorAdjustmentPreset == 0)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Hue:")
+                        text: qsTr("Hue")
                         visible: Chiaki.settings.placeboColorAdjustmentEnabled && (Chiaki.settings.placeboColorAdjustmentPreset == 0)
                     }
 
@@ -833,13 +880,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.00)")
+                        text: qsTr("Default: 0.00")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboColorAdjustmentEnabled && (Chiaki.settings.placeboColorAdjustmentPreset == 0)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Gamma:")
+                        text: qsTr("Gamma")
                         visible: Chiaki.settings.placeboColorAdjustmentEnabled && (Chiaki.settings.placeboColorAdjustmentPreset == 0)
                     }
 
@@ -864,13 +913,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(1.0)")
+                        text: qsTr("Default: 1.0")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboColorAdjustmentEnabled && (Chiaki.settings.placeboColorAdjustmentPreset == 0)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Temperature:")
+                        text: qsTr("Temperature")
                         visible: Chiaki.settings.placeboColorAdjustmentEnabled && (Chiaki.settings.placeboColorAdjustmentPreset == 0)
                     }
 
@@ -895,7 +946,9 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(0.000)")
+                        text: qsTr("Default: 0.000")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboColorAdjustmentEnabled && (Chiaki.settings.placeboColorAdjustmentPreset == 0)
                     }
                 }
@@ -915,7 +968,7 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("HDR Peak Detection Enabled:")
+                        text: qsTr("HDR Peak Detection Enabled")
                     }
 
                     C.CheckBox {
@@ -926,12 +979,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Checked)")
+                        text: qsTr("Default: on")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Peak Detection Preset:")
+                        text: qsTr("Peak Detection Preset")
                         visible: Chiaki.settings.placeboPeakDetectionEnabled
                     }
 
@@ -945,13 +1000,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(High Quality)")
+                        text: qsTr("Default: High Quality")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboPeakDetectionEnabled
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Peak Smoothing Period:")
+                        text: qsTr("Peak Smoothing Period")
                         visible: Chiaki.settings.placeboPeakDetectionEnabled && (Chiaki.settings.placeboPeakDetectionPreset == 0)
                     }
 
@@ -976,13 +1033,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(20.0)")
+                        text: qsTr("Default: 20.0")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboPeakDetectionEnabled && (Chiaki.settings.placeboPeakDetectionPreset == 0)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Scene Threshold Low:")
+                        text: qsTr("Scene Threshold Low")
                         visible: Chiaki.settings.placeboPeakDetectionEnabled && (Chiaki.settings.placeboPeakDetectionPreset == 0)
                     }
 
@@ -1007,13 +1066,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(1.0)")
+                        text: qsTr("Default: 1.0")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboPeakDetectionEnabled && (Chiaki.settings.placeboPeakDetectionPreset == 0)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Scene Threshold High:")
+                        text: qsTr("Scene Threshold High")
                         visible: Chiaki.settings.placeboPeakDetectionEnabled && (Chiaki.settings.placeboPeakDetectionPreset == 0)
                     }
 
@@ -1038,13 +1099,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(3.0)")
+                        text: qsTr("Default: 3.0")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboPeakDetectionEnabled && (Chiaki.settings.placeboPeakDetectionPreset == 0)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Peak Percentile:")
+                        text: qsTr("Peak Percentile")
                         visible: Chiaki.settings.placeboPeakDetectionEnabled && (Chiaki.settings.placeboPeakDetectionPreset == 0)
                     }
 
@@ -1069,13 +1132,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(99.995)")
+                        text: qsTr("Default: 99.995")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboPeakDetectionEnabled && (Chiaki.settings.placeboPeakDetectionPreset == 0)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Black Cutoff:")
+                        text: qsTr("Black Cutoff")
                         visible: Chiaki.settings.placeboPeakDetectionEnabled && (Chiaki.settings.placeboPeakDetectionPreset == 0)
                     }
 
@@ -1100,13 +1165,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(1.0)")
+                        text: qsTr("Default: 1.0")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboPeakDetectionEnabled && (Chiaki.settings.placeboPeakDetectionPreset == 0)
                     }
 
                     Label {
                     Layout.alignment: Qt.AlignRight
-                    text: qsTr("Allow Delayed Peak:")
+                    text: qsTr("Allow Delayed Peak")
                     visible: Chiaki.settings.placeboPeakDetectionEnabled && (Chiaki.settings.placeboPeakDetectionPreset == 0)
                     }   
 
@@ -1119,7 +1186,9 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Unchecked)")
+                        text: qsTr("Default: off")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboPeakDetectionEnabled && (Chiaki.settings.placeboPeakDetectionPreset == 0)
                     }
                 }
@@ -1139,7 +1208,7 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Color Mapping Enabled:")
+                        text: qsTr("Color Mapping Enabled")
                     }
 
                     C.CheckBox {
@@ -1150,12 +1219,14 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(Checked)")
+                        text: qsTr("Default: on")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Color Mapping Preset:")
+                        text: qsTr("Color Mapping Preset")
                         visible: Chiaki.settings.placeboColorMappingEnabled
                     }
 
@@ -1169,13 +1240,15 @@ DialogView {
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("(High Quality)")
+                        text: qsTr("Default: High Quality")
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * root.ui)
                         visible: Chiaki.settings.placeboColorMappingEnabled
                     }
 
                     Label {
                         Layout.alignment: Qt.AlignRight
-                        text: qsTr("Color Mapping Settings:")
+                        text: qsTr("Color Mapping Settings")
                         visible: Chiaki.settings.placeboColorMappingEnabled && Chiaki.settings.placeboColorMappingPreset == 0
                     }
 

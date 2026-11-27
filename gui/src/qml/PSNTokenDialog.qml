@@ -14,11 +14,12 @@ DialogView {
     property bool closing: false
     title: {
         if(expired)
-            qsTr("Credentials Expired: Refresh PSN Remote Connection")
+            qsTr("Sign in to PSN Again")
         else
-            qsTr("Setup Automatic PSN Remote Connection")
+            qsTr("Sign in to PSN")
     }
-    buttonText: qsTr("Setup")
+    description: qsTr("Signing in lets consoles register by themselves and lets you play away from home without port forwarding. You sign in on PlayStation's own page; chiaki-ng only keeps the token it hands back.")
+    buttonText: qsTr("Finish")
     buttonEnabled: url.text.trim()
     buttonVisible: false
     onAccepted: {
@@ -94,7 +95,7 @@ DialogView {
                         Layout.fillHeight: true
                         Layout.preferredWidth: 350
                         flat: true
-                        text: "reload + clear cookies"
+                        text: qsTr("Reload and Clear Cookies")
                         C.KeyHint {
                             anchors {
                                 left: parent.left
@@ -131,7 +132,7 @@ DialogView {
                             pad: "R1"
                         }
                         focusPolicy: Qt.NoFocus
-                        text: "Use external browser"
+                        text: qsTr("Use My Own Browser")
                         onClicked: {
                             nativeTokenForm.visible = false;
                             psnTokenToolbar.visible = false;
@@ -183,7 +184,7 @@ DialogView {
                 columnSpacing: 20
                 Label {
                     id: nativeErrorHeader
-                    text: "Retrieving PSN account ID failed with error: "
+                    text: qsTr("Could not get your PSN account ID:")
                     Layout.fillHeight: true
                     Layout.preferredWidth: 400
                     Layout.leftMargin: 20
@@ -198,7 +199,7 @@ DialogView {
 
                 Label {
                     id: retryButton
-                    text: "Retry process"
+                    text: qsTr("Try signing in again")
                     Layout.fillHeight: true
                     Layout.preferredWidth: 300
                     Layout.leftMargin: 20
@@ -206,7 +207,7 @@ DialogView {
                 C.Button {
                     firstInFocusChain: true
                     lastInFocusChain: true
-                    text: "Retry"
+                    text: qsTr("Try Again")
                     onClicked: {
                         nativeErrorGrid.visible = false;
                         nativeErrorLabel.text = "";
@@ -297,7 +298,7 @@ DialogView {
             columnSpacing: 20
 
             Label {
-                text: qsTr("Open Web Browser with copied URL")
+                text: qsTr("1. Open this address in your browser and sign in")
                 visible: psnurl
             }
 
@@ -311,7 +312,7 @@ DialogView {
 
             C.Button {
                 id: copyUrl
-                text: qsTr("Click to Re-Copy URL")
+                text: qsTr("Copy Address Again")
                 onClicked: {
                     openurl.selectAll()
                     openurl.copy()
@@ -323,7 +324,7 @@ DialogView {
             }
 
             Label {
-                text: qsTr("Redirect URL from Web Browser")
+                text: qsTr("2. Paste the address the browser ends on")
             }
 
             TextField {
@@ -346,7 +347,7 @@ DialogView {
                 KeyNavigation.right: pasteUrl
                 C.Button {
                     id: pasteUrl
-                    text: qsTr("Click to Paste URL")
+                    text: qsTr("Paste Address")
                     anchors {
                         left: parent.right
                         verticalCenter: parent.verticalCenter
@@ -377,7 +378,7 @@ DialogView {
                 Material.foreground: theme.foreground
                 x: Math.round((root.width - width) / 2)
                 y: Math.round((root.height - height) / 2)
-                title: qsTr("Create PSN Automatic Remote Connection Token")
+                title: qsTr("Signing in to PSN")
                 modal: true
                 closePolicy: Popup.NoAutoClose
                 standardButtons: Dialog.Cancel

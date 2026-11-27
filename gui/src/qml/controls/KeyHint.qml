@@ -34,8 +34,8 @@ Item {
     readonly property bool face: usePad && glyph !== ""
 
     visible: shown && (label !== "" || shape !== "")
-    implicitHeight: 22
-    implicitWidth: Math.max(22, keyLabel.implicitWidth + 12)
+    implicitHeight: Math.round(24 * root.ui)
+    implicitWidth: Math.max(implicitHeight, keyLabel.implicitWidth + Math.round(12 * root.ui))
 
     Rectangle {
         anchors.fill: parent
@@ -49,7 +49,7 @@ Item {
             anchors.centerIn: parent
             text: hint.label
             color: hint.color
-            font.pixelSize: 11
+            font.pixelSize: Math.round(12 * root.ui)
             font.bold: true
         }
 
@@ -58,6 +58,7 @@ Item {
             anchors.centerIn: parent
             width: 12
             height: 12
+            scale: root.ui * 1.1
             visible: hint.shape !== ""
             property color stroke: hint.color
             property string shape: hint.shape

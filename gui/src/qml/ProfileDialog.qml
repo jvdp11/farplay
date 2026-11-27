@@ -9,6 +9,7 @@ import "controls" as C
 
 DialogView {
 
+    description: qsTr("Profiles keep separate settings and registered consoles, for example one per person. Switching restarts chiaki-ng with the chosen profile.")
     buttonText: {
         if(deleteBox.visible && deleteBox.checked)
             qsTr("Delete Profile")
@@ -49,7 +50,7 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("User Profile:")
+                text: qsTr("Profile")
             }
 
             C.ComboBox {
@@ -74,7 +75,7 @@ DialogView {
             }
 
             Label {
-                text: qsTr("Delete selected profile")
+                text: qsTr("Delete This Profile")
                 visible: profileComboBox.model[profileComboBox.currentIndex] != "default" && profileComboBox.model[profileComboBox.currentIndex] != "create new profile" && profileComboBox.model[profileComboBox.currentIndex] != Chiaki.settings.currentProfile
             }
 

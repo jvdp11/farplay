@@ -3,6 +3,17 @@ import QtQuick.Controls
 import QtQuick.Controls.Material
 
 Slider {
+    // What this control does, shown in the dialog's help line while it has
+    // focus or the pointer is over it.
+    property string help: ""
+    onHoveredChanged: {
+        if (!help)
+            return;
+        if (hovered)
+            root.hoverHelp = help;
+        else if (root.hoverHelp === help)
+            root.hoverHelp = "";
+    }
     property bool firstInFocusChain: false
     property bool lastInFocusChain: false
     property bool sendOutput: false

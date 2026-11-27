@@ -9,8 +9,9 @@ import "controls" as C
 
 DialogView {
     property var consoleIndex
-    title: qsTr("Set console pin")
-    buttonText: qsTr("Set")
+    title: qsTr("Console Login PIN")
+    description: qsTr("If your account on the console asks for a 4-digit PIN at sign-in, save it here and chiaki-ng enters it for you when connecting. Leave it empty to be asked each time.")
+    buttonText: qsTr("Save")
     buttonEnabled: pin.acceptableInput
     onAccepted: {
         Chiaki.setConsolePin(consoleIndex, pin.text.trim());
@@ -28,7 +29,7 @@ DialogView {
             columnSpacing: 20
                         Label {
                             Layout.alignment: Qt.AlignRight
-                            text: qsTr("Remote Play PIN (4 digits):")
+                            text: qsTr("Login PIN (4 digits)")
                         }
 
                         TextField {
