@@ -750,8 +750,9 @@ Pane {
                     Image {
                         id: lightStrip
                         anchors.centerIn: parent
-                        width: parent.width
-                        height: parent.height
+                        // Square, like the drawing it is cut from, so it can serve as a mask as it is.
+                        width: Math.min(parent.width, parent.height)
+                        height: width
                         fillMode: Image.PreserveAspectFit
                         source: "image://svg/console-ps" + (modelData.ps5 ? "5" : "4") + (delegate.standby ? "#light_standby:only" : "#light_on:only")
                         sourceSize: art.sourceSize
@@ -764,7 +765,7 @@ Pane {
                         source: lightStrip
                         // Behind the drawing: the light spills out around the console's body
                         // instead of washing over it.
-                        z: -1
+                        z: -2
                         property real breath: 0
                         visible: (delegate.ready || delegate.standby) && art.opacity > 0
                         opacity: art.opacity * (delegate.standby ? 0.2 + 0.8 * breath : 0.55 + 0.45 * breath)
@@ -783,6 +784,60 @@ Pane {
                             loops: Animation.Infinite
                             NumberAnimation { to: 1; duration: delegate.standby ? 2400 : 1500; easing.type: Easing.InOutSine }
                             NumberAnimation { to: 0; duration: delegate.standby ? 2400 : 1500; easing.type: Easing.InOutSine }
+                        }
+                    }
+
+                    // A streak of light runs the length of the strip, like the trail of a light
+                    // cycle: a bright beam cut to the part of the strip that is in view.
+                    Image {
+                        id: stripShown
+                        anchors.fill: lightStrip
+                        source: "image://svg/console-ps" + (modelData.ps5 ? "5" : "4") + (delegate.standby ? "#light_standby:shown" : "#light_on:shown")
+                        sourceSize: art.sourceSize
+                        visible: false
+                    }
+
+                    Item {
+                        id: streak
+                        anchors.fill: lightStrip
+                        z: 1
+                        visible: bloom.visible
+                        opacity: art.opacity
+                        transform: Translate {
+                            x: art.leanX
+                            y: (delegate.raised ? -5 * consolePane.u * card.bob : 0) + art.leanY
+                        }
+                        layer.enabled: visible
+                        layer.effect: MultiEffect {
+                            maskEnabled: true
+                            maskSource: stripShown
+                        }
+
+                        Rectangle {
+                            id: beam
+                            width: parent.width * 0.42
+                            height: parent.height
+                            x: lookView === "pad:beam" ? parent.width * 0.3 : -width
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0.0; color: "transparent" }
+                                GradientStop { position: 0.75; color: Qt.alpha("white", 0.55) }
+                                GradientStop { position: 0.92; color: "white" }
+                                GradientStop { position: 1.0; color: "transparent" }
+                            }
+
+                            SequentialAnimation on x {
+                                // CHIAKI_NG_LOOK=pad:beam holds the beam mid-strip for a screenshot
+                                running: lookView !== "pad:beam" && streak.visible && consolePane.visible && Qt.application.state === Qt.ApplicationActive
+                                loops: Animation.Infinite
+                                NumberAnimation {
+                                    from: -beam.width
+                                    to: streak.width
+                                    duration: delegate.standby ? 2600 : 1300
+                                    easing.type: Easing.InOutQuad
+                                }
+                                PauseAnimation { duration: delegate.standby ? 2800 : 1100 }
+                            }
                         }
                     }
 

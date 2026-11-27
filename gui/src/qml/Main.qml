@@ -333,18 +333,66 @@ Item {
     // The panels the stream menu opens over the picture. They are sized with
     // the rest of the interface, so what is in them always fits, and are
     // nearly opaque, so the game doesn't show through the text.
+    // The picture sinks into the dark behind a panel, as it does behind the stream menu.
+    Rectangle {
+        anchors.fill: parent
+        visible: opacity > 0
+        opacity: !root.useSeparateStreamSettingsWindows
+                 && (placeboSettingsRect.opacity || displaySettingsRect.opacity || colorMappingSettingsRect.opacity) ? 1.0 : 0.0
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Qt.alpha("#05050a", 0.35) }
+            GradientStop { position: 0.6; color: Qt.alpha("#05050a", 0.70) }
+            GradientStop { position: 1.0; color: Qt.alpha("#05050a", 0.92) }
+        }
+
+        Behavior on opacity { NumberAnimation { duration: 180 } }
+
+        Rectangle {
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            height: parent.height * 0.4
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop { position: 1.0; color: Qt.alpha(theme.accent, 0.20) }
+            }
+        }
+    }
+
     component StreamPanel: Rectangle {
         // The height its contents ask for; the window caps it.
         property real wantedHeight: Math.round(680 * root.ui)
         opacity: 0.0
         visible: opacity && !root.useSeparateStreamSettingsWindows
-        anchors.centerIn: parent
+        // It rises from where the stream menu's dock stood and wears the same dark glass as
+        // the menu's cards, whatever the theme, so it reads as one more card of that menu.
+        anchors {
+            horizontalCenter: parent.horizontalCenter
+            bottom: parent.bottom
+            bottomMargin: Math.round((opacity > 0 ? 56 : 24) * root.ui)
+        }
         width: root.streamPanelWidth
-        height: Math.round(Math.min(root.height - 48 * root.ui, wantedHeight))
-        radius: Math.round(root.corner * 1.5)
-        color: Qt.alpha(theme.background, 0.97)
+        height: Math.round(Math.min(root.height - 96 * root.ui, wantedHeight))
+        radius: Math.round(root.corner * 1.6)
+        color: Qt.alpha("#16161e", 0.96)
         border.width: 1
-        border.color: theme.border
+        border.color: Qt.alpha("white", 0.18)
+        Material.theme: Material.Dark
+        Material.foreground: "white"
+        Material.background: "#16161e"
+
+        Behavior on anchors.bottomMargin { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+
+        // A thin line of light along the top edge, as on the dock.
+        Rectangle {
+            anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
+            width: parent.width - parent.radius * 2
+            height: 1
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop { position: 0.5; color: Qt.alpha("white", 0.5) }
+                GradientStop { position: 1.0; color: "transparent" }
+            }
+        }
     }
 
     StreamPanel {
