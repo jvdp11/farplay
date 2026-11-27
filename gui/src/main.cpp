@@ -13,6 +13,7 @@
 int real_main(int argc, char *argv[]);
 int main(int argc, char *argv[]) { return real_main(argc, argv); }
 
+#include "guiwatchdog.h"
 #include <streamsession.h>
 #include <settings.h>
 #include <host.h>
@@ -142,6 +143,7 @@ int real_main(int argc, char *argv[])
 	QtWebEngineQuick::initialize();
 #endif
 	QApplication app(argc, argv);
+	startGuiWatchdog(app);
 
 #ifdef Q_OS_MACOS
 	QGuiApplication::setWindowIcon(QIcon(":/icons/chiaking_macos.svg"));

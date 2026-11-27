@@ -51,6 +51,8 @@ set(SOURCE_FILES
 	src/qmlcontroller.cpp
 	include/qmlsettings.h
 	src/qmlsettings.cpp
+	include/guiwatchdog.h
+	src/guiwatchdog.cpp
 	include/omarchytheme.h
 	src/omarchytheme.cpp
 	include/qmlsvgprovider.h
