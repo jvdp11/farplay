@@ -22,7 +22,7 @@ Pane {
                 root.showConfirmDialog(qsTr("Delete Console"), qsTr("Are you sure you want to delete this console?"), () => {});
             else if (lookView === "remind")
                 root.showRemindDialog(qsTr("Remote Play via PSN"), qsTr("Would you like to connect to PSN?"), true, () => {});
-            else if (lookView === "regist")
+            else if (lookView.startsWith("regist"))
                 root.showRegistDialog("192.168.1.50", true);
             else if (lookView === "manual" || lookView === "combo")
                 root.showManualHostDialog();
@@ -92,6 +92,18 @@ Pane {
         interval: 4000
         running: lookView === "pad:next"
         onTriggered: consolePane.moveConsole(1)
+    }
+    // CHIAKI_NG_LOOK=regist:nav:6 walks the focus six controls down, as the D-pad would.
+    Timer {
+        property int left: lookView.startsWith("regist:nav:") ? parseInt(lookView.split(":")[2]) : 0
+        interval: 300
+        repeat: true
+        running: left > 0
+        onTriggered: {
+            const item = consolePane.Window.window.activeFocusItem;
+            if (item && --left >= 0)
+                item.nextItemInFocusChain().forceActiveFocus(Qt.TabFocusReason);
+        }
     }
     Timer {
         interval: 2500
