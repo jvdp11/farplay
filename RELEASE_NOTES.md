@@ -1,0 +1,114 @@
+# Farplay 0.1.0
+
+The first release of Farplay, a fork of chiaki-ng 1.10.1 (plus upstream's
+changes up to 43728af2). Developed and tested on Linux with Wayland
+(Omarchy: Arch and Hyprland, NVIDIA, Vulkan renderer).
+
+## Interface
+
+- **Home screen.** Consoles sit in a horizontal row as lit tiles; the
+  selected one is raised, glows and floats. Its name, status ("On and
+  ready", "In rest mode", "Ready to register, no code needed") and details
+  cross-fade underneath, with the actions for it and a line on what to do
+  next. An empty list explains, in three steps, what a console needs to
+  show up.
+- **Controller navigation.** The D-pad moves a focus between the top menu,
+  the row of consoles and the selected console's actions. Cross selects,
+  circle steps back and, from the consoles, asks to quit. The settings open
+  on a list of sections down the side; right steps into a section, left
+  goes back, L1 and R1 switch sections.
+- **Keyboard.** Every controller-only action has a key: W wake, Delete
+  delete or hide, P console PIN, S settings, L remind later. Hints show the
+  keyboard key, or the controller's button while one is connected.
+- **Animated backdrop.** A fragment shader draws slow glows and ribbons of
+  light in the theme's colours, dithered so gradients stay smooth, with
+  motes rising through it. It stops while a stream is showing.
+- **Settings.** Sections with a heading and summary, labels in plain
+  language, the default beside every setting, and a help line for the
+  setting in focus or under the pointer. Face buttons are called Circle,
+  Square and Triangle. Registered and hidden consoles are cards. The
+  keyboard mapping and the controller mapping draw each button.
+- **Controls.** Pill buttons that turn solid in focus, switches instead of
+  tick boxes, flat dropdowns that open under the field, and sliders, text
+  fields, radio buttons, spinners, scroll bars and progress bars drawn in
+  the same style.
+- **Stream menu.** A floating panel with the connection and its statistics
+  on top and a row of pills below.
+- **Dialogs and pages.** Each form says what it is for and where to find
+  what it asks for; its action sits under the form. Dialogs pop out of a
+  dimmed screen. Waiting screens centre on a spinner and draw the button
+  that cancels.
+- **Scale.** Everything is sized from the window, for a desk monitor and a
+  television alike.
+- **Name and logo.** The app is Farplay, with its own icon, launcher entry
+  and About screen crediting chiaki-ng and Chiaki.
+
+## Theme
+
+- **Omarchy adaptive theming.** The interface reads the current Omarchy
+  theme (`~/.local/state/omarchy/current/theme/colors.toml`): background,
+  foreground, accent and the named colours, light or dark, and follows a
+  theme switch live. Without Omarchy it uses a dark fallback palette.
+
+## PlayStation Network
+
+- **Profile name and picture.** After signing in, Farplay asks PSN for the
+  account's online ID and avatar and shows them in the header and in the
+  PlayStation Network settings. Streamer Mode hides both.
+- **Registration.** When signed in, the register screen shows the account
+  by name instead of the raw account ID, and the texts say what signing in
+  does: registering a discovered console without a code, and playing away
+  from home.
+
+## Finding consoles
+
+- **Through a firewall.** A firewall that only admits replies to packets
+  sent straight to a host drops a console's answer to the broadcast search.
+  Farplay also asks hosts directly: known consoles on every ping, the
+  machine's ARP neighbours every ten seconds, and the addresses of the
+  local network in small batches on a schedule that backs off. Only real
+  network interfaces are used, with their actual netmask.
+- An unresolvable manual host name is retried with a growing delay instead
+  of on every ping.
+
+## Connection and quality
+
+- **Automatic Quality** (off by default). After the connection test at the
+  start of a session it may lower bitrate and resolution for a slow link or
+  a small packet size, never raise them, and it learns a per-console limit
+  from sessions with lasting packet loss.
+- **Report Lasting Packet Loss In Full** (off by default). Sustained loss
+  is reported to the console uncapped; short bursts stay capped.
+- **Network health.** The stream menu shows the measured delay and the
+  stream's resolution, and warns when a local console is reached through a
+  slow route, such as a VPN that carries local traffic.
+- The packet-size test waits at least 25 ms for an answer; it gave up after
+  five round trips, which on a fast network is too soon.
+- A refused connection is retried once a second for twenty seconds; it was
+  retried every 6 ms. Only a failed session request is retried.
+
+## Reliability and performance
+
+- The hardware decoder check, which opens a CUDA device, runs once per
+  start instead of on every connect and every time the settings open.
+- Idle is inhibited through logind while the controller is in use where
+  there is no screensaver service to notify, instead of logging an error
+  on every movement. Inhibitors are released when their object goes.
+- A failed retry reports the error instead of throwing out of a timer.
+- A watchdog writes the stacks of the interface and render threads to
+  `log/gui-stalls.log` when the interface is silent for half a second.
+- Settings carry over: on first start the settings of chiaki-ng are copied
+  to Farplay's own folder.
+
+## Known limits
+
+- Only Linux has been built and run. The Windows, macOS, Android and Switch
+  builds of chiaki-ng are untested with these changes, and upstream's
+  packaging and CI are not carried here.
+- Automatic Quality's thresholds are rules of thumb. What the console does
+  with uncapped loss reports has not been measured.
+- The renderer fine-tuning dialogs and a few buttons still use the stock
+  look.
+- The interface can freeze briefly when a stream starts; the watchdog is
+  there to find out why.
+- Translations: the interface is English only.

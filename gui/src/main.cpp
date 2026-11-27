@@ -102,7 +102,8 @@ int real_main(int argc, char *argv[])
 	QGuiApplication::setOrganizationName("Farplay");
 	QGuiApplication::setApplicationName("Farplay");
 	adoptChiakiSettings();
-	QGuiApplication::setApplicationVersion(CHIAKI_VERSION);
+	// Farplay counts its own versions; the chiaki-ng version it is built on is in the session log.
+	QGuiApplication::setApplicationVersion("0.1.0");
 	QGuiApplication::setApplicationDisplayName("Farplay");
 #if defined(Q_OS_MACOS)
 	// Use a plain CAMetalLayer for Vulkan windows. Qt's own layer presents in step with each
