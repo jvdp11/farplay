@@ -33,14 +33,16 @@ DialogView {
             anchors {
                 top: parent.top
                 horizontalCenter: parent.horizontalCenter
-                topMargin: 20
+                topMargin: Math.round(20 * root.ui)
             }
             columns: 3
-            rowSpacing: 10
-            columnSpacing: 10
+            rowSpacing: Math.round(10 * root.ui)
+            columnSpacing: Math.round(28 * root.ui)
 
         CheckBox {
             id: analogStickMapping
+            spacing: Math.round(10 * root.ui)
+            indicator: C.SwitchIndicator { control: analogStickMapping }
             property bool firstInFocusChain: true
             property bool lastInFocusChain: false
             text: qsTr("Allow mapping analog sticks and L2/R2")
@@ -89,7 +91,7 @@ DialogView {
                 id: chiakiButtons
                 model: Chiaki.currentControllerMapping
                 RowLayout {
-                    spacing: 20
+                    spacing: Math.round(14 * root.ui)
 
                     Item {
                         Layout.preferredWidth: Math.round(70 * root.ui)
@@ -105,15 +107,14 @@ DialogView {
                         }
                     }
 
-                    Button {
+                    C.PlainPill {
                         property bool firstInFocusChain: false
                         property bool lastInFocusChain: false
-                        Layout.preferredHeight: 52
+                        Layout.preferredWidth: Math.round(150 * root.ui)
                         text: {
                             if(modelData.physicalButton.length > 0)
                                 modelData.physicalButton[0]
                         }
-                        Material.background: visualFocus ? Material.accent : undefined
 
                         Component.onDestruction: {
                             if (visualFocus) {
@@ -184,7 +185,6 @@ DialogView {
                                     break;
                             }
                         }
-                        Material.roundedScale: root.corner
                         onClicked: {
                             buttonDialog.show({
                                 value: modelData.buttonValue,
@@ -194,15 +194,14 @@ DialogView {
                         }
                     }
 
-                    Button {
+                    C.PlainPill {
                         property bool firstInFocusChain: false
                         property bool lastInFocusChain: index == (chiakiButtons.count - 1)
-                        Layout.preferredHeight: 52
+                        Layout.preferredWidth: Math.round(150 * root.ui)
                         text: {
                             if(modelData.physicalButton.length > 1)
                                 modelData.physicalButton[1]
                         }
-                        Material.background: visualFocus ? Material.accent : undefined
 
                         Component.onDestruction: {
                             if (visualFocus) {
@@ -271,7 +270,6 @@ DialogView {
                                     break;
                             }
                         }
-                        Material.roundedScale: root.corner
                         onClicked: {
                             buttonDialog.show({
                                 value: modelData.buttonValue,
@@ -284,24 +282,14 @@ DialogView {
             }
         }
 
-        Dialog {
+        C.PopupPanel {
             id: buttonDialog
             property int buttonValue
             property int buttonIndex
             property int mappingIndex
             property bool resetFocus: true
             focus: false
-            parent: Overlay.overlay
-            // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
-            Material.theme: theme.light ? Material.Light : Material.Dark
-            Material.accent: theme.accent
-            Material.background: theme.surface
-            Material.foreground: theme.foreground
-            x: Math.round((root.width - width) / 2)
-            y: Math.round((root.height - height) / 2)
             title: qsTr("Button Capture")
-            modal: true
-            standardButtons: Dialog.Close
             closePolicy: Popup.CloseOnPressOutside
             onOpened: {
                 Chiaki.controllerMappingSelectButton();
@@ -327,7 +315,6 @@ DialogView {
                 buttonLabel.focus = false;
                 focus = false;
             }
-            Material.roundedScale: root.corner
 
             function show(opts) {
                 buttonValue = opts.value;
@@ -337,9 +324,11 @@ DialogView {
             }
 
             Label {
-                Layout.preferredWidth: 400
+                Layout.preferredWidth: Math.round(440 * root.ui)
                 id: buttonLabel
-                text: qsTr("Press any ") + Chiaki.currentControllerType + qsTr(" button to map to DualSense controller button or click close")
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+                text: qsTr("Press the button on your %1 that should act as this one.").arg(Chiaki.currentControllerType)
             }
         }
 
