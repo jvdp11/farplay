@@ -16,6 +16,8 @@ DialogView {
     }
     property int selectedConsole: SettingsDialog.Console.PS5
     property bool quitControllerMapping: true
+    // The width kept for a setting's name where rows are laid out one by one.
+    readonly property real labelColumn: Math.round(220 * root.ui)
     id: dialog
     title: qsTr("Settings")
     description: ""
@@ -347,7 +349,16 @@ DialogView {
             }
         }
 
+        ParallelAnimation {
+            id: sectionIn
+            NumberAnimation { target: sectionStack; property: "opacity"; from: 0.0; to: 1.0; duration: 200; easing.type: Easing.OutCubic }
+            NumberAnimation { target: sectionShift; property: "y"; from: Math.round(16 * root.ui); to: 0; duration: 260; easing.type: Easing.OutCubic }
+            NumberAnimation { target: sectionHeading; property: "opacity"; from: 0.3; to: 1.0; duration: 200 }
+        }
+
         StackLayout {
+            id: sectionStack
+            transform: Translate { id: sectionShift }
             anchors {
                 top: sectionHeading.bottom
                 left: panel.left
@@ -358,6 +369,7 @@ DialogView {
             }
             currentIndex: bar.currentIndex
             onCurrentIndexChanged: {
+                sectionIn.restart();
                 // While the list has the focus, browsing sections keeps it there.
                 if (sections.activeFocus)
                     return;
@@ -389,14 +401,16 @@ DialogView {
                             left: parent.left
                             leftMargin: Math.round(40 * root.ui)
                         }
-                        spacing: 10
+                        spacing: Math.round(12 * root.ui)
                         GridLayout {
                             Layout.alignment: Qt.AlignLeft
                             columns: 3
-                            rowSpacing: 5
-                            columnSpacing: 20
+                            rowSpacing: Math.round(12 * root.ui)
+                            columnSpacing: Math.round(16 * root.ui)
 
                             Label {
+                                // Sets the width of the names' column, here and in the rows below.
+                                Layout.minimumWidth: dialog.labelColumn
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                                 text: qsTr("When You Disconnect")
                             }
@@ -587,10 +601,11 @@ DialogView {
                             }
                         }
                         RowLayout {
-                            spacing: 10
+                            spacing: Math.round(16 * root.ui)
                             visible: Chiaki.settings.streamMenuEnabled
                             Layout.alignment: Qt.AlignLeft
                             Label {
+                                Layout.preferredWidth: dialog.labelColumn
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                                 text: qsTr("Stream Menu Buttons")
                             }
@@ -598,6 +613,7 @@ DialogView {
                         C.ComboBox {
                             help: qsTr("The buttons to press together to open the stream menu. Use up to four; leave the rest on Not Used.")
                             id: streamMenuShortcut1
+                            Layout.preferredWidth: Math.round(148 * root.ui)
                             implicitContentWidthPolicy: ComboBox.WidestText
                             firstInFocusChain: false
                             model: [qsTr("Not Used"), qsTr("Cross"), qsTr("Circle"), qsTr("Square"), qsTr("Triangle"), qsTr("D-pad Left"), qsTr("D-pad Right"), qsTr("D-pad Up"), qsTr("D-pad Down"), qsTr("L1"), qsTr("R1"), qsTr("L3"), qsTr("R3"), qsTr("Options"), qsTr("Share"), qsTr("Touchpad"), qsTr("PS")]
@@ -618,6 +634,7 @@ DialogView {
                         C.ComboBox {
                             help: qsTr("The buttons to press together to open the stream menu. Use up to four; leave the rest on Not Used.")
                             id: streamMenuShortcut2
+                            Layout.preferredWidth: Math.round(148 * root.ui)
                             implicitContentWidthPolicy: ComboBox.WidestText
                             firstInFocusChain: false
                             model: [qsTr("Not Used"), qsTr("Cross"), qsTr("Circle"), qsTr("Square"), qsTr("Triangle"), qsTr("D-pad Left"), qsTr("D-pad Right"), qsTr("D-pad Up"), qsTr("D-pad Down"), qsTr("L1"), qsTr("R1"), qsTr("L3"), qsTr("R3"), qsTr("Options"), qsTr("Share"), qsTr("Touchpad"), qsTr("PS")]
@@ -638,6 +655,7 @@ DialogView {
                         C.ComboBox {
                             help: qsTr("The buttons to press together to open the stream menu. Use up to four; leave the rest on Not Used.")
                             id: streamMenuShortcut3
+                            Layout.preferredWidth: Math.round(148 * root.ui)
                             implicitContentWidthPolicy: ComboBox.WidestText
                             firstInFocusChain: false
                             model: [qsTr("Not Used"), qsTr("Cross"), qsTr("Circle"), qsTr("Square"), qsTr("Triangle"), qsTr("D-pad Left"), qsTr("D-pad Right"), qsTr("D-pad Up"), qsTr("D-pad Down"), qsTr("L1"), qsTr("R1"), qsTr("L3"), qsTr("R3"), qsTr("Options"), qsTr("Share"), qsTr("Touchpad"), qsTr("PS")]
@@ -658,6 +676,7 @@ DialogView {
                         C.ComboBox {
                             help: qsTr("The buttons to press together to open the stream menu. Use up to four; leave the rest on Not Used.")
                             id: streamMenuShortcut4
+                            Layout.preferredWidth: Math.round(148 * root.ui)
                             implicitContentWidthPolicy: ComboBox.WidestText
                             firstInFocusChain: false
                             model: [qsTr("Not Used"), qsTr("Cross"), qsTr("Circle"), qsTr("Square"), qsTr("Triangle"), qsTr("D-pad Left"), qsTr("D-pad Right"), qsTr("D-pad Up"), qsTr("D-pad Down"), qsTr("L1"), qsTr("R1"), qsTr("L3"), qsTr("R3"), qsTr("Options"), qsTr("Share"), qsTr("Touchpad"), qsTr("PS")]
@@ -2615,7 +2634,7 @@ DialogView {
                             left: parent.left
                             leftMargin: Math.round(40 * root.ui)
                         }
-                        spacing: 10
+                        spacing: Math.round(12 * root.ui)
                         C.Button {
                             help: qsTr("Remap the buttons of a connected controller. Press a button on it to choose which one.")
                             Layout.alignment: Qt.AlignLeft
@@ -2637,9 +2656,10 @@ DialogView {
                         }
 
                         RowLayout {
-                            spacing: 10
+                            spacing: Math.round(16 * root.ui)
                             Layout.alignment: Qt.AlignLeft
                             Label {
+                                Layout.preferredWidth: dialog.labelColumn
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                                 text: qsTr("Controller in Background")
                             }
@@ -2661,9 +2681,10 @@ DialogView {
                             }
                         }
                         RowLayout {
-                            spacing: 10
+                            spacing: Math.round(16 * root.ui)
                             Layout.alignment: Qt.AlignLeft
                             Label {
+                                Layout.preferredWidth: dialog.labelColumn
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                                 text: qsTr("D-pad Touchpad Emulation")
                             }
@@ -2694,10 +2715,11 @@ DialogView {
 
                         RowLayout {
                             id: touchIncrementLayout
-                            spacing: 10
+                            spacing: Math.round(16 * root.ui)
                             Layout.alignment: Qt.AlignLeft
                             visible: Chiaki.settings.dpadTouchEnabled
                             Label {
+                                Layout.preferredWidth: dialog.labelColumn
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                                 text: qsTr("D-pad Touch Step")
                             }
@@ -2739,10 +2761,11 @@ DialogView {
                             }
                         }
                         RowLayout {
-                            spacing: 10
+                            spacing: Math.round(16 * root.ui)
                             visible: Chiaki.settings.dpadTouchEnabled
                             Layout.alignment: Qt.AlignLeft
                             Label {
+                                Layout.preferredWidth: dialog.labelColumn
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                                 text: qsTr("D-pad Switch Buttons")
                             }
@@ -2750,6 +2773,7 @@ DialogView {
                             C.ComboBox {
                                 help: qsTr("The buttons to press together to switch the D-pad between normal use and touchpad emulation.")
                                 id: dpadShortcut1
+                                Layout.preferredWidth: Math.round(148 * root.ui)
                                 implicitContentWidthPolicy: ComboBox.WidestText
                                 firstInFocusChain: false
                                 model: [qsTr("Not Used"), qsTr("Cross"), qsTr("Circle"), qsTr("Square"), qsTr("Triangle"), qsTr("D-pad Left"), qsTr("D-pad Right"), qsTr("D-pad Up"), qsTr("D-pad Down"), qsTr("L1"), qsTr("R1"), qsTr("L3"), qsTr("R3"), qsTr("Options"), qsTr("Share"), qsTr("Touchpad"), qsTr("PS")]
@@ -2770,6 +2794,7 @@ DialogView {
                             C.ComboBox {
                                 help: qsTr("The buttons to press together to switch the D-pad between normal use and touchpad emulation.")
                                 id: dpadShortcut2
+                                Layout.preferredWidth: Math.round(148 * root.ui)
                                 implicitContentWidthPolicy: ComboBox.WidestText
                                 firstInFocusChain: false
                                 model: [qsTr("Not Used"), qsTr("Cross"), qsTr("Circle"), qsTr("Square"), qsTr("Triangle"), qsTr("D-pad Left"), qsTr("D-pad Right"), qsTr("D-pad Up"), qsTr("D-pad Down"), qsTr("L1"), qsTr("R1"), qsTr("L3"), qsTr("R3"), qsTr("Options"), qsTr("Share"), qsTr("Touchpad"), qsTr("PS")]
@@ -2790,6 +2815,7 @@ DialogView {
                             C.ComboBox {
                                 help: qsTr("The buttons to press together to switch the D-pad between normal use and touchpad emulation.")
                                 id: dpadShortcut3
+                                Layout.preferredWidth: Math.round(148 * root.ui)
                                 implicitContentWidthPolicy: ComboBox.WidestText
                                 firstInFocusChain: false
                                 model: [qsTr("Not Used"), qsTr("Cross"), qsTr("Circle"), qsTr("Square"), qsTr("Triangle"), qsTr("D-pad Left"), qsTr("D-pad Right"), qsTr("D-pad Up"), qsTr("D-pad Down"), qsTr("L1"), qsTr("R1"), qsTr("L3"), qsTr("R3"), qsTr("Options"), qsTr("Share"), qsTr("Touchpad"), qsTr("PS")]
@@ -2810,6 +2836,7 @@ DialogView {
                             C.ComboBox {
                                 help: qsTr("The buttons to press together to switch the D-pad between normal use and touchpad emulation.")
                                 id: dpadShortcut4
+                                Layout.preferredWidth: Math.round(148 * root.ui)
                                 implicitContentWidthPolicy: ComboBox.WidestText
                                 firstInFocusChain: false
                                 model: [qsTr("Not Used"), qsTr("Cross"), qsTr("Circle"), qsTr("Square"), qsTr("Triangle"), qsTr("D-pad Left"), qsTr("D-pad Right"), qsTr("D-pad Up"), qsTr("D-pad Down"), qsTr("L1"), qsTr("R1"), qsTr("L3"), qsTr("R3"), qsTr("Options"), qsTr("Share"), qsTr("Touchpad"), qsTr("PS")]
@@ -2835,9 +2862,10 @@ DialogView {
                             }
                         }
                         RowLayout {
-                            spacing: 10
+                            spacing: Math.round(16 * root.ui)
                             Layout.alignment: Qt.AlignLeft
                             Label {
+                                Layout.preferredWidth: dialog.labelColumn
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                                 text: qsTr("Buttons By Position")
                             }
@@ -2868,9 +2896,10 @@ DialogView {
                             }
                         }
                         RowLayout {
-                            spacing: 10
+                            spacing: Math.round(16 * root.ui)
                             Layout.alignment: Qt.AlignLeft
                             Label {
+                                Layout.preferredWidth: dialog.labelColumn
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                                 text: qsTr("Rumble Haptics")
                             }
@@ -2892,9 +2921,10 @@ DialogView {
                             }
                         }
                         RowLayout {
-                            spacing: 10
+                            spacing: Math.round(16 * root.ui)
                             Layout.alignment: Qt.AlignLeft
                             Label {
+                                Layout.preferredWidth: dialog.labelColumn
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                                 text: qsTr("True Haptics Intensity")
                             }

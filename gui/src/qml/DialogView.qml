@@ -72,15 +72,15 @@ Item {
             left: parent.left
             right: parent.right
         }
-        height: 60
+        height: Math.round(64 * root.ui)
 
         RowLayout {
             anchors {
                 fill: parent
-                leftMargin: 16
-                rightMargin: 16
+                leftMargin: Math.round(Math.max(20 * root.ui, dialog.width * 0.04 - 8 * root.ui))
+                rightMargin: Math.round(Math.max(20 * root.ui, dialog.width * 0.04 - 8 * root.ui))
             }
-            spacing: 12
+            spacing: Math.round(14 * root.ui)
 
             C.ActionButton {
                 text: qsTr("Back")
@@ -96,7 +96,7 @@ Item {
             Label {
                 id: titleLabel
                 font.bold: true
-                font.pixelSize: 18
+                font.pixelSize: Math.round(22 * root.ui)
             }
 
             Label {
@@ -104,7 +104,7 @@ Item {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
                 color: theme.muted
-                font.pixelSize: 13
+                font.pixelSize: Math.round(15 * root.ui)
             }
 
         }
@@ -124,15 +124,15 @@ Item {
         id: descriptionLabel
         anchors {
             top: toolBar.bottom
-            topMargin: 20
+            topMargin: Math.round(22 * root.ui)
             horizontalCenter: parent.horizontalCenter
         }
-        width: Math.min(parent.width - 48, 760)
+        width: Math.min(parent.width - 48, Math.round(760 * root.ui))
         height: visible ? implicitHeight : 0
         visible: dialog.description !== ""
         text: dialog.description
         color: theme.muted
-        font.pixelSize: 14
+        font.pixelSize: Math.round(15 * root.ui)
         wrapMode: Text.WordWrap
         horizontalAlignment: Text.AlignHCenter
     }
@@ -141,7 +141,7 @@ Item {
         id: contentItem
         anchors {
             top: descriptionLabel.visible ? descriptionLabel.bottom : toolBar.bottom
-            topMargin: descriptionLabel.visible ? 8 : 0
+            topMargin: descriptionLabel.visible ? Math.round(10 * root.ui) : 0
             left: parent.left
             right: parent.right
             bottom: helpBar.top
@@ -172,7 +172,7 @@ Item {
             right: parent.right
             bottom: parent.bottom
         }
-        height: 44
+        height: Math.round(48 * root.ui)
 
         Rectangle {
             anchors {
@@ -187,16 +187,16 @@ Item {
         RowLayout {
             anchors {
                 fill: parent
-                leftMargin: 24
-                rightMargin: 24
+                leftMargin: Math.round(Math.max(24 * root.ui, dialog.width * 0.04))
+                rightMargin: Math.round(Math.max(24 * root.ui, dialog.width * 0.04))
             }
-            spacing: 20
+            spacing: Math.round(20 * root.ui)
 
             Label {
                 Layout.fillWidth: true
                 text: dialog.helpText
                 color: theme.muted
-                font.pixelSize: 13
+                font.pixelSize: Math.round(14 * root.ui)
                 elide: Text.ElideRight
                 maximumLineCount: 2
                 wrapMode: Text.WordWrap
@@ -208,7 +208,7 @@ Item {
 
                 RowLayout {
                     required property var modelData
-                    spacing: 6
+                    spacing: Math.round(8 * root.ui)
 
                     C.KeyHint {
                         key: modelData.key || ""
@@ -219,7 +219,7 @@ Item {
                     Label {
                         text: modelData.text
                         color: theme.muted
-                        font.pixelSize: 13
+                        font.pixelSize: Math.round(14 * root.ui)
                     }
                 }
             }
