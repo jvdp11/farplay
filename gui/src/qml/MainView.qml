@@ -46,8 +46,8 @@ Pane {
     // or the selected console's actions. navItem is the focused button.
     property string zone: "row"
     property Item navItem: null
-    readonly property var topItems: [refreshButton, addButton, settingsButton, quitButton]
-    readonly property var actionItems: visibleHosts === 0 ? [emptyAddButton, emptySignInButton] : [connectButton, wakeButton, restButton, pinButton, removeButton]
+    readonly property var topItems: [refreshButton, addButton, settingsButton, quitButton, padButton]
+    readonly property var actionItems: visibleHosts === 0 ? [emptyDiscoveryButton, emptyAddButton, emptySignInButton] : [connectButton, wakeButton, restButton, pinButton, removeButton]
 
     function shown(items) {
         return items.filter(item => item.visible);
@@ -75,6 +75,7 @@ Pane {
             else
                 hostsView.decrementCurrentIndex();
         } while (!hostsView.currentItem.visible);
+        rememberSelection();
     }
     function moveAcross(step) {
         if (zone === "row")
@@ -130,7 +131,54 @@ Pane {
             }
         }
     }
-    onVisibleHostsChanged: enterZone(visibleHosts === 0 ? "actions" : "row")
+    // The list is rebuilt whenever anything about a console changes, which
+    // resets the view's position. The chosen console is remembered by what
+    // identifies it and found again.
+    property string selectedKey: ""
+    function keyOf(host) {
+        return host ? (host.mac || host.duid || host.address || host.name || "") : "";
+    }
+    function rememberSelection() {
+        const hosts = Chiaki.hosts;
+        const i = hostsView.currentIndex;
+        if (i >= 0 && i < hosts.length && hosts[i].display)
+            selectedKey = keyOf(hosts[i]);
+    }
+    function restoreSelection() {
+        const hosts = Chiaki.hosts;
+        let first = -1;
+        for (let i = 0; i < hosts.length; ++i) {
+            if (!hosts[i].display)
+                continue;
+            if (first < 0)
+                first = i;
+            if (selectedKey !== "" && keyOf(hosts[i]) === selectedKey) {
+                if (hostsView.currentIndex !== i)
+                    hostsView.currentIndex = i;
+                return;
+            }
+        }
+        if (first >= 0) {
+            hostsView.currentIndex = first;
+            selectedKey = keyOf(hosts[first]);
+        }
+    }
+    // After the bindings have settled: the zone is left only when it stopped making sense.
+    function settleZone() {
+        if (visibleHosts === 0) {
+            if (zone !== "top")
+                enterZone("actions");
+        } else if (zone === "actions" && (!navItem || !navItem.visible)) {
+            enterZone("row");
+        } else if (zone === "top" && navItem && !navItem.visible) {
+            enterZone("top");
+        }
+    }
+    onVisibleHostsChanged: Qt.callLater(settleZone)
+    Connections {
+        target: Chiaki
+        function onHostsChanged() { Qt.callLater(consolePane.restoreSelection); }
+    }
     Component.onCompleted: enterZone("row")
 
     Keys.onLeftPressed: { moveAcross(-1); root.tick(0); }
@@ -154,11 +202,11 @@ Pane {
         root.tick(1);
         if (zone !== "row" && navItem)
             navItem.clicked();
-        else if (hostsView.currentItem)
-            hostsView.currentItem.connectToHost();
+        else if (current)
+            current.connectToHost();
     }
-    Keys.onYesPressed: if (hostsView.currentItem) hostsView.currentItem.wakeUpHost()
-    Keys.onNoPressed: if (hostsView.currentItem) hostsView.currentItem.deleteHost()
+    Keys.onYesPressed: if (current) current.wakeUpHost()
+    Keys.onNoPressed: if (current) current.deleteHost()
     Keys.onEscapePressed: {
         root.tick(2);
         // Back first steps out of the menu or the actions; from the row it asks to quit.
@@ -172,7 +220,7 @@ Pane {
             return;
         switch (event.key) {
         case Qt.Key_PageUp:
-            if (hostsView.currentItem) hostsView.currentItem.setConsolePin();
+            if (current) current.setConsolePin();
             event.accepted = true;
             break;
         case Qt.Key_PageDown:
@@ -186,15 +234,15 @@ Pane {
         // A keyboard has no Yes, No, or Menu key, so the controller's actions
         // get a letter each.
         case Qt.Key_W:
-            if (hostsView.currentItem) hostsView.currentItem.wakeUpHost();
+            if (current) current.wakeUpHost();
             event.accepted = true;
             break;
         case Qt.Key_Delete:
-            if (hostsView.currentItem) hostsView.currentItem.deleteHost();
+            if (current) current.deleteHost();
             event.accepted = true;
             break;
         case Qt.Key_P:
-            if (hostsView.currentItem) hostsView.currentItem.setConsolePin();
+            if (current) current.setConsolePin();
             event.accepted = true;
             break;
         case Qt.Key_S:
@@ -288,65 +336,40 @@ Pane {
                 onClicked: root.showConfirmDialog(qsTr("Quit"), qsTr("Are you sure you want to quit?"), () => Qt.quit())
             }
 
-            // The controller in hand: what it is, and its battery or that it is on a cable.
-            RowLayout {
-                id: padChip
+            // The controller in hand: its picture and its battery, with a bolt while it charges.
+            // Choosing it opens the details.
+            AbstractButton {
+                id: padButton
                 readonly property var pad: Chiaki.controllers.length > 0 ? Chiaki.controllers[0] : null
-                Layout.leftMargin: 18 * consolePane.u
-                spacing: Math.round(8 * consolePane.u)
+                readonly property bool lit: consolePane.navItem === padButton || hovered
+                Layout.leftMargin: 10 * consolePane.u
                 visible: pad !== null
+                focusPolicy: Qt.NoFocus
+                leftPadding: Math.round(14 * consolePane.u)
+                rightPadding: Math.round(14 * consolePane.u)
+                implicitHeight: Math.round(46 * consolePane.u)
+                onClicked: padFlyout.opened ? padFlyout.close() : padFlyout.open()
 
-                // A battery: an outline, a nub, and as much fill as there is charge.
-                Item {
-                    implicitWidth: Math.round(26 * consolePane.u)
-                    implicitHeight: Math.round(13 * consolePane.u)
-                    visible: padChip.pad !== null && padChip.pad.batteryPercent >= 0
+                background: Rectangle {
+                    radius: height / 2
+                    color: padButton.lit ? theme.foreground : "transparent"
 
-                    Rectangle {
-                        anchors {
-                            fill: parent
-                            rightMargin: Math.round(3 * consolePane.u)
-                        }
-                        radius: Math.round(3 * consolePane.u)
-                        color: "transparent"
-                        border.color: Qt.alpha(theme.foreground, 0.7)
-
-                        Rectangle {
-                            anchors {
-                                left: parent.left
-                                top: parent.top
-                                bottom: parent.bottom
-                                margins: Math.round(2 * consolePane.u)
-                            }
-                            width: Math.max(2, (parent.width - 2 * anchors.margins) * (padChip.pad ? Math.max(0, padChip.pad.batteryPercent) : 0) / 100)
-                            radius: 1
-                            color: padChip.pad && padChip.pad.batteryPercent <= 20 ? theme.colors.red : theme.foreground
-                        }
-                    }
-
-                    Rectangle {
-                        anchors {
-                            right: parent.right
-                            verticalCenter: parent.verticalCenter
-                        }
-                        width: Math.round(2 * consolePane.u)
-                        height: parent.height * 0.4
-                        color: Qt.alpha(theme.foreground, 0.7)
-                    }
+                    Behavior on color { ColorAnimation { duration: 140 } }
                 }
 
-                Label {
-                    text: {
-                        const pad = padChip.pad;
-                        if (!pad)
-                            return "";
-                        const kind = pad.dualSenseEdge ? "DualSense Edge" : pad.dualSense ? "DualSense" : qsTr("Controller");
-                        if (pad.batteryPercent >= 0)
-                            return kind;
-                        return pad.wireless ? kind : qsTr("%1 · cable").arg(kind);
+                contentItem: RowLayout {
+                    spacing: Math.round(10 * consolePane.u)
+
+                    C.GamepadIcon {
+                        color: padButton.lit ? theme.background : theme.foreground
                     }
-                    color: theme.muted
-                    font.pixelSize: Math.round(15 * consolePane.u)
+
+                    C.BatteryIcon {
+                        visible: padButton.pad !== null && (padButton.pad.charging || padButton.pad.batteryPercent >= 0)
+                        percent: padButton.pad ? padButton.pad.batteryPercent : -1
+                        charging: padButton.pad ? padButton.pad.charging : false
+                        color: padButton.lit ? theme.background : theme.foreground
+                    }
                 }
             }
 
@@ -381,6 +404,122 @@ Pane {
                     repeat: true
                     running: consolePane.visible
                     onTriggered: clock.tick()
+                }
+            }
+        }
+    }
+
+    Popup {
+        id: padFlyout
+        readonly property var pad: padButton.pad
+        parent: Overlay.overlay
+        // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
+        Material.theme: theme.light ? Material.Light : Material.Dark
+        Material.accent: theme.accent
+        Material.background: theme.surface
+        Material.foreground: theme.foreground
+        // Under the chip, its right edge on the chip's.
+        x: Math.round(Math.max(12, padButton.mapToItem(root, padButton.width, 0).x - width))
+        y: Math.round(padButton.mapToItem(root, 0, padButton.height).y + 8 * consolePane.u)
+        padding: Math.round(22 * consolePane.u)
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        onClosed: consolePane.forceActiveFocus(Qt.TabFocusReason)
+        onPadChanged: if (!pad) close()
+
+        // For screenshots: CHIAKI_NG_LOOK=padfly shows it open.
+        Timer { interval: 1500; running: lookView === "padfly"; onTriggered: padFlyout.open() }
+
+        background: Rectangle {
+            radius: root.corner * 1.3
+            color: theme.surface
+            border.color: theme.border
+        }
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 140 }
+        }
+        exit: Transition {
+            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 100 }
+        }
+
+        contentItem: ColumnLayout {
+            spacing: Math.round(14 * consolePane.u)
+            Keys.onReturnPressed: padFlyout.close()
+            Keys.onEscapePressed: padFlyout.close()
+
+            RowLayout {
+                spacing: Math.round(14 * consolePane.u)
+
+                C.GamepadIcon {
+                    implicitWidth: Math.round(46 * consolePane.u)
+                    implicitHeight: Math.round(32 * consolePane.u)
+                }
+
+                Label {
+                    text: padFlyout.pad ? (padFlyout.pad.name || qsTr("Controller")) : ""
+                    font.pixelSize: Math.round(20 * consolePane.u)
+                    font.bold: true
+                }
+            }
+
+            GridLayout {
+                columns: 2
+                columnSpacing: Math.round(28 * consolePane.u)
+                rowSpacing: Math.round(8 * consolePane.u)
+
+                Label { text: qsTr("Connection"); color: theme.muted; font.pixelSize: Math.round(15 * consolePane.u) }
+                Label {
+                    text: padFlyout.pad && padFlyout.pad.bluetooth ? qsTr("Bluetooth") : qsTr("USB")
+                    font.pixelSize: Math.round(15 * consolePane.u)
+                }
+
+                Label { text: qsTr("Power"); color: theme.muted; font.pixelSize: Math.round(15 * consolePane.u) }
+                RowLayout {
+                    spacing: Math.round(10 * consolePane.u)
+
+                    C.BatteryIcon {
+                        visible: padFlyout.pad !== null && (padFlyout.pad.charging || padFlyout.pad.batteryPercent >= 0)
+                        percent: padFlyout.pad ? padFlyout.pad.batteryPercent : -1
+                        charging: padFlyout.pad ? padFlyout.pad.charging : false
+                    }
+
+                    Label {
+                        font.pixelSize: Math.round(15 * consolePane.u)
+                        text: {
+                            const pad = padFlyout.pad;
+                            if (!pad)
+                                return "";
+                            const level = pad.batteryPercent >= 0 ? qsTr("%1%").arg(pad.batteryPercent) : "";
+                            if (pad.charging)
+                                return level ? qsTr("Charging, %1").arg(level) : qsTr("On external power");
+                            if (level)
+                                return pad.batteryPercent <= 20 ? qsTr("%1, low").arg(level) : level;
+                            return qsTr("Not reported");
+                        }
+                    }
+                }
+
+                Label {
+                    text: qsTr("Haptics")
+                    color: theme.muted
+                    font.pixelSize: Math.round(15 * consolePane.u)
+                    visible: padFlyout.pad !== null && (padFlyout.pad.dualSense || padFlyout.pad.dualSenseEdge)
+                }
+                Label {
+                    visible: padFlyout.pad !== null && (padFlyout.pad.dualSense || padFlyout.pad.dualSenseEdge)
+                    font.pixelSize: Math.round(15 * consolePane.u)
+                    text: padFlyout.pad && padFlyout.pad.bluetooth
+                        ? qsTr("Rumble over Bluetooth; full haptics need USB")
+                        : qsTr("Full haptics and adaptive triggers")
+                }
+            }
+
+            C.ActionButton {
+                Layout.alignment: Qt.AlignRight
+                text: qsTr("Controller Settings")
+                onClicked: {
+                    padFlyout.close();
+                    root.showSettingsDialog();
                 }
             }
         }
@@ -699,8 +838,10 @@ Pane {
                     onClicked: {
                         if (delegate.selected)
                             delegate.connectToHost();
-                        else
+                        else {
                             hostsView.currentIndex = index;
+                            consolePane.rememberSelection();
+                        }
                     }
                 }
             }
@@ -835,7 +976,7 @@ Pane {
                 // The default while the row has the focus: pressing the button connects.
                 primary: consolePane.zone === "row"
                 focused: consolePane.navItem === connectButton
-                onClicked: consolePane.current.connectToHost()
+                onClicked: if (consolePane.current) consolePane.current.connectToHost()
             }
 
             C.ActionButton {
@@ -843,7 +984,7 @@ Pane {
                 text: qsTr("Wake")
                 focused: consolePane.navItem === wakeButton
                 visible: consolePane.current !== null && consolePane.current.canWake
-                onClicked: consolePane.current.wakeUpHost()
+                onClicked: if (consolePane.current) consolePane.current.wakeUpHost()
             }
 
             C.ActionButton {
@@ -851,7 +992,7 @@ Pane {
                 text: qsTr("Rest Mode")
                 focused: consolePane.navItem === restButton
                 visible: consolePane.current !== null && consolePane.current.canRest
-                onClicked: consolePane.current.restHost()
+                onClicked: if (consolePane.current) consolePane.current.restHost()
             }
 
             C.ActionButton {
@@ -859,7 +1000,7 @@ Pane {
                 text: qsTr("Console PIN")
                 focused: consolePane.navItem === pinButton
                 visible: consolePane.current !== null && consolePane.current.host.registered
-                onClicked: consolePane.current.setConsolePin()
+                onClicked: if (consolePane.current) consolePane.current.setConsolePin()
             }
 
             C.ActionButton {
@@ -867,7 +1008,7 @@ Pane {
                 text: consolePane.current && consolePane.current.host.manual ? qsTr("Delete") : qsTr("Hide")
                 focused: consolePane.navItem === removeButton
                 visible: consolePane.current !== null && consolePane.current.canRemove
-                onClicked: consolePane.current.deleteHost()
+                onClicked: if (consolePane.current) consolePane.current.deleteHost()
             }
         }
 
@@ -935,7 +1076,7 @@ Pane {
                         { title: qsTr("Enable Remote Play on the console"), note: qsTr("Settings  ›  System  ›  Remote Play") },
                         { title: qsTr("Keep it on the same network as this computer"), note: qsTr("Elsewhere? Add it by address, or sign in to PSN.") }
                     ] : [
-                        { title: qsTr("Turn discovery back on"), note: qsTr("Select “Discovery is off” at the bottom left.") },
+                        { title: qsTr("Turn discovery back on"), note: qsTr("Choose Turn Discovery On below.") },
                         { title: qsTr("Or add a console by its address"), note: qsTr("For a console on another network or behind a VPN.") }
                     ]
 
@@ -992,6 +1133,14 @@ Pane {
                 text: qsTr("Add Console by Address")
                 focused: consolePane.navItem === emptyAddButton
                 onClicked: root.showManualHostDialog()
+            }
+
+            C.ActionButton {
+                id: emptyDiscoveryButton
+                focused: consolePane.navItem === emptyDiscoveryButton
+                text: qsTr("Turn Discovery On")
+                visible: !Chiaki.discoveryEnabled
+                onClicked: Chiaki.discoveryEnabled = true
             }
 
             C.ActionButton {

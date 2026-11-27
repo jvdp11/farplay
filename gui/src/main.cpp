@@ -76,7 +76,8 @@ static void adoptChiakiSettings()
 	const QString base = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
 	const QDir from(base + "/Chiaki");
 	QDir to(base + "/Farplay");
-	if(to.exists() || !from.exists())
+	// Gated on the settings file, not the folder: an interrupted first start must not block this for good.
+	if(QFile::exists(to.filePath("Farplay.conf")) || !from.exists())
 		return;
 	to.mkpath(".");
 	const QStringList names = from.entryList(QDir::Files);
@@ -85,10 +86,10 @@ static void adoptChiakiSettings()
 		QString copy = name;
 		if(copy.startsWith("Chiaki"))
 			copy.replace(0, 6, "Farplay");
-		QFile::copy(from.filePath(name), to.filePath(copy));
+		if(!QFile::exists(to.filePath(copy)))
+			QFile::copy(from.filePath(name), to.filePath(copy));
 	}
 }
-
 
 int real_main(int argc, char *argv[])
 {
@@ -157,7 +158,7 @@ int real_main(int argc, char *argv[])
 		return 1;
 	}
 
-    SDL_SetHint(SDL_HINT_APP_NAME, "chiaki-ng");
+    SDL_SetHint(SDL_HINT_APP_NAME, "Farplay");
 
 	if(SDL_Init(SDL_INIT_AUDIO) < 0)
 	{

@@ -146,6 +146,10 @@ class Controller : public QObject
 		bool IsWireless();
 		// 0-100 while running on battery, -1 on a cable or when the controller doesn't say
 		int BatteryPercent();
+		// The controller says it is on a cable, which also charges it
+		bool IsWired();
+		// Connected over Bluetooth rather than USB, whatever it is plugged into for power
+		bool IsBluetooth();
 		void resetMotionControls();
 
 	signals:

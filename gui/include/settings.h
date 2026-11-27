@@ -769,6 +769,8 @@ class Settings : public QObject
 		void CurrentProfileChanged();
 		void ProfilesUpdated();
 		void PlaceboSettingsUpdated();
+		// The PSN sign-in changed: a new token, a new account, or signed out.
+		void PsnAccountUpdated();
 };
 
 #endif // CHIAKI_SETTINGS_H

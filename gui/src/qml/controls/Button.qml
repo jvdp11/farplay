@@ -52,6 +52,8 @@ Button {
     }
 
     Component.onDestruction: {
+        if (help && root.hoverHelp === help)
+            root.hoverHelp = "";
         if (visualFocus) {
             let item = nextItemInFocusChain();
             if (item)

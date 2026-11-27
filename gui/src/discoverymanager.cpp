@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-AGPL-3.0-only-OpenSSL
 
+#include <QDir>
+#include <QFile>
 #include <discoverymanager.h>
 #include <exception.h>
 #include <settings.h>
@@ -42,8 +44,19 @@ HostMAC DiscoveryHost::GetHostMAC() const
 static bool InterfaceIsPhysical(const char *name)
 {
 #ifdef Q_OS_LINUX
-	// Only interfaces backed by a device have this link.
-	return QFile::exists(QStringLiteral("/sys/class/net/%1/device").arg(QString::fromUtf8(name)));
+	// Only interfaces backed by a device have this link. A bridge, bond or VLAN has none of its
+	// own but sits on interfaces that do, and a machine's LAN address is often on one of those.
+	const QString base = QStringLiteral("/sys/class/net/%1").arg(QString::fromUtf8(name));
+	if(QFile::exists(base + "/device"))
+		return true;
+	const QDir dir(base);
+	const QStringList lower = dir.entryList({ QStringLiteral("lower_*") }, QDir::AllEntries | QDir::NoDotAndDotDot);
+	for(const QString &entry : lower)
+	{
+		if(QFile::exists(base + "/" + entry + "/device"))
+			return true;
+	}
+	return false;
 #else
 	static const char *const virtual_prefixes[] = {
 		"utun", "tun", "tap", "bridge", "awdl", "llw", "vmnet", "vboxnet", "docker", "veth", "tailscale", "wg", "zt"

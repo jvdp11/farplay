@@ -42,6 +42,7 @@ private:
     void *wl_manager = nullptr;
     void *wl_inhibitor = nullptr;
     void *wl_queue = nullptr;
+    bool wl_probed = false;
 
     // D-Bus
     bool has_screensaver_cookie = false;

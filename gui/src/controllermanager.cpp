@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-AGPL-3.0-only-OpenSSL
 
+#include <QDir>
+#include <QFile>
 #include <controllermanager.h>
 
 #include <QCoreApplication>
@@ -783,6 +785,40 @@ ChiakiControllerState Controller::GetState()
 	return state;
 }
 
+#if defined(Q_OS_LINUX) && defined(CHIAKI_GUI_ENABLE_SDL_GAMECONTROLLER)
+// The kernel's PlayStation controller driver publishes the battery as a power supply,
+// which is there even when SDL doesn't pass the level on. Returns that supply's folder
+// for this controller: the one named after its address, or the only one there is.
+static QString playStationPowerSupply(SDL_GameController *controller)
+{
+	const QDir supplies(QStringLiteral("/sys/class/power_supply"));
+	const QStringList found = supplies.entryList({ QStringLiteral("ps-controller-battery-*") }, QDir::AllEntries | QDir::NoDotAndDotDot);
+	if(found.isEmpty())
+		return {};
+	QString serial = QString::fromUtf8(SDL_GameControllerGetSerial(controller)).toLower();
+	serial.remove(QLatin1Char('-')).remove(QLatin1Char(':'));
+	if(!serial.isEmpty())
+	{
+		for(const QString &name : found)
+		{
+			QString address = name.mid(int(strlen("ps-controller-battery-"))).toLower();
+			address.remove(QLatin1Char(':'));
+			if(address == serial)
+				return supplies.filePath(name);
+		}
+	}
+	return found.size() == 1 ? supplies.filePath(found.first()) : QString();
+}
+
+static QString readSupply(const QString &folder, const char *entry)
+{
+	QFile file(folder + QLatin1Char('/') + QLatin1String(entry));
+	if(!file.open(QIODevice::ReadOnly))
+		return {};
+	return QString::fromUtf8(file.readAll()).trimmed();
+}
+#endif
+
 int Controller::BatteryPercent()
 {
 #ifdef CHIAKI_GUI_ENABLE_SDL_GAMECONTROLLER
@@ -798,10 +834,60 @@ int Controller::BatteryPercent()
 		case SDL_JOYSTICK_POWER_LOW: return 20;
 		case SDL_JOYSTICK_POWER_MEDIUM: return 60;
 		case SDL_JOYSTICK_POWER_FULL: return 100;
-		default: return -1;
+		default: break;
 	}
+#ifdef Q_OS_LINUX
+	const QString supply = playStationPowerSupply(controller);
+	if(!supply.isEmpty())
+	{
+		bool ok = false;
+		const int capacity = readSupply(supply, "capacity").toInt(&ok);
+		if(ok)
+			return qBound(0, capacity, 100);
+	}
+#endif
+	return -1;
 #else
 	return -1;
+#endif
+}
+
+bool Controller::IsBluetooth()
+{
+#ifdef CHIAKI_GUI_ENABLE_SDL_GAMECONTROLLER
+	if(!controller)
+		return false;
+	SDL_Joystick *joystick = SDL_GameControllerGetJoystick(controller);
+	if(!joystick)
+		return false;
+	// SDL's device id starts with the bus the device is on: 3 is USB, 5 is Bluetooth
+	const SDL_JoystickGUID guid = SDL_JoystickGetGUID(joystick);
+	const uint16_t bus = (uint16_t)guid.data[0] | ((uint16_t)guid.data[1] << 8);
+	return bus == 0x0005;
+#else
+	return false;
+#endif
+}
+
+bool Controller::IsWired()
+{
+#ifdef CHIAKI_GUI_ENABLE_SDL_GAMECONTROLLER
+	if(!controller)
+		return false;
+	SDL_Joystick *joystick = SDL_GameControllerGetJoystick(controller);
+	if(joystick && SDL_JoystickCurrentPowerLevel(joystick) == SDL_JOYSTICK_POWER_WIRED)
+		return true;
+#ifdef Q_OS_LINUX
+	const QString supply = playStationPowerSupply(controller);
+	if(!supply.isEmpty())
+	{
+		const QString status = readSupply(supply, "status");
+		return status == QLatin1String("Charging") || status == QLatin1String("Full");
+	}
+#endif
+	return false;
+#else
+	return false;
 #endif
 }
 
@@ -810,6 +896,10 @@ bool Controller::IsWireless()
 #ifdef CHIAKI_GUI_ENABLE_SDL_GAMECONTROLLER
 	if(!controller)
 		return false;
+	// On Bluetooth it is wireless even when a charger makes it report itself as powered,
+	// which used to make it look like a cable connection
+	if(IsBluetooth())
+		return true;
 	SDL_Joystick *joystick = SDL_GameControllerGetJoystick(controller);
 	if(!joystick)
 		return false;

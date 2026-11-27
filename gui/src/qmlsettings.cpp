@@ -70,6 +70,14 @@ QmlSettings::QmlSettings(Settings *settings, QObject *parent)
 
     connect(settings, &Settings::RegisteredHostsUpdated, this, &QmlSettings::registeredHostsChanged);
     connect(settings, &Settings::ProfilesUpdated, this, &QmlSettings::profilesChanged);
+    // Signing in and token refreshes write the settings directly; pass that on so the interface
+    // follows, and ask PSN whose account it is. Queued, so a burst of writes settles first.
+    connect(settings, &Settings::PsnAccountUpdated, this, [this]() {
+        emit psnAuthTokenChanged();
+        emit psnRefreshTokenChanged();
+        emit psnAuthTokenExpiryChanged();
+        emit psnAccountIdChanged();
+    }, Qt::QueuedConnection);
 }
 
 bool QmlSettings::remotePlayAsk() const
@@ -1960,6 +1968,14 @@ void QmlSettings::setSettings(Settings *new_settings)
     settings = new_settings;
     connect(settings, &Settings::RegisteredHostsUpdated, this, &QmlSettings::registeredHostsChanged);
     connect(settings, &Settings::ProfilesUpdated, this, &QmlSettings::profilesChanged);
+    // Signing in and token refreshes write the settings directly; pass that on so the interface
+    // follows, and ask PSN whose account it is. Queued, so a burst of writes settles first.
+    connect(settings, &Settings::PsnAccountUpdated, this, [this]() {
+        emit psnAuthTokenChanged();
+        emit psnRefreshTokenChanged();
+        emit psnAuthTokenExpiryChanged();
+        emit psnAccountIdChanged();
+    }, Qt::QueuedConnection);
     refreshAllKeys();
 }
 
@@ -2133,7 +2149,7 @@ void QmlSettings::exportSettings()
     if(profile.isEmpty())
         profile = "Default";
     QString fileName = QFileDialog::getSaveFileName(QApplication::focusWidget(), tr("Export %1 Profile To File").arg(profile),
-                                                    QStandardPaths::writableLocation(QStandardPaths::DesktopLocation) + "/chiaki-ng-" + profile,
+                                                    QStandardPaths::writableLocation(QStandardPaths::DesktopLocation) + "/farplay-" + profile,
                                                     tr("Settings files (*.ini)"),
                                                     nullptr,
                                                     QFileDialog::DontUseNativeDialog | QFileDialog::DontConfirmOverwrite);
@@ -2167,7 +2183,7 @@ QString QmlSettings::chooseSteamBasePath()
 void QmlSettings::exportPlaceboSettings()
 {
     QString fileName = QFileDialog::getSaveFileName(QApplication::focusWidget(), tr("Export Placebo Renderer Settings To File"),
-                                                    QStandardPaths::writableLocation(QStandardPaths::DesktopLocation) + "/chiaki-ng-placebo",
+                                                    QStandardPaths::writableLocation(QStandardPaths::DesktopLocation) + "/farplay-placebo",
                                                     tr("Settings files (*.ini)"),
                                                     nullptr,
                                                     QFileDialog::DontUseNativeDialog | QFileDialog::DontConfirmOverwrite);

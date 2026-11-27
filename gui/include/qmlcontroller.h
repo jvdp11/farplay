@@ -15,6 +15,10 @@ class QmlController : public QObject
     Q_PROPERTY(QString name READ name CONSTANT)
     Q_PROPERTY(bool wireless READ isWireless NOTIFY statusChanged)
     Q_PROPERTY(int batteryPercent READ batteryPercent NOTIFY statusChanged)
+    Q_PROPERTY(bool wired READ isWired NOTIFY statusChanged)
+    Q_PROPERTY(bool charging READ isWired NOTIFY statusChanged)
+    Q_PROPERTY(bool bluetooth READ isBluetooth CONSTANT)
+    Q_PROPERTY(QString type READ type CONSTANT)
 
 public:
     QmlController(Controller *controller, uint32_t shortcut, QObject *target, QObject *parent = nullptr);
@@ -28,6 +32,9 @@ public:
     QString name() const;
     bool isWireless() const;
     int batteryPercent() const;
+    bool isWired() const;
+    bool isBluetooth() const;
+    QString type() const;
     // A short, soft pulse, for feedback while moving through the menus.
     void pulse();
     void setEscapeShortcut(uint32_t shortcut) { escape_shortcut = shortcut; };
@@ -50,4 +57,5 @@ private:
     QTimer *status_timer = {};
     int last_battery = -2;
     bool last_wireless = false;
+    bool last_wired = false;
 };

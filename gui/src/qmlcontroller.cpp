@@ -1,3 +1,4 @@
+#include <QRegularExpression>
 #include "qmlcontroller.h"
 
 #include <QTimer>
@@ -33,6 +34,7 @@ QmlController::QmlController(Controller *c, uint32_t shortcut, QObject *t, QObje
     // The battery drains slowly and SDL has no event for it here, so it is looked at twice a minute.
     last_battery = controller ? controller->BatteryPercent() : -1;
     last_wireless = controller && controller->IsWireless();
+    last_wired = controller && controller->IsWired();
     status_timer = new QTimer(this);
     status_timer->setInterval(30000);
     connect(status_timer, &QTimer::timeout, this, [this]() {
@@ -40,9 +42,11 @@ QmlController::QmlController(Controller *c, uint32_t shortcut, QObject *t, QObje
             return;
         const int battery = controller->BatteryPercent();
         const bool wireless = controller->IsWireless();
-        if (battery != last_battery || wireless != last_wireless) {
+        const bool wired = controller->IsWired();
+        if (battery != last_battery || wireless != last_wireless || wired != last_wired) {
             last_battery = battery;
             last_wireless = wireless;
+            last_wired = wired;
             emit statusChanged();
         }
     });
@@ -165,7 +169,16 @@ void QmlController::sendKey(Qt::Key key, Qt::KeyboardModifiers modifiers)
 
 QString QmlController::name() const
 {
-    return controller ? controller->GetName() : QString();
+    // The manager appends the device id in brackets to tell twins apart; people don't need it.
+    QString name = controller ? controller->GetName() : QString();
+    static const QRegularExpression id(QStringLiteral("\\s*\\([0-9a-fA-F]{16,}\\)\\s*$"));
+    name.remove(id);
+    return name;
+}
+
+bool QmlController::isBluetooth() const
+{
+    return controller && controller->IsBluetooth();
 }
 
 bool QmlController::isWireless() const
@@ -187,4 +200,14 @@ void QmlController::pulse()
         if (controller)
             controller->SetRumble(0, 0);
     });
+}
+
+bool QmlController::isWired() const
+{
+    return last_wired;
+}
+
+QString QmlController::type() const
+{
+    return controller ? controller->GetType() : QString();
 }

@@ -939,6 +939,7 @@ QString Settings::GetPsnAuthToken() const
 void Settings::SetPsnAuthToken(QString auth_token)
 {
 	settings.setValue("settings/psn_auth_token", auth_token);
+	emit PsnAccountUpdated();
 }
 
 QString Settings::GetPsnRefreshToken() const
@@ -1091,6 +1092,7 @@ QString Settings::GetPsnAccountId() const
 void Settings::SetPsnAccountId(QString account_id)
 {
 	settings.setValue("settings/psn_account_id", account_id);
+	emit PsnAccountUpdated();
 }
 
 ChiakiConnectVideoProfile Settings::GetVideoProfileLocalPS4()

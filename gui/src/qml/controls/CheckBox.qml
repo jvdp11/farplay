@@ -45,6 +45,10 @@ CheckBox {
         else if (root.hoverHelp === help)
             root.hoverHelp = "";
     }
+    Component.onDestruction: {
+        if (help && root.hoverHelp === help)
+            root.hoverHelp = "";
+    }
     property bool firstInFocusChain: false
     property bool lastInFocusChain: false
     property bool sendOutput: false

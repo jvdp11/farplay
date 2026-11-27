@@ -18,12 +18,19 @@ Item {
     property var hints: []
     readonly property Item focusItem: Window.activeFocusItem
     property string focusHelp: ""
+    function holds(item) {
+        for (let it = item; it; it = it.parent)
+            if (it === dialog)
+                return true;
+        return false;
+    }
     onFocusItemChanged: {
         if (focusItem && StackView.status === StackView.Active)
             root.tick(0);
-        // A combo box's open list takes the focus; its help stays up meanwhile.
-        if (focusItem && focusItem.help !== undefined)
-            focusHelp = focusItem.help;
+        // Inside the page the help is the focused control's, or nothing. Outside it (a combo
+        // box's open list, a popup) the last help stays up.
+        if (focusItem && holds(focusItem))
+            focusHelp = focusItem.help !== undefined ? focusItem.help : "";
     }
     readonly property string helpText: root.hoverHelp || focusHelp
     default property Item mainItem: null

@@ -4,6 +4,7 @@
 
 #include <QGuiApplication>
 #include <QLoggingCategory>
+#include <QTimer>
 
 #ifdef CHIAKI_HAVE_DBUS
 #include <QDBusConnection>
@@ -62,8 +63,12 @@ void ScreenAwake::hold(QWindow *w)
             if (!is_held)
                 return;
             releaseWayland();
+            // The window says it is visible before its new surface exists, so ask again shortly.
             if (visible)
-                holdWayland();
+                QTimer::singleShot(250, this, [this] {
+                    if (is_held)
+                        holdWayland();
+                });
         });
 
 #ifdef Q_OS_WIN
@@ -135,7 +140,8 @@ void ScreenAwake::holdWayland()
     if (!display || !surface)
         return;
 
-    if (!wl_manager) {
+    if (!wl_manager && !wl_probed) {
+        wl_probed = true;
         // Qt reads the display's own queue from its event thread, so the
         // registry is asked on a queue of ours and the answer waited for there.
         wl_event_queue *queue = wl_display_create_queue(display);
@@ -154,6 +160,8 @@ void ScreenAwake::holdWayland()
             return;
         }
     }
+    if (!wl_manager)
+        return;
 
     wl_inhibitor = zwp_idle_inhibit_manager_v1_create_inhibitor(static_cast<zwp_idle_inhibit_manager_v1 *>(wl_manager), surface);
     wl_display_flush(display);
