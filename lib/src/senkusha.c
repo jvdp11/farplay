@@ -33,6 +33,7 @@
 
 #define SENKUSHA_PING_COUNT_DEFAULT 10
 #define EXPECT_PONG_TIMEOUT_MS 1000
+#define MTU_TIMEOUT_MIN_MS 25
 
 // Assuming IPv4, sizeof(ip header) + sizeof(udp header)
 #define MTU_UDP_PACKET_ADD 0x1c
@@ -256,9 +257,13 @@ CHIAKI_EXPORT ChiakiErrorCode chiaki_senkusha_run(ChiakiSenkusha *senkusha, uint
 		goto disconnect;
 	}
 
+	// Five round trips, but no less than MTU_TIMEOUT_MIN_MS: on a local
+	// network that is 5 ms or less, which a wireless link or a busy console
+	// misses often enough to fail all tries for a size that does fit. A probe
+	// answered late counts as lost, and the MTU comes out too small.
 	uint64_t mtu_timeout_ms = (*rtt_us * 5) / 1000;
-	if(mtu_timeout_ms < 5)
-		mtu_timeout_ms = 5;
+	if(mtu_timeout_ms < MTU_TIMEOUT_MIN_MS)
+		mtu_timeout_ms = MTU_TIMEOUT_MIN_MS;
 	if(mtu_timeout_ms > 500)
 		mtu_timeout_ms = 500;
 
