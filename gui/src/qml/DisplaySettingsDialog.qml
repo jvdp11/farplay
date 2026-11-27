@@ -19,11 +19,16 @@ DialogView {
         // Stream Display Settings
         GridLayout {
             id: displayGrid
+            // One width for every control, given up evenly when the panel is narrow.
+            readonly property int controlWidth: Math.round(520 * root.ui)
+            // Room at a slider's right for the value written beside it.
+            readonly property int valueRoom: Math.round(110 * root.ui)
             anchors {
                 top: parent.top
                 horizontalCenter: parent.horizontalCenter
                 topMargin: Math.round(20 * root.ui)
             }
+            width: Math.min(implicitWidth, parent.width - Math.round(64 * root.ui))
             columns: 3
             rowSpacing: Math.round(10 * root.ui)
             columnSpacing: Math.round(20 * root.ui)
@@ -35,7 +40,8 @@ DialogView {
 
             C.ComboBox {
                 firstInFocusChain: true
-                Layout.preferredWidth: Math.round(600 * root.ui)
+                Layout.fillWidth: true
+                Layout.preferredWidth: displayGrid.controlWidth
                 model: [qsTr("Auto"), qsTr("ITU-R Rec. BT.601 NTSC (Standard Gamut)"), qsTr("ITU-R Rec. BT.601 PAL (Standard Gamut)"), qsTr("ITU-R Rec. BT.709 (Standard Gamut)"), qsTr("ITU-R Rec. BT.470 M (Standard Gamut)"), qsTr("EBU Tech. 3213-E (Standard Gamut)"), qsTr("ITU-R Rec. BT.2020 (Wide Gamut)"), qsTr("Apple RGB (Wide Gamut)"), qsTr("Adobe RGB (Wide Gamut)"), qsTr("ProPhoto RGB (Wide Gamut)"), qsTr("CIE 1931 RGB primaries (Wide Gamut)"), qsTr("DCI-P3 (Wide Gamut)"), qsTr("DCI-P3 with D65 white point (Wide Gamut)"), qsTr("Panasonic V-Gamut (Wide Gamut)"), qsTr("Sony S-Gamut (Wide Gamut)"), qsTr("Traditional film primaries with Illuminant C (Wide Gamut)"), qsTr("ACES Primaries #0 (Wide Gamut)"), qsTr("ACES Primaries #1 (Wide Gamut)")]
                 currentIndex: Chiaki.settings.displayTargetPrim
                 onActivated: index => Chiaki.settings.displayTargetPrim = index
@@ -52,7 +58,8 @@ DialogView {
             }
 
             C.ComboBox {
-                Layout.preferredWidth: Math.round(600 * root.ui)
+                Layout.fillWidth: true
+                Layout.preferredWidth: displayGrid.controlWidth
                 model: [qsTr("Auto"), qsTr("ITU-R Rec. BT.1886 (SDR)"), qsTr("IEC 61966-2-4 sRGB (SDR)"), qsTr("Linear light content (SDR)"), qsTr("IPure power gamma 1.8 (SDR)"), qsTr("Pure power gamma 2.0 (SDR)"), qsTr("Pure power gamma 2.2 (SDR)"), qsTr("Pure power gamma 2.4 (SDR)"), qsTr("Pure power gamma 2.6 (SDR)"), qsTr("Pure power gamma 2.8 (SDR)"), qsTr("ProPhoto RGB (SDR)"), qsTr("Digital Cinema Distribution Master (SDR)"), qsTr("ITU-R BT.2100 PQ / SMPTE ST2048 (HDR)"), qsTr("ITU-R BT.2100 HLG / ARIB STD-B67 (HDR)"), qsTr("Panasonic V-Log (HDR)"), qsTr("Sony S-Log1 (HDR)"), qsTr("Sony S-Log2 (HDR)")]
                 currentIndex: Chiaki.settings.displayTargetTrc
                 onActivated: index => Chiaki.settings.displayTargetTrc = index
@@ -70,7 +77,8 @@ DialogView {
 
             C.ComboBox {
                 id: targetPeakChoice
-                Layout.preferredWidth: Math.round(400 * root.ui)
+                Layout.fillWidth: true
+                Layout.preferredWidth: displayGrid.controlWidth
                 model: [qsTr("Auto"), qsTr("Numeric Value")]
                 currentIndex: {
                     if(Chiaki.settings.displayTargetPeak == 0)
@@ -99,7 +107,9 @@ DialogView {
             
             C.Slider {
                 id: targetPeakValue
-                Layout.preferredWidth: Math.round(250 * root.ui)
+                Layout.fillWidth: true
+                Layout.preferredWidth: displayGrid.controlWidth - displayGrid.valueRoom
+                Layout.rightMargin: displayGrid.valueRoom
                 from: 10
                 to: 10000
                 stepSize: 10
@@ -131,7 +141,8 @@ DialogView {
 
             C.ComboBox {
                 id: targetContrastChoice
-                Layout.preferredWidth: Math.round(400 * root.ui)
+                Layout.fillWidth: true
+                Layout.preferredWidth: displayGrid.controlWidth
                 lastInFocusChain: currentIndex != 2
                 model: [qsTr("Auto"), qsTr("Infinity"), qsTr("Numeric Value")]
                 currentIndex: {
@@ -165,7 +176,9 @@ DialogView {
             
             C.Slider {
                 id: targetContrastValue
-                Layout.preferredWidth: Math.round(250 * root.ui)
+                Layout.fillWidth: true
+                Layout.preferredWidth: displayGrid.controlWidth - displayGrid.valueRoom
+                Layout.rightMargin: displayGrid.valueRoom
                 from: 10
                 to: 1000000
                 stepSize: 1000
@@ -184,10 +197,11 @@ DialogView {
                 lastInFocusChain: true
             }
 
-            Label {
+            C.DefaultLabel {
                 Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                text: qsTr("Default: 1000")
+                defaultValue: 1000
                 visible: targetContrastChoice.currentIndex == 2
-                text: qsTr("(1000)")
             }
         }
     }

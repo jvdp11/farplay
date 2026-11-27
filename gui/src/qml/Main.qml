@@ -17,6 +17,7 @@ Item {
     // Corners are rounded like a console's own menus, whatever the desktop uses.
     readonly property int corner: Math.round(12 * ui)
     readonly property real ui: Math.max(1.0, Math.min(2.0, height / 900))
+    readonly property int streamPanelWidth: Math.round(Math.min(width - 48 * ui, 1240 * ui))
     readonly property bool preferSeparateStreamSettingsWindows: Chiaki.window.runtimeRendererBackend === 1 && Chiaki.session
     property bool useSeparateStreamSettingsWindows: false
     Material.theme: theme.light ? Material.Light : Material.Dark
@@ -63,7 +64,7 @@ Item {
         {
             if(placeboSettingsRect.opacity || displaySettingsRect.opacity || colorMappingSettingsRect.opacity)
                 closeDialog();
-            displaySettingsRect.opacity = 0.8;
+            displaySettingsRect.opacity = 1.0;
             grabInput(loader);
             if (!loader.item.restoreFocusItem) {
                 let item = loader.item.mainItem.nextItemInFocusChain();
@@ -83,7 +84,7 @@ Item {
         {
             if(placeboSettingsRect.opacity || displaySettingsRect.opacity || colorMappingSettingsRect.opacity)
                 closeDialog();
-            placeboSettingsRect.opacity = 0.8;
+            placeboSettingsRect.opacity = 1.0;
             grabInput(loader);
             if (!loader.item.restoreFocusItem) {
                 let item = loader.item.mainItem.nextItemInFocusChain();
@@ -208,7 +209,7 @@ Item {
             if(loader.status == Loader.Ready)
             {
                 grabInput(loader);
-                colorMappingSettingsRect.opacity = 0.8;
+                colorMappingSettingsRect.opacity = 1.0;
                 if (!loader.item.restoreFocusItem) {
                     let item = loader.item.mainItem.nextItemInFocusChain();
                     if (item)
@@ -307,45 +308,65 @@ Item {
         }
     }
 
-    Rectangle {
-        id: placeboSettingsRect
+    // For screenshots: CHIAKI_NG_LOOK=stream:display, stream:placebo and
+    // stream:colormapping open these panels the way the stream menu does.
+    // stream:display:numeric sets the peak and the contrast to numbers first, so
+    // their sliders show, and stream:display:auto puts both back.
+    Timer {
+        interval: 1500
+        running: lookView.startsWith("stream:")
+        onTriggered: {
+            if (lookView.startsWith("stream:display")) {
+                if (lookView.endsWith(":numeric") || lookView.endsWith(":auto")) {
+                    Chiaki.settings.displayTargetPeak = lookView.endsWith(":numeric") ? 1000 : 0;
+                    Chiaki.settings.displayTargetContrast = lookView.endsWith(":numeric") ? 1000 : 0;
+                }
+                root.openDisplaySettings();
+            } else {
+                root.openPlaceboSettings();
+                if (lookView.startsWith("stream:colormapping"))
+                    root.showPlaceboColorMappingDialog();
+            }
+        }
+    }
+
+    // The panels the stream menu opens over the picture. They are sized with
+    // the rest of the interface, so what is in them always fits, and are
+    // nearly opaque, so the game doesn't show through the text.
+    component StreamPanel: Rectangle {
+        // The height its contents ask for; the window caps it.
+        property real wantedHeight: Math.round(680 * root.ui)
         opacity: 0.0
-        visible: opacity && !useSeparateStreamSettingsWindows
-        height: 650
-        width: 1200
-        anchors.top: parent.top
-        anchors.horizontalCenter: parent.horizontalCenter
-        color: Material.background
+        visible: opacity && !root.useSeparateStreamSettingsWindows
+        anchors.centerIn: parent
+        width: root.streamPanelWidth
+        height: Math.round(Math.min(root.height - 48 * root.ui, wantedHeight))
+        radius: Math.round(root.corner * 1.5)
+        color: Qt.alpha(theme.background, 0.97)
+        border.width: 1
+        border.color: theme.border
+    }
+
+    StreamPanel {
+        id: placeboSettingsRect
         Loader {
             anchors.fill: parent
             id: placeboSettingsLoader
             sourceComponent: placeboSettingsDialogComponent
         }
     }
-    Rectangle {
+    StreamPanel {
         id: displaySettingsRect
-        opacity: 0.0
-        anchors.top: parent.top
-        anchors.horizontalCenter: parent.horizontalCenter
-        height: 500
-        width: 1200
-        visible: opacity && !useSeparateStreamSettingsWindows
-        color: Material.background
+        // The header, the rows there are and the help line under them.
+        wantedHeight: Math.round((displaySettingsLoader.item ? displaySettingsLoader.item.gridHeight : 0) + 172 * root.ui)
         Loader {
             anchors.fill: parent
             id: displaySettingsLoader
             sourceComponent: displaySettingsDialogComponent
         }
     }
-    Rectangle {
+    StreamPanel {
         id: colorMappingSettingsRect
-        anchors.top: parent.top
-        anchors.horizontalCenter: parent.horizontalCenter
-        opacity: 0.0
-        height: 600
-        width: 1200
-        visible: opacity && !useSeparateStreamSettingsWindows
-        color: Material.background
         Loader {
             anchors.fill: parent
             id: colorMappingSettingsLoader
@@ -360,10 +381,11 @@ Item {
         flags: Qt.Dialog | Qt.FramelessWindowHint
         color: Material.background
         modality: Qt.NonModal
-        x: Math.round(root.mapToGlobal(0, 0).x)
-        y: Math.round(root.mapToGlobal(0, 0).y)
-        width: Math.round(root.width)
-        height: separateDisplaySettingsLoader.item ? Math.min(Math.round(root.height), Math.round(separateDisplaySettingsLoader.item.gridHeight + 140)) : 500
+        // The same place and size as the panel it stands in for.
+        x: Math.round(root.mapToGlobal(0, 0).x + (root.width - width) / 2)
+        y: Math.round(root.mapToGlobal(0, 0).y + (root.height - height) / 2)
+        width: root.streamPanelWidth
+        height: Math.round(Math.min(root.height - 48 * root.ui, (separateDisplaySettingsLoader.item ? separateDisplaySettingsLoader.item.gridHeight : 0) + 172 * root.ui))
         onVisibleChanged: if (visible) requestActivate()
 
         Shortcut {
@@ -390,10 +412,10 @@ Item {
         flags: Qt.Dialog | Qt.FramelessWindowHint
         color: Material.background
         modality: Qt.NonModal
-        x: Math.round(root.mapToGlobal(0, 0).x)
-        y: Math.round(root.mapToGlobal(0, 0).y)
-        width: Math.round(root.width)
-        height: Math.min(Math.round(root.height), 650)
+        x: Math.round(root.mapToGlobal(0, 0).x + (root.width - width) / 2)
+        y: Math.round(root.mapToGlobal(0, 0).y + (root.height - height) / 2)
+        width: root.streamPanelWidth
+        height: placeboSettingsRect.height
         onVisibleChanged: if (visible) requestActivate()
 
         Shortcut {
@@ -420,10 +442,10 @@ Item {
         flags: Qt.Dialog | Qt.FramelessWindowHint
         color: Material.background
         modality: Qt.NonModal
-        x: Math.round(root.mapToGlobal(0, 0).x)
-        y: Math.round(root.mapToGlobal(0, 0).y)
-        width: Math.round(root.width)
-        height: Math.min(Math.round(root.height), 600)
+        x: Math.round(root.mapToGlobal(0, 0).x + (root.width - width) / 2)
+        y: Math.round(root.mapToGlobal(0, 0).y + (root.height - height) / 2)
+        width: root.streamPanelWidth
+        height: colorMappingSettingsRect.height
         onVisibleChanged: if (visible) requestActivate()
 
         Shortcut {
