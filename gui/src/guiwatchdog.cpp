@@ -78,7 +78,8 @@ void signalThreads()
                 comm[n - 1] = '\0';
             close(fd);
         }
-        if (tid == pid || strstr(comm, "render") || strstr(comm, "Render") || strstr(comm, "QSG")) {
+        if (tid == pid || strstr(comm, "render") || strstr(comm, "Render") || strstr(comm, "QSG")
+            || strstr(comm, "Deferred") || strstr(comm, "Pacer") || strstr(comm, "frame")) {
             syscall(SYS_tgkill, pid, tid, SIGUSR2);
             std::this_thread::sleep_for(std::chrono::milliseconds(30));
         }
@@ -96,6 +97,10 @@ void startGuiWatchdog(QCoreApplication &app)
     if (stall_fd < 0)
         return;
     dprintf(stall_fd, "\n#### started %s\n", QDateTime::currentDateTime().toString(Qt::ISODate).toUtf8().constData());
+
+    // The first backtrace() loads libgcc; doing that inside a signal handler can deadlock.
+    void *prime[2];
+    backtrace(prime, 2);
 
     struct sigaction action = {};
     action.sa_handler = dumpStack;

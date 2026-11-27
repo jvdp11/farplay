@@ -9,6 +9,7 @@ class SystemdInhibit : public QObject
 
 public:
     SystemdInhibit(const QString &who, const QString &why, const QString &what, const QString &mode, QObject *parent = nullptr);
+    ~SystemdInhibit() override;
 
     void inhibit();
     void simulateUserActivity();

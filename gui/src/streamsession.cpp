@@ -2422,7 +2422,16 @@ void StreamSession::Event(ChiakiEvent *event)
 			{
 				// A second between tries; without the factor this fired every 6 ms
 				// and hammered a console that was refusing the connection.
-				QTimer::singleShot(1000, this, &StreamSession::Start);
+				QTimer::singleShot(1000, this, [this, reason = event->quit.reason] {
+					// Start throws when it fails, and an exception out of a timer would end the app
+					try {
+						Start();
+					} catch(const Exception &e) {
+						connected = false;
+						emit ConnectedChanged();
+						emit SessionQuit(reason, e.what());
+					}
+				});
 				return;
 			}
 			connected = false;

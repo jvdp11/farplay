@@ -34,6 +34,18 @@ SystemdInhibit::SystemdInhibit(const QString &who, const QString &why, const QSt
 #endif
 }
 
+// An inhibitor lasts as long as its descriptor is open, so one left open
+// would keep the machine awake until the app exits.
+SystemdInhibit::~SystemdInhibit()
+{
+#ifdef CHIAKI_HAVE_DBUS
+    if (fd >= 0)
+        close(fd);
+    if (idle_fd >= 0)
+        close(idle_fd);
+#endif
+}
+
 void SystemdInhibit::inhibit()
 {
 #ifdef CHIAKI_HAVE_DBUS
@@ -50,11 +62,15 @@ void SystemdInhibit::inhibit()
         if (reply.isError()) {
             qWarning() << "Inhibit Error:" << reply.error().name() << reply.error().message();
         } else {
-            fd = reply.value().fileDescriptor();
-            if (fd == -1)
+            const int received = reply.value().fileDescriptor();
+            if (received == -1) {
                 qWarning() << "Received invalid fd";
-            else
-                fd = fcntl(fd, F_DUPFD_CLOEXEC, 3);
+            } else {
+                // A second request replaces the first rather than leaking it
+                if (fd >= 0)
+                    close(fd);
+                fd = fcntl(received, F_DUPFD_CLOEXEC, 3);
+            }
         }
     });
 #endif

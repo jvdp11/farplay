@@ -42,7 +42,8 @@ extern "C" {
 
 static bool detailedVerboseTelemetryEnabled()
 {
-    return qEnvironmentVariableIntValue("CHIAKI_VERBOSE_LOG_NOISE") == 1;
+    static const bool enabled = qEnvironmentVariableIntValue("CHIAKI_VERBOSE_LOG_NOISE") == 1;
+    return enabled;
 }
 
 #define CHIAKI_NOISY_DEBUG() if (!detailedVerboseTelemetryEnabled()) {} else qCDebug(chiakiGui)

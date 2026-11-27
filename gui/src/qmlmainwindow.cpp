@@ -612,7 +612,10 @@ private:
 
 static bool detailedVerboseTelemetryEnabled()
 {
-    return qEnvironmentVariableIntValue("CHIAKI_VERBOSE_LOG_NOISE") == 1;
+    // Read once: this is asked many times a frame from three threads, and
+    // every environment lookup takes a process-wide lock.
+    static const bool enabled = qEnvironmentVariableIntValue("CHIAKI_VERBOSE_LOG_NOISE") == 1;
+    return enabled;
 }
 
 #define CHIAKI_NOISY_DEBUG() if (!detailedVerboseTelemetryEnabled()) {} else qCDebug(chiakiGui)

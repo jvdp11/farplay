@@ -1730,30 +1730,37 @@ void QmlSettings::clearKeyMapping()
 
 QStringList QmlSettings::availableDecoders() const
 {
-    static QSet<QString> allowed = {
-        "vulkan",
-#if defined(Q_OS_LINUX)
-        "vaapi",
-        "cuda",
-#elif defined(Q_OS_MACOS)
-        "videotoolbox",
-#elif defined(Q_OS_WIN)
-        "d3d11va",
-        "cuda",
-#endif
-    };
-    QStringList out = {"none"};
-    enum AVHWDeviceType hw_dev = AV_HWDEVICE_TYPE_NONE;
-    while (true) {
-        hw_dev = av_hwdevice_iterate_types(hw_dev);
-        if (hw_dev == AV_HWDEVICE_TYPE_NONE)
-            break;
-        const QString name = QString::fromUtf8(av_hwdevice_get_type_name(hw_dev));
-        if (allowed.contains(name) && hwDecoderRuntimeAvailable(name))
-            out.append(name);
-    }
-    out.append("auto");
-    return out;
+    // What the machine can decode with doesn't change while the app runs, and
+    // finding out opens a CUDA device, which takes a third of a second on the
+    // GUI thread. So it is worked out once, not on every connect and every
+    // time the settings open.
+    static const QStringList cached = [] {
+        static QSet<QString> allowed = {
+            "vulkan",
+    #if defined(Q_OS_LINUX)
+            "vaapi",
+            "cuda",
+    #elif defined(Q_OS_MACOS)
+            "videotoolbox",
+    #elif defined(Q_OS_WIN)
+            "d3d11va",
+            "cuda",
+    #endif
+        };
+        QStringList out = {"none"};
+        enum AVHWDeviceType hw_dev = AV_HWDEVICE_TYPE_NONE;
+        while (true) {
+            hw_dev = av_hwdevice_iterate_types(hw_dev);
+            if (hw_dev == AV_HWDEVICE_TYPE_NONE)
+                break;
+            const QString name = QString::fromUtf8(av_hwdevice_get_type_name(hw_dev));
+            if (allowed.contains(name) && hwDecoderRuntimeAvailable(name))
+                out.append(name);
+        }
+        out.append("auto");
+        return out;
+    }();
+    return cached;
 }
 
 QStringList QmlSettings::availableAudioOutDevices() const
