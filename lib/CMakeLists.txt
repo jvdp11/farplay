@@ -26,6 +26,7 @@ set(HEADER_FILES
 		include/chiaki/seqnum.h
 		include/chiaki/discovery.h
 		include/chiaki/congestioncontrol.h
+		include/chiaki/netquality.h
 		include/chiaki/stoppipe.h
 		include/chiaki/reorderqueue.h
 		include/chiaki/discoveryservice.h
@@ -71,6 +72,7 @@ set(SOURCE_FILES
 		src/packetstats.c
 		src/discovery.c
 		src/congestioncontrol.c
+		src/netquality.c
 		src/stoppipe.c
 		src/reorderqueue.c
 		src/discoveryservice.c

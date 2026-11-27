@@ -25,7 +25,19 @@ static void *congestion_control_thread_func(void *user)
 		ChiakiTakionCongestionPacket packet = { 0 };
 		uint64_t total = received + lost;
 		control->packet_loss = total > 0 ? (double)lost / total : 0;
-		if(control->packet_loss > control->packet_loss_max)
+		bool was_sustained = control->loss_monitor.degraded;
+		bool sustained = chiaki_loss_monitor_push(&control->loss_monitor, received, lost);
+		if(sustained != was_sustained)
+		{
+			if(sustained)
+				CHIAKI_LOGW(control->takion->log, "Packet loss is sustained (%.1f%% now)%s", control->packet_loss * 100.0,
+					control->packet_loss_adaptive ? ", reporting it to the console in full" : "");
+			else
+				CHIAKI_LOGI(control->takion->log, "Packet loss is over");
+		}
+		// The cap keeps the console from cutting quality for a burst. Loss
+		// that stays is what it should react to, so the cap can be lifted then.
+		if(control->packet_loss > control->packet_loss_max && !(control->packet_loss_adaptive && sustained))
 		{
 			CHIAKI_LOGD(control->takion->log, "Clamping reported packet loss: measured=%.1f%% reported_max=%.1f%%",
 				control->packet_loss * 100.0, control->packet_loss_max * 100.0);
@@ -43,11 +55,13 @@ static void *congestion_control_thread_func(void *user)
 	return NULL;
 }
 
-CHIAKI_EXPORT ChiakiErrorCode chiaki_congestion_control_start(ChiakiCongestionControl *control, ChiakiTakion *takion, ChiakiPacketStats *stats, double packet_loss_max)
+CHIAKI_EXPORT ChiakiErrorCode chiaki_congestion_control_start(ChiakiCongestionControl *control, ChiakiTakion *takion, ChiakiPacketStats *stats, double packet_loss_max, bool packet_loss_adaptive)
 {
 	control->takion = takion;
 	control->stats = stats;
 	control->packet_loss_max = packet_loss_max;
+	control->packet_loss_adaptive = packet_loss_adaptive;
+	chiaki_loss_monitor_init(&control->loss_monitor);
 	control->packet_loss = 0;
 
 	ChiakiErrorCode err = chiaki_bool_pred_cond_init(&control->stop_cond);

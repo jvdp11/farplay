@@ -89,6 +89,9 @@ typedef struct chiaki_connect_info_t
 	uint8_t psn_account_id[CHIAKI_PSN_ACCOUNT_ID_SIZE];
 	double packet_loss_max;
 	bool enable_idr_on_fec_failure;
+	bool packet_loss_adaptive; // Report sustained packet loss in full, above packet_loss_max.
+	bool video_profile_auto; // Lower resolution and bitrate of video_profile to what the measured connection suits, see netquality.h.
+	uint32_t video_profile_auto_bitrate_limit; // in kbps, for video_profile_auto, 0 for none
 } ChiakiConnectInfo;
 
 
@@ -241,7 +244,16 @@ typedef struct chiaki_session_t
 		bool enable_dualsense;
 		uint8_t psn_account_id[CHIAKI_PSN_ACCOUNT_ID_SIZE];
 		bool enable_idr_on_fec_failure;
+		bool packet_loss_adaptive;
+		bool video_profile_auto;
+		uint32_t video_profile_auto_bitrate_limit;
 	} connect_info;
+
+	// Set once Senkusha has run, right before the stream is asked for.
+	// connect_info.video_profile is what is asked for from then on.
+	bool network_measured; // false if Senkusha failed and mtu and rtt are made up
+	bool network_path_suspicious; // the console is on a local address, but the way there doesn't look local
+	bool video_profile_auto_lowered;
 
 	ChiakiTarget target;
 

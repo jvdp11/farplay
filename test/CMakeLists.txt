@@ -23,7 +23,8 @@ set(CHIAKI_UNIT_SOURCES
 				test_log.h
 				bitstream.c
 				regist.c
-				discoveryservice.c)
+				discoveryservice.c
+				netquality.c)
 
 if(NOT CHIAKI_LIB_ENABLE_MBEDTLS)
 	list(APPEND CHIAKI_UNIT_SOURCES aia.c)
