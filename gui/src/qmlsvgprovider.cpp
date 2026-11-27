@@ -67,8 +67,14 @@ QImage QmlSvgProvider::drawConsoleImage(const QString &file_name, const QString 
         dst = dst.translated(icon_rect.left(), icon_rect.top());
         renderer.render(&painter, id, dst);
     };
-    render_element(painter, state);
-    render_element(painter, "console");
+    // "light_on:only" draws the light strip by itself, for the glow laid over the console
+    static const QString only_suffix = QStringLiteral(":only");
+    if (state.endsWith(only_suffix)) {
+        render_element(painter, state.chopped(only_suffix.size()));
+    } else {
+        render_element(painter, state);
+        render_element(painter, "console");
+    }
     painter.end();
 
     if (size)

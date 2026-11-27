@@ -746,6 +746,47 @@ Pane {
                         Behavior on opacity { NumberAnimation { duration: 260 } }
                     }
 
+                    // The console's light strip glows: a soft bloom over the drawing that
+                    // breathes, slowly and deeply in rest mode, lightly when it is on.
+                    Image {
+                        id: lightStrip
+                        anchors.centerIn: parent
+                        width: parent.width
+                        height: parent.height
+                        fillMode: Image.PreserveAspectFit
+                        source: "image://svg/console-ps" + (modelData.ps5 ? "5" : "4") + (delegate.standby ? "#light_standby:only" : "#light_on:only")
+                        sourceSize: art.sourceSize
+                        visible: false
+                    }
+
+                    MultiEffect {
+                        id: bloom
+                        anchors.fill: lightStrip
+                        source: lightStrip
+                        // Behind the drawing: the light spills out around the console's body
+                        // instead of washing over it.
+                        z: -1
+                        property real breath: 0
+                        visible: (delegate.ready || delegate.standby) && art.opacity > 0
+                        opacity: art.opacity * (delegate.standby ? 0.2 + 0.8 * breath : 0.55 + 0.45 * breath)
+                        blurEnabled: true
+                        blur: 1.0
+                        blurMax: Math.round(40 * consolePane.u)
+                        brightness: 0.5
+                        scale: 1.06 + 0.04 * breath
+                        transform: Translate {
+                            x: art.leanX
+                            y: (delegate.raised ? -5 * consolePane.u * card.bob : 0) + art.leanY
+                        }
+
+                        SequentialAnimation on breath {
+                            running: bloom.visible && consolePane.visible && Qt.application.state === Qt.ApplicationActive
+                            loops: Animation.Infinite
+                            NumberAnimation { to: 1; duration: delegate.standby ? 2400 : 1500; easing.type: Easing.InOutSine }
+                            NumberAnimation { to: 0; duration: delegate.standby ? 2400 : 1500; easing.type: Easing.InOutSine }
+                        }
+                    }
+
                     Image {
                         id: cover
                         anchors.fill: parent
