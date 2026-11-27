@@ -19,6 +19,8 @@ Item {
     readonly property Item focusItem: Window.activeFocusItem
     property string focusHelp: ""
     onFocusItemChanged: {
+        if (focusItem && StackView.status === StackView.Active)
+            root.tick(0);
         // A combo box's open list takes the focus; its help stays up meanwhile.
         if (focusItem && focusItem.help !== undefined)
             focusHelp = focusItem.help;

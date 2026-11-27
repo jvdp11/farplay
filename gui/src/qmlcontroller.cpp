@@ -30,6 +30,24 @@ QmlController::QmlController(Controller *c, uint32_t shortcut, QObject *t, QObje
     , escape_shortcut(shortcut)
     , controller(c)
 {
+    // The battery drains slowly and SDL has no event for it here, so it is looked at twice a minute.
+    last_battery = controller ? controller->BatteryPercent() : -1;
+    last_wireless = controller && controller->IsWireless();
+    status_timer = new QTimer(this);
+    status_timer->setInterval(30000);
+    connect(status_timer, &QTimer::timeout, this, [this]() {
+        if (!controller)
+            return;
+        const int battery = controller->BatteryPercent();
+        const bool wireless = controller->IsWireless();
+        if (battery != last_battery || wireless != last_wireless) {
+            last_battery = battery;
+            last_wireless = wireless;
+            emit statusChanged();
+        }
+    });
+    status_timer->start();
+
     repeat_timer = new QTimer(this);
     connect(repeat_timer, &QTimer::timeout, this, [this]() {
         if (!repeat_running++)
@@ -143,4 +161,30 @@ void QmlController::sendKey(Qt::Key key, Qt::KeyboardModifiers modifiers)
     QKeyEvent release(QEvent::KeyRelease, key, Qt::NoModifier);
     QGuiApplication::sendEvent(receiver, &press);
     QGuiApplication::sendEvent(receiver, &release);
+}
+
+QString QmlController::name() const
+{
+    return controller ? controller->GetName() : QString();
+}
+
+bool QmlController::isWireless() const
+{
+    return last_wireless;
+}
+
+int QmlController::batteryPercent() const
+{
+    return last_battery;
+}
+
+void QmlController::pulse()
+{
+    if (!controller)
+        return;
+    controller->SetRumble(0, 48);
+    QTimer::singleShot(28, this, [this]() {
+        if (controller)
+            controller->SetRumble(0, 0);
+    });
 }

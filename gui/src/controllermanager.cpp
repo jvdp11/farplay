@@ -783,6 +783,28 @@ ChiakiControllerState Controller::GetState()
 	return state;
 }
 
+int Controller::BatteryPercent()
+{
+#ifdef CHIAKI_GUI_ENABLE_SDL_GAMECONTROLLER
+	if(!controller)
+		return -1;
+	SDL_Joystick *joystick = SDL_GameControllerGetJoystick(controller);
+	if(!joystick)
+		return -1;
+	// SDL only tells four levels apart
+	switch(SDL_JoystickCurrentPowerLevel(joystick))
+	{
+		case SDL_JOYSTICK_POWER_EMPTY: return 5;
+		case SDL_JOYSTICK_POWER_LOW: return 20;
+		case SDL_JOYSTICK_POWER_MEDIUM: return 60;
+		case SDL_JOYSTICK_POWER_FULL: return 100;
+		default: return -1;
+	}
+#else
+	return -1;
+#endif
+}
+
 bool Controller::IsWireless()
 {
 #ifdef CHIAKI_GUI_ENABLE_SDL_GAMECONTROLLER

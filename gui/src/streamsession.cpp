@@ -2504,6 +2504,13 @@ void StreamSession::Event(ChiakiEvent *event)
 			emit ConnectedChanged();
 			emit SessionQuit(event->quit.reason, event->quit.reason_str ? QString::fromUtf8(event->quit.reason_str) : QString());
 			break;
+		case CHIAKI_EVENT_STAGE:
+			if(connect_stage != (int)event->stage)
+			{
+				connect_stage = (int)event->stage;
+				emit ConnectStageChanged();
+			}
+			break;
 		case CHIAKI_EVENT_REGIST:
 			emit AutoRegistSucceeded(event->host);
 			break;

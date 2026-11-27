@@ -144,6 +144,8 @@ class Controller : public QObject
 		bool IsSteamVirtualUnmasked();
 		bool IsDualSenseEdge();
 		bool IsWireless();
+		// 0-100 while running on battery, -1 on a cable or when the controller doesn't say
+		int BatteryPercent();
 		void resetMotionControls();
 
 	signals:

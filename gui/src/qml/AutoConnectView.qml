@@ -44,15 +44,14 @@ Rectangle {
         anchors.fill: parent
 
         // The wheel, what is going on under it, and the way out under that.
-        C.Spinner {
+        ConnectSteps {
             id: spinner
             anchors {
                 centerIn: parent
                 verticalCenterOffset: -Math.round(60 * root.ui)
             }
-            width: Math.round(84 * root.ui)
-            height: width
-            running: view.visible
+            waking: true
+            stage: 0
         }
 
         Label {
@@ -63,9 +62,9 @@ Rectangle {
                 topMargin: Math.round(36 * root.ui)
             }
             opacity: view.allowClose ? 1.0 : 0.0
-            text: qsTr("Waking the console…")
-            font.pixelSize: Math.round(26 * root.ui)
-            font.bold: true
+            text: qsTr("It takes a few seconds to come out of rest mode")
+            color: theme.muted
+            font.pixelSize: Math.round(16 * root.ui)
 
             Behavior on opacity { NumberAnimation { duration: 250 } }
         }

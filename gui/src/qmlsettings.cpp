@@ -105,6 +105,17 @@ void QmlSettings::setHideCursor(bool enabled)
     emit hideCursorChanged();
 }
 
+bool QmlSettings::navFeedbackEnabled() const
+{
+    return settings->GetNavFeedbackEnabled();
+}
+
+void QmlSettings::setNavFeedbackEnabled(bool enabled)
+{
+    settings->SetNavFeedbackEnabled(enabled);
+    emit navFeedbackEnabledChanged();
+}
+
 bool QmlSettings::showStreamStats() const
 {
     return settings->GetShowStreamStats();

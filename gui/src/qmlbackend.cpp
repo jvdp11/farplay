@@ -1,3 +1,4 @@
+#include <cmath>
 #include "qmlbackend.h"
 #include "qmlsettings.h"
 #include "qmlmainwindow.h"
@@ -279,6 +280,55 @@ void QmlRegist::regist_cb(ChiakiRegistEvent *event, void *user)
         QMetaObject::invokeMethod(r, &QObject::deleteLater, Qt::QueuedConnection);
         break;
     default:
+        break;
+    }
+}
+
+// What a failed session means in plain words, and what to try.
+static void describeQuitReason(ChiakiQuitReason reason, QString &title, QString &advice)
+{
+    switch (reason) {
+    case CHIAKI_QUIT_REASON_SESSION_REQUEST_CONNECTION_REFUSED:
+        title = QObject::tr("The console didn't accept the connection");
+        advice = QObject::tr("It may be starting up, busy, or on its way into rest mode. Wait a few seconds and connect again, or wake it first.");
+        break;
+    case CHIAKI_QUIT_REASON_SESSION_REQUEST_RP_IN_USE:
+        title = QObject::tr("Remote Play is already in use");
+        advice = QObject::tr("Another device is connected to this console. Disconnect it there, or try again in a moment.");
+        break;
+    case CHIAKI_QUIT_REASON_SESSION_REQUEST_RP_CRASH:
+        title = QObject::tr("Remote Play stopped on the console");
+        advice = QObject::tr("Restart the console and connect again.");
+        break;
+    case CHIAKI_QUIT_REASON_SESSION_REQUEST_RP_VERSION_MISMATCH:
+        title = QObject::tr("The console's system software isn't the one expected");
+        advice = QObject::tr("The registration may be for another console type or an older system software. Delete it in Settings, Consoles and register again.");
+        break;
+    case CHIAKI_QUIT_REASON_SESSION_REQUEST_UNKNOWN:
+        title = QObject::tr("The console couldn't be reached");
+        advice = QObject::tr("Check that it is on and on the same network. If it was just woken, give it a few seconds and connect again.");
+        break;
+    case CHIAKI_QUIT_REASON_CTRL_UNKNOWN:
+    case CHIAKI_QUIT_REASON_CTRL_CONNECT_FAILED:
+    case CHIAKI_QUIT_REASON_CTRL_CONNECTION_REFUSED:
+        title = QObject::tr("Signing in to the console didn't work");
+        advice = QObject::tr("If your account on the console has a login PIN, set it under Console PIN. Otherwise the registration may be out of date: delete it in Settings, Consoles and register again.");
+        break;
+    case CHIAKI_QUIT_REASON_STREAM_CONNECTION_REMOTE_DISCONNECTED:
+        title = QObject::tr("The console ended the session");
+        advice = QObject::tr("Someone may have started using it, or it went into rest mode. Connect again to carry on.");
+        break;
+    case CHIAKI_QUIT_REASON_STREAM_CONNECTION_UNKNOWN:
+        title = QObject::tr("The stream stopped");
+        advice = QObject::tr("The connection to the console dropped. Check your network and connect again.");
+        break;
+    case CHIAKI_QUIT_REASON_PSN_REGIST_FAILED:
+        title = QObject::tr("Registering through PSN didn't work");
+        advice = QObject::tr("Register with the code instead: on the console open Settings, System, Remote Play, Link Device, then choose Register here and enter the 8 digits.");
+        break;
+    default:
+        title = QObject::tr("The session ended unexpectedly");
+        advice = QObject::tr("Connect again. If it keeps happening, the log folder in Settings, General has the details.");
         break;
     }
 }
@@ -1176,11 +1226,19 @@ void QmlBackend::createSession(const StreamSessionConnectInfo &connect_info)
         if (session != session_for_connections)
             return;
 
+        if (rest_only) {
+            rest_only = false;
+            emit restOnlyChanged();
+        }
+
         if (chiaki_quit_reason_is_error(reason)) {
-            QString m = tr("Chiaki Session has quit") + ":\n" + chiaki_quit_reason_string(reason);
+            // Say what happened and what to try, and keep the raw reason for a bug report.
+            QString title, advice;
+            describeQuitReason(reason, title, advice);
+            QString detail = QString::fromUtf8(chiaki_quit_reason_string(reason));
             if (!reason_str.isEmpty())
-                m += "\n" + tr("Reason") + ": \"" + reason_str + "\"";
-            emit sessionError(tr("Session has quit"), m);
+                detail += QStringLiteral(" (%1)").arg(reason_str);
+            emit sessionError(title, advice + "\n\n" + tr("Details: %1").arg(detail));
         }
 
         chiaki_log_mutex.lock();
@@ -1235,6 +1293,14 @@ void QmlBackend::createSession(const StreamSessionConnectInfo &connect_info)
 
         if (session_for_connections->IsConnected())
             setDiscoveryEnabled(false);
+        // A session started only to send the console to rest: say so and leave.
+        if (session_for_connections->IsConnected() && rest_only) {
+            session_for_connections->GoToBed();
+            QTimer::singleShot(600, this, [this, session_for_connections]() {
+                if (session == session_for_connections)
+                    session->Stop();
+            });
+        }
     });
     chiaki_log_mutex.lock();
     chiaki_log_ctx = session->GetChiakiLog();
@@ -1665,6 +1731,74 @@ void QmlBackend::connectToHost(int index, QString nickname)
         else
             createSession(info);
     }
+}
+
+void QmlBackend::restHost(int index, QString nickname)
+{
+    if (session)
+        return;
+    rest_only = true;
+    emit restOnlyChanged();
+    connectToHost(index, nickname);
+    // Nothing started (not registered, or the wake-up could not be sent): forget it.
+    if (!session) {
+        rest_only = false;
+        emit restOnlyChanged();
+    }
+}
+
+void QmlBackend::navigationTick(int kind)
+{
+    if (!settings->GetNavFeedbackEnabled() || session)
+        return;
+    // Held directions repeat fast; a tick for each would be a buzz.
+    if (nav_last_tick.isValid() && nav_last_tick.elapsed() < 45)
+        return;
+    nav_last_tick.restart();
+
+    for (QmlController *controller : std::as_const(controllers))
+        controller->pulse();
+
+    if (!nav_audio) {
+        SDL_AudioSpec want;
+        SDL_zero(want);
+        want.freq = 48000;
+        want.format = AUDIO_S16SYS;
+        want.channels = 1;
+        want.samples = 256;
+        nav_audio = SDL_OpenAudioDevice(nullptr, 0, &want, nullptr, 0);
+        if (nav_audio)
+            SDL_PauseAudioDevice(nav_audio, 0);
+    }
+    if (!nav_audio_close) {
+        // The device is given back after a few quiet seconds, so the app doesn't hold an idle stream open.
+        nav_audio_close = new QTimer(this);
+        nav_audio_close->setSingleShot(true);
+        nav_audio_close->setInterval(4000);
+        connect(nav_audio_close, &QTimer::timeout, this, [this]() {
+            if (nav_audio)
+                SDL_CloseAudioDevice(nav_audio);
+            nav_audio = 0;
+        });
+    }
+    nav_audio_close->start();
+    if (!nav_audio || SDL_GetQueuedAudioSize(nav_audio) > 48000 / 5)
+        return;
+
+    // A short sine that dies away: higher and shorter for moving, a rising pair for choosing, lower for back.
+    const double from = kind == 1 ? 880.0 : kind == 2 ? 520.0 : 1320.0;
+    const double to = kind == 1 ? 1320.0 : from;
+    const int samples = 48 * (kind == 1 ? 70 : kind == 2 ? 55 : 26);
+    QVector<qint16> buf(samples);
+    double phase = 0.0;
+    for (int i = 0; i < samples; i++) {
+        const double t = double(i) / samples;
+        const double freq = from + (to - from) * t;
+        phase += 2.0 * M_PI * freq / 48000.0;
+        const double envelope = std::exp(-4.5 * t) * std::min(1.0, i / 48.0);
+        buf[i] = qint16(std::sin(phase) * envelope * 0.11 * 32767.0);
+    }
+    SDL_QueueAudio(nav_audio, buf.constData(), buf.size() * sizeof(qint16));
 }
 
 void QmlBackend::stopSession(bool sleep)

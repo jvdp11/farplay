@@ -161,22 +161,27 @@ Item {
                 bottom: parent.bottom
             }
 
-            C.Spinner {
+            ConnectSteps {
                 id: spinner
-                anchors.centerIn: parent
-                width: Math.round(84 * root.ui)
-                height: width
-                color: "white"
+                anchors {
+                    horizontalCenter: parent.horizontalCenter
+                    verticalCenter: parent.top
+                }
+                ink: "white"
                 visible: sessionLoading
-                running: sessionLoading
+                stage: Chiaki.session ? Math.max(1, Chiaki.session.connectStage) : 0
+                restOnly: Chiaki.restOnly
             }
 
             Label {
                 anchors {
                     top: spinner.bottom
                     horizontalCenter: spinner.horizontalCenter
-                    topMargin: 30
+                    topMargin: Math.round(34 * root.ui)
                 }
+                horizontalAlignment: Text.AlignHCenter
+                opacity: 0.6
+                font.pixelSize: Math.round(14 * root.ui)
                 text: {
                     if(Chiaki.settings.dpadTouchEnabled)
                     {
@@ -220,29 +225,47 @@ Item {
                 visible: !sessionLoading && !sessionError && (Chiaki.settings.audioVideoDisabled & 0x02)
             }
 
-            Label {
-                id: errorTitleLabel
+            // What went wrong and what to try. It stays until you leave it.
+            ColumnLayout {
+                id: errorPanel
                 anchors {
-                    bottom: spinner.top
-                    horizontalCenter: spinner.horizontalCenter
+                    horizontalCenter: parent.horizontalCenter
+                    verticalCenter: parent.top
                 }
-                font.pixelSize: 24
-                visible: text
-                onVisibleChanged: if (visible) view.grabInput(errorTitleLabel)
-                Keys.onReturnPressed: root.showMainView()
-                Keys.onEscapePressed: root.showMainView()
-            }
+                width: Math.min(parent.width - Math.round(96 * root.ui), Math.round(760 * root.ui))
+                spacing: Math.round(16 * root.ui)
+                visible: errorTitleLabel.text !== ""
 
-            Label {
-                id: errorTextLabel
-                anchors {
-                    top: errorTitleLabel.bottom
-                    horizontalCenter: errorTitleLabel.horizontalCenter
-                    topMargin: 10
+                Label {
+                    id: errorTitleLabel
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: Math.round(28 * root.ui)
+                    font.bold: true
+                    onTextChanged: if (text) view.grabInput(errorTitleLabel)
+                    Keys.onReturnPressed: root.showMainView()
+                    Keys.onEscapePressed: root.showMainView()
                 }
-                horizontalAlignment: Text.AlignHCenter
-                font.pixelSize: 20
-                visible: text
+
+                Label {
+                    id: errorTextLabel
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    opacity: 0.8
+                    font.pixelSize: Math.round(17 * root.ui)
+                }
+
+                C.ActionButton {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.topMargin: Math.round(8 * root.ui)
+                    text: qsTr("Back to Consoles")
+                    glyph: "cross"
+                    key: "Enter"
+                    primary: true
+                    onClicked: root.showMainView()
+                }
             }
         }
     }
@@ -280,22 +303,49 @@ Item {
         }
     }
 
-    RoundButton {
+    // Says so, quietly, while the connection is losing packets, and goes away when it recovers.
+    Rectangle {
+        id: networkIndicator
+        readonly property bool shown: networkIndicatorTimer.running || (Chiaki.session ? Chiaki.session.sustainedPacketLoss : false)
         anchors {
             right: parent.right
             top: parent.top
-            margins: 40
+            margins: Math.round(28 * root.ui)
         }
-        icon.source: "qrc:/icons/discover-off-24px.svg"
-        icon.width: 50
-        icon.height: 50
-        padding: 20
-        checked: true
-        opacity: networkIndicatorTimer.running ? 0.7 : 0.0
+        width: networkRow.implicitWidth + Math.round(32 * root.ui)
+        height: Math.round(40 * root.ui)
+        radius: height / 2
+        color: Qt.rgba(0, 0, 0, 0.6)
+        opacity: shown ? 1.0 : 0.0
         visible: opacity
-        Material.background: Material.accent
 
         Behavior on opacity { NumberAnimation { duration: 400 } }
+
+        RowLayout {
+            id: networkRow
+            anchors.centerIn: parent
+            spacing: Math.round(10 * root.ui)
+
+            Rectangle {
+                implicitWidth: Math.round(10 * root.ui)
+                implicitHeight: implicitWidth
+                radius: width / 2
+                color: theme.colors.orange
+
+                SequentialAnimation on opacity {
+                    running: networkIndicator.visible
+                    loops: Animation.Infinite
+                    NumberAnimation { to: 0.3; duration: 600 }
+                    NumberAnimation { to: 1.0; duration: 600 }
+                }
+            }
+
+            Label {
+                text: qsTr("Unstable connection")
+                color: "white"
+                font.pixelSize: Math.round(15 * root.ui)
+            }
+        }
 
         Timer {
             id: networkIndicatorTimer
@@ -873,7 +923,6 @@ Item {
             sessionLoading = false;
             errorTitleLabel.text = title;
             errorTextLabel.text = text;
-            closeTimer.start();
         }
 
         function onSessionPinDialogRequested() {

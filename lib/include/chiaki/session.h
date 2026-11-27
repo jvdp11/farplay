@@ -188,7 +188,18 @@ typedef enum {
 	CHIAKI_EVENT_HAPTIC_INTENSITY,
 	CHIAKI_EVENT_TRIGGER_INTENSITY,
 	CHIAKI_EVENT_VIDEO_FEC_FAILURE,
+	CHIAKI_EVENT_STAGE,
 } ChiakiEventType;
+
+/**
+ * What a session is doing while it connects, in the order it happens.
+ */
+typedef enum {
+	CHIAKI_SESSION_STAGE_REQUEST = 1, // asking the console for a session
+	CHIAKI_SESSION_STAGE_LOGIN, // the control connection and signing in to the console
+	CHIAKI_SESSION_STAGE_NETWORK_TEST, // measuring delay and packet size
+	CHIAKI_SESSION_STAGE_STREAM, // setting up the stream itself
+} ChiakiSessionStage;
 
 typedef struct chiaki_event_t
 {
@@ -213,6 +224,7 @@ typedef struct chiaki_event_t
 		ChiakiDualSenseEffectIntensity intensity;
 		char server_nickname[0x20];
 		ChiakiVideoFecFailureEvent video_fec_failure;
+		ChiakiSessionStage stage;
 	};
 } ChiakiEvent;
 

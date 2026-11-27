@@ -270,6 +270,8 @@ class Settings : public QObject
 		RumbleHapticsIntensity GetRumbleHapticsIntensity() const;
 		void SetRumbleHapticsIntensity(RumbleHapticsIntensity intensity);
 
+		bool GetNavFeedbackEnabled() const         { return settings.value("settings/nav_feedback", true).toBool(); }
+		void SetNavFeedbackEnabled(bool enabled)   { settings.setValue("settings/nav_feedback", enabled); }
 		bool GetShowStreamStats() const            { return settings.value("settings/show_stream_stats", false).toBool(); }
 		void SetShowStreamStats(bool enabled)      { settings.setValue("settings/show_stream_stats", enabled); }
 

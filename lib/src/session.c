@@ -443,6 +443,14 @@ static bool session_check_state_pred_regist(void *user)
  * warn about a local console reached by a detour, and in automatic mode
  * lower the video profile to what the connection suits.
  */
+static void session_send_stage(ChiakiSession *session, ChiakiSessionStage stage)
+{
+	ChiakiEvent event = { 0 };
+	event.type = CHIAKI_EVENT_STAGE;
+	event.stage = stage;
+	chiaki_session_send_event(session, &event);
+}
+
 static void session_check_network(ChiakiSession *session)
 {
 	session->network_path_suspicious = false;
@@ -560,6 +568,7 @@ static void *session_thread_func(void *arg)
 		session->quit_reason = CHIAKI_QUIT_REASON_STOPPED;
 		QUIT(quit);
 	}
+	session_send_stage(session, CHIAKI_SESSION_STAGE_REQUEST);
 	CHIAKI_LOGI(session->log, "Starting session request for %s", session->connect_info.ps5 ? "PS5" : "PS4");
 
 	ChiakiTarget server_target = CHIAKI_TARGET_PS4_UNKNOWN;
@@ -593,6 +602,7 @@ static void *session_thread_func(void *arg)
 	// PS4 doesn't always react right away, sleep a bit
 	chiaki_cond_timedwait_pred(&session->state_cond, &session->state_mutex, 10, session_check_state_pred, session);
 
+	session_send_stage(session, CHIAKI_SESSION_STAGE_LOGIN);
 	CHIAKI_LOGI(session->log, "Starting ctrl");
 
 	err = chiaki_ctrl_start(&session->ctrl);
@@ -692,6 +702,7 @@ ctrl_failed:
 	}
 
 #ifdef ENABLE_SENKUSHA
+	session_send_stage(session, CHIAKI_SESSION_STAGE_NETWORK_TEST);
 	CHIAKI_LOGI(session->log, "Starting Senkusha");
 
 	ChiakiSenkusha senkusha;
@@ -758,6 +769,7 @@ ctrl_failed:
 		QUIT(quit_ctrl);
 	}
 
+	session_send_stage(session, CHIAKI_SESSION_STAGE_STREAM);
 	chiaki_mutex_unlock(&session->state_mutex);
 	err = chiaki_stream_connection_run(&session->stream_connection, data_sock);
 	chiaki_mutex_lock(&session->state_mutex);

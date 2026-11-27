@@ -183,16 +183,6 @@ Item {
                        qsTr("Vulkan renderer is unavailable and Farplay switched to OpenGL.\n\nReason: %1").arg(reason));
     }
 
-    function showRemindDialog(title, text, remotePlay, callback) {
-        remindDialog.title = title;
-        remindDialog.text = text;
-        remindDialog.remotePlay = remotePlay;
-        remindDialog.callback = callback;
-        remindDialog.restoreFocusItem = Window.window.activeFocusItem;
-        remindDialog.open();
-    }
-
-
     function showRegistDialog(host, ps5) {
         stack.push(registDialogComponent, {host: host, ps5: ps5});
     }
@@ -241,8 +231,13 @@ Item {
         stack.push(consolePinDialogComponent, {consoleIndex: consoleIndex});
     }
 
-    function showSteamShortcutDialog(fromReminder) {
-        stack.push(steamShortcutDialogComponent, {fromReminder: fromReminder});
+    function showWelcome() {
+        stack.push(welcomeViewComponent);
+    }
+
+    // A soft tick and a pulse on the controller: 0 moving, 1 choosing, 2 going back.
+    function tick(kind) {
+        Chiaki.navigationTick(kind);
     }
 
     function showPSNTokenDialog(psnurl, expired) {
@@ -581,10 +576,6 @@ Item {
         id: confirmDialog
     }
 
-    RemindDialog {
-        id: remindDialog
-    }
-
     // Who is signed in to PSN, asked for whenever the token is new.
     Connections {
         target: Chiaki.settings
@@ -690,8 +681,8 @@ Item {
     }
 
     Component {
-        id: steamShortcutDialogComponent
-        SteamShortcutDialog { }
+        id: welcomeViewComponent
+        WelcomeView { }
     }
 
     Component {

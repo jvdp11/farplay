@@ -20,8 +20,8 @@ Pane {
                 root.showSettingsDialog();
             else if (lookView === "confirm")
                 root.showConfirmDialog(qsTr("Delete Console"), qsTr("Are you sure you want to delete this console?"), () => {});
-            else if (lookView === "remind")
-                root.showRemindDialog(qsTr("Remote Play via PSN"), qsTr("Would you like to connect to PSN?"), true, () => {});
+            else if (lookView === "welcome")
+                root.showWelcome();
             else if (lookView.startsWith("regist"))
                 root.showRegistDialog("192.168.1.50", true);
             else if (lookView === "manual" || lookView === "combo")
@@ -35,23 +35,19 @@ Pane {
         if(!Chiaki.autoConnect && !root.initialAsk && !Chiaki.window.directStream)
         {
             root.initialAsk = true;
-            if(Chiaki.settings.addSteamShortcutAsk && (typeof Chiaki.createSteamShortcut === "function"))
-                root.showRemindDialog(qsTr("Add Farplay to Steam?"), qsTr("This adds Farplay to your Steam library with artwork and a controller layout,\nor updates the entry if it is already there.") + "\n\n" + qsTr("You can do this later with Steam Shortcut on the main screen."), false, () => root.showSteamShortcutDialog(true));
-            else if(Chiaki.settings.remotePlayAsk)
-            {
-                if(!Chiaki.settings.psnRefreshToken || !Chiaki.settings.psnAuthToken || !Chiaki.settings.psnAuthTokenExpiry || !Chiaki.settings.psnAccountId)
-                    root.showRemindDialog(qsTr("Sign in to PSN?"), qsTr("Signing in lets you register consoles without a code\nand play away from home without port forwarding.") + "\n\n" + qsTr("You can do this later in Settings, under PlayStation Network."), true, () => root.showPSNTokenDialog(false));
-                else
-                    Chiaki.settings.remotePlayAsk = false;
-            }
+            // The first start, with nothing registered yet: walk through it once.
+            if (Chiaki.settings.remotePlayAsk && Chiaki.settings.registeredHosts.length === 0)
+                root.showWelcome();
+            else
+                Chiaki.settings.remotePlayAsk = false;
         }
     }
     // Where the controller's focus is: the menu on top, the row of consoles,
     // or the selected console's actions. navItem is the focused button.
     property string zone: "row"
     property Item navItem: null
-    readonly property var topItems: [refreshButton, steamButton, addButton, settingsButton, quitButton]
-    readonly property var actionItems: visibleHosts === 0 ? [emptyAddButton, emptySignInButton] : [connectButton, wakeButton, pinButton, removeButton]
+    readonly property var topItems: [refreshButton, addButton, settingsButton, quitButton]
+    readonly property var actionItems: visibleHosts === 0 ? [emptyAddButton, emptySignInButton] : [connectButton, wakeButton, restButton, pinButton, removeButton]
 
     function shown(items) {
         return items.filter(item => item.visible);
@@ -137,15 +133,17 @@ Pane {
     onVisibleHostsChanged: enterZone(visibleHosts === 0 ? "actions" : "row")
     Component.onCompleted: enterZone("row")
 
-    Keys.onLeftPressed: moveAcross(-1)
-    Keys.onRightPressed: moveAcross(1)
+    Keys.onLeftPressed: { moveAcross(-1); root.tick(0); }
+    Keys.onRightPressed: { moveAcross(1); root.tick(0); }
     Keys.onUpPressed: {
+        root.tick(0);
         if (zone === "actions")
             enterZone(visibleHosts === 0 ? "top" : "row");
         else if (zone === "row")
             enterZone("top");
     }
     Keys.onDownPressed: {
+        root.tick(0);
         if (zone === "top")
             enterZone("row");
         else if (zone === "row")
@@ -153,6 +151,7 @@ Pane {
     }
     Keys.onMenuPressed: settingsButton.clicked()
     Keys.onReturnPressed: {
+        root.tick(1);
         if (zone !== "row" && navItem)
             navItem.clicked();
         else if (hostsView.currentItem)
@@ -161,6 +160,7 @@ Pane {
     Keys.onYesPressed: if (hostsView.currentItem) hostsView.currentItem.wakeUpHost()
     Keys.onNoPressed: if (hostsView.currentItem) hostsView.currentItem.deleteHost()
     Keys.onEscapePressed: {
+        root.tick(2);
         // Back first steps out of the menu or the actions; from the row it asks to quit.
         if (zone !== "row" && visibleHosts > 0)
             enterZone("row");
@@ -177,10 +177,6 @@ Pane {
             break;
         case Qt.Key_PageDown:
             if (Chiaki.settings.psnAuthToken) Chiaki.refreshPsnToken();
-            event.accepted = true;
-            break;
-        case Qt.Key_F1:
-            if (typeof Chiaki.createSteamShortcut === "function") root.showSteamShortcutDialog(false);
             event.accepted = true;
             break;
         case Qt.Key_F2:
@@ -267,15 +263,6 @@ Pane {
             }
 
             C.ActionButton {
-                id: steamButton
-                text: qsTr("Add to Steam")
-                outlined: false
-                focused: consolePane.navItem === steamButton
-                visible: typeof Chiaki.createSteamShortcut === "function"
-                onClicked: root.showSteamShortcutDialog(false)
-            }
-
-            C.ActionButton {
                 id: addButton
                 text: qsTr("Add Console")
                 outlined: false
@@ -299,6 +286,68 @@ Pane {
                 outlined: false
                 focused: consolePane.navItem === quitButton
                 onClicked: root.showConfirmDialog(qsTr("Quit"), qsTr("Are you sure you want to quit?"), () => Qt.quit())
+            }
+
+            // The controller in hand: what it is, and its battery or that it is on a cable.
+            RowLayout {
+                id: padChip
+                readonly property var pad: Chiaki.controllers.length > 0 ? Chiaki.controllers[0] : null
+                Layout.leftMargin: 18 * consolePane.u
+                spacing: Math.round(8 * consolePane.u)
+                visible: pad !== null
+
+                // A battery: an outline, a nub, and as much fill as there is charge.
+                Item {
+                    implicitWidth: Math.round(26 * consolePane.u)
+                    implicitHeight: Math.round(13 * consolePane.u)
+                    visible: padChip.pad !== null && padChip.pad.batteryPercent >= 0
+
+                    Rectangle {
+                        anchors {
+                            fill: parent
+                            rightMargin: Math.round(3 * consolePane.u)
+                        }
+                        radius: Math.round(3 * consolePane.u)
+                        color: "transparent"
+                        border.color: Qt.alpha(theme.foreground, 0.7)
+
+                        Rectangle {
+                            anchors {
+                                left: parent.left
+                                top: parent.top
+                                bottom: parent.bottom
+                                margins: Math.round(2 * consolePane.u)
+                            }
+                            width: Math.max(2, (parent.width - 2 * anchors.margins) * (padChip.pad ? Math.max(0, padChip.pad.batteryPercent) : 0) / 100)
+                            radius: 1
+                            color: padChip.pad && padChip.pad.batteryPercent <= 20 ? theme.colors.red : theme.foreground
+                        }
+                    }
+
+                    Rectangle {
+                        anchors {
+                            right: parent.right
+                            verticalCenter: parent.verticalCenter
+                        }
+                        width: Math.round(2 * consolePane.u)
+                        height: parent.height * 0.4
+                        color: Qt.alpha(theme.foreground, 0.7)
+                    }
+                }
+
+                Label {
+                    text: {
+                        const pad = padChip.pad;
+                        if (!pad)
+                            return "";
+                        const kind = pad.dualSenseEdge ? "DualSense Edge" : pad.dualSense ? "DualSense" : qsTr("Controller");
+                        if (pad.batteryPercent >= 0)
+                            return kind;
+                        return pad.wireless ? kind : qsTr("%1 · cable").arg(kind);
+                    }
+                    color: theme.muted
+                    font.pixelSize: Math.round(15 * consolePane.u)
+                }
             }
 
             // Who is signed in to PSN.
@@ -389,7 +438,13 @@ Pane {
             readonly property bool raised: selected && consolePane.zone !== "top"
             readonly property bool standby: modelData.state === "standby"
             readonly property bool ready: modelData.state === "ready"
-            readonly property bool canWake: modelData.registered && !modelData.duid && !modelData.discovered
+            // A registered console can be woken when it is resting or out of sight, and sent to rest when it is on.
+            readonly property bool canWake: modelData.registered && !modelData.duid && (!modelData.discovered || standby)
+            readonly property bool canRest: modelData.registered && !modelData.duid && modelData.discovered && ready
+            // What it is running, if it says: the store has a cover for every title.
+            readonly property string coverUrl: ready && modelData.titleId
+                ? "https://store.playstation.com/store/api/chihiro/00_09_000/titlecontainer/US/en/999/%1_00/image?w=512&h=512".arg(modelData.titleId)
+                : ""
             readonly property bool canRemove: modelData.manual || (modelData.discovered && !modelData.registered)
             readonly property string title: modelData.name || modelData.address || qsTr("Console")
             readonly property string statusText: {
@@ -438,8 +493,13 @@ Pane {
             }
 
             function wakeUpHost() {
-                if(!modelData.discovered && !modelData.duid)
-                    Chiaki.wakeUpHost(index);
+                if(canWake)
+                    Chiaki.wakeUpHost(index, modelData.discovered ? modelData.name : "");
+            }
+
+            function restHost() {
+                if(canRest)
+                    Chiaki.restHost(index, modelData.name);
             }
 
             function deleteHost() {
@@ -549,6 +609,22 @@ Pane {
                             y: (delegate.raised ? -5 * consolePane.u * card.bob : 0)
                                + (cardMouse.containsMouse ? (cardMouse.mouseY / card.height - 0.5) * 6 * consolePane.u : 0)
                         }
+                        // What the console is running takes its place, once the cover has arrived.
+                        opacity: cover.status === Image.Ready ? 0.0 : 1.0
+
+                        Behavior on opacity { NumberAnimation { duration: 260 } }
+                    }
+
+                    Image {
+                        id: cover
+                        anchors.fill: parent
+                        source: delegate.coverUrl
+                        sourceSize: Qt.size(512, 512)
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        opacity: status === Image.Ready ? 1.0 : 0.0
+
+                        Behavior on opacity { NumberAnimation { duration: 260 } }
                     }
                 }
 
@@ -768,6 +844,14 @@ Pane {
                 focused: consolePane.navItem === wakeButton
                 visible: consolePane.current !== null && consolePane.current.canWake
                 onClicked: consolePane.current.wakeUpHost()
+            }
+
+            C.ActionButton {
+                id: restButton
+                text: qsTr("Rest Mode")
+                focused: consolePane.navItem === restButton
+                visible: consolePane.current !== null && consolePane.current.canRest
+                onClicked: consolePane.current.restHost()
             }
 
             C.ActionButton {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QElapsedTimer>
 #include "screenawake.h"
 #include "streamsession.h"
 #include "discoverymanager.h"
@@ -87,6 +88,7 @@ class QmlBackend : public QObject
     Q_PROPERTY(QVariantList hosts READ hosts NOTIFY hostsChanged)
     Q_PROPERTY(QVariantList hiddenHosts READ hiddenHosts NOTIFY hiddenHostsChanged)
     Q_PROPERTY(bool autoConnect READ autoConnect NOTIFY autoConnectChanged)
+    Q_PROPERTY(bool restOnly READ restOnly NOTIFY restOnlyChanged)
     Q_PROPERTY(PsnConnectState connectState READ connectState WRITE setConnectState NOTIFY connectStateChanged)
     Q_PROPERTY(QVariantList currentControllerMapping READ currentControllerMapping NOTIFY currentControllerMappingChanged)
     Q_PROPERTY(QString currentControllerType READ currentControllerType NOTIFY currentControllerTypeChanged)
@@ -189,6 +191,12 @@ public:
     Q_INVOKABLE void unhideHost(const QString &mac_string);
     Q_INVOKABLE bool registerHost(const QString &host, const QString &psn_id, const QString &pin, const QString &cpin, bool broadcast, int target, const QJSValue &callback);
     Q_INVOKABLE void connectToHost(int index, QString nickname = QString());
+    // Connects only long enough to tell the console to go into rest mode.
+    Q_INVOKABLE void restHost(int index, QString nickname = QString());
+    // A soft tick and a pulse on the controller while moving through the menus:
+    // 0 moving, 1 choosing, 2 going back.
+    Q_INVOKABLE void navigationTick(int kind);
+    bool restOnly() const { return rest_only; }
     Q_INVOKABLE void stopSession(bool sleep);
     Q_INVOKABLE void sessionGoHome();
     Q_INVOKABLE void enterPin(const QString &pin);
@@ -239,6 +247,7 @@ signals:
     void psnTokenChanged();
     void psnCredsExpired();
     void autoConnectChanged();
+    void restOnlyChanged();
     void wakeupStartInitiated();
     void wakeupStartFailed();
     void windowTypeUpdated(WindowType type);
@@ -303,6 +312,10 @@ private:
     StreamSessionConnectInfo session_info = {};
     SystemdInhibit *sleep_inhibit = {};
     ScreenAwake *screen_awake = {};
+    bool rest_only = false;
+    quint32 nav_audio = 0;
+    QTimer *nav_audio_close = {};
+    QElapsedTimer nav_last_tick;
 #ifdef Q_OS_MACOS
     MacWakeSleep *mac_wake_sleep = {};
 #elif defined(Q_OS_WINDOWS)

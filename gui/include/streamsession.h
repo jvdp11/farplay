@@ -165,6 +165,7 @@ class StreamSession : public QObject
 	Q_PROPERTY(int framesLost READ GetFramesLost NOTIFY FramesLostChanged)
 	// The network as measured when connecting and watched since, for the stream menu and stats.
 	// All of them are 0 or false until the connection has been measured.
+	Q_PROPERTY(int connectStage READ GetConnectStage NOTIFY ConnectStageChanged) // 0 before anything, then ChiakiSessionStage
 	Q_PROPERTY(double measuredRtt READ GetMeasuredRtt NOTIFY NetworkInfoChanged) // ms
 	Q_PROPERTY(int measuredMtuIn READ GetMeasuredMtuIn NOTIFY NetworkInfoChanged)
 	Q_PROPERTY(int measuredMtuOut READ GetMeasuredMtuOut NOTIFY NetworkInfoChanged)
@@ -339,6 +340,7 @@ class StreamSession : public QObject
 		QAtomicInteger<bool> mic_active = true;
 		QMap<Qt::Key, int> key_map;
 		QElapsedTimer connect_timer;
+		int connect_stage = 0;
 
 		void StartAudioOutDrainThread();
 		void StopAudioOutDrainThread();
@@ -381,6 +383,7 @@ class StreamSession : public QObject
 		~StreamSession();
 
 		bool IsConnected()	{ return connected; }
+		int GetConnectStage() const { return connect_stage; }
 		bool IsConnecting()	{ return connect_timer.isValid(); }
 
 		void Start();
@@ -450,6 +453,7 @@ class StreamSession : public QObject
 		void MeasuredBitrateChanged();
 		void AveragePacketLossChanged();
 		void NetworkInfoChanged();
+		void ConnectStageChanged();
 		void FramesLostChanged();
 		void MutedChanged();
 		void CantDisplayChanged(bool cant_display);

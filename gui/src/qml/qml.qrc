@@ -3,16 +3,16 @@
     <file>qtquickcontrols2.conf</file>
     <file>Main.qml</file>
     <file>MainView.qml</file>
+    <file>WelcomeView.qml</file>
+    <file>ConnectSteps.qml</file>
     <file>AmbientBackground.qml</file>
     <file>StreamView.qml</file>
     <file>StreamMenuWindow.qml</file>
     <file>StreamMenu.qml</file>
     <file>ConfirmDialog.qml</file>
-    <file>RemindDialog.qml</file>
     <file>DialogView.qml</file>
     <file>ManualHostDialog.qml</file>
     <file>RegistDialog.qml</file>
-    <file>SteamShortcutDialog.qml</file>
     <file>SettingsDialog.qml</file>
     <file>DisplaySettingsDialog.qml</file>
     <file>PlaceboSettingsDialog.qml</file>
@@ -26,6 +26,8 @@
     <file>PsnView.qml</file>
     <file>controls/ActionButton.qml</file>
     <file>controls/KeyHint.qml</file>
+    <file>controls/DefaultLabel.qml</file>
+    <file>controls/ChoicePill.qml</file>
     <file>controls/SwitchIndicator.qml</file>
     <file>controls/PadIcon.qml</file>
     <file>controls/PlainPill.qml</file>

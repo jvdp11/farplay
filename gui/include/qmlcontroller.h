@@ -12,6 +12,9 @@ class QmlController : public QObject
     Q_PROPERTY(bool steamVirtual READ isSteamVirtual CONSTANT)
     Q_PROPERTY(bool dualSenseEdge READ isDualSenseEdge CONSTANT)
     Q_PROPERTY(bool playStation READ isPS CONSTANT)
+    Q_PROPERTY(QString name READ name CONSTANT)
+    Q_PROPERTY(bool wireless READ isWireless NOTIFY statusChanged)
+    Q_PROPERTY(int batteryPercent READ batteryPercent NOTIFY statusChanged)
 
 public:
     QmlController(Controller *controller, uint32_t shortcut, QObject *target, QObject *parent = nullptr);
@@ -22,9 +25,17 @@ public:
     bool isSteamVirtual() const;
     bool isDualSenseEdge() const;
     bool isPS() const;
+    QString name() const;
+    bool isWireless() const;
+    int batteryPercent() const;
+    // A short, soft pulse, for feedback while moving through the menus.
+    void pulse();
     void setEscapeShortcut(uint32_t shortcut) { escape_shortcut = shortcut; };
     QString GetGUID() const;
     QString GetVIDPID() const;
+
+signals:
+    void statusChanged();
 
 private:
     void sendKey(Qt::Key key, Qt::KeyboardModifiers modifiers = Qt::NoModifier);
@@ -36,4 +47,7 @@ private:
     QTimer *repeat_timer = {};
     int repeat_running = 0;
     Qt::Key pressed_key = Qt::Key_unknown;
+    QTimer *status_timer = {};
+    int last_battery = -2;
+    bool last_wireless = false;
 };

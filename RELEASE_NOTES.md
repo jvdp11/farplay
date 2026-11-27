@@ -7,6 +7,24 @@
   Windows and a power assertion on macOS. The Wayland path is the one that
   has been run; the Windows and macOS ones have not been built.
 
+- **First start.** One page walks through signing in, registering a console
+  and playing, in place of the reminder dialogs.
+- **Connecting.** The waiting screens tick off what is happening: waking,
+  reaching the console, signing in, testing the connection, starting the
+  stream.
+- **What the console is playing.** A console that is on shows the cover of
+  the game it is running on its tile.
+- **Rest mode and wake from the home screen**, without starting a stream.
+- **Controller in the header**: which controller, and its battery or that it
+  is on a cable.
+- **Errors in plain words.** A failed session says what happened and what to
+  try, and stays on screen until dismissed.
+- **Unstable connection** shows as a small notice during play, only while
+  packets are being lost.
+- **Navigation feedback.** A soft tick and a pulse on the controller while
+  moving through the menus; it can be turned off in the settings.
+- **Steam.** The Steam shortcut button, dialog and reminder are gone.
+
 # Farplay 0.1.0
 
 The first release of Farplay, a fork of chiaki-ng 1.10.1 (plus upstream's
