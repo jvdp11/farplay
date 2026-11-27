@@ -370,15 +370,17 @@ Pane {
             RowLayout {
                 Layout.leftMargin: 18 * consolePane.u
                 spacing: Math.round(8 * consolePane.u)
-                visible: Chiaki.settings.psnAuthToken !== ""
+                visible: Chiaki.settings.psnAuthToken !== "" || lookAccount !== ""
 
                 C.Avatar {
-                    source: Chiaki.settings.psnAuthToken && !Chiaki.settings.streamerMode ? Chiaki.settings.psnAvatarUrl : ""
-                    name: Chiaki.settings.streamerMode ? "" : Chiaki.settings.psnOnlineId
+                    source: lookAccount !== "" ? lookAvatar
+                          : Chiaki.settings.psnAuthToken && !Chiaki.settings.streamerMode ? Chiaki.settings.psnAvatarUrl : ""
+                    name: lookAccount !== "" ? lookAccount : Chiaki.settings.streamerMode ? "" : Chiaki.settings.psnOnlineId
                 }
 
                 Label {
-                    text: Chiaki.settings.streamerMode ? qsTr("PSN") : (Chiaki.settings.psnOnlineId || qsTr("PSN"))
+                    text: lookAccount !== "" ? lookAccount
+                        : Chiaki.settings.streamerMode ? qsTr("PSN") : (Chiaki.settings.psnOnlineId || qsTr("PSN"))
                     font.pixelSize: Math.round(16 * consolePane.u)
                 }
             }

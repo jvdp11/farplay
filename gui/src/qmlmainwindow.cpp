@@ -5164,6 +5164,10 @@ renderer_backend_ready:
     // For screenshots while working on the interface: CHIAKI_NG_LOOK names a
     // view (settings, confirm, remind) to open on start.
     qml_engine->rootContext()->setContextProperty(QStringLiteral("lookView"), qEnvironmentVariable("CHIAKI_NG_LOOK"));
+    // CHIAKI_NG_LOOK_ACCOUNT and CHIAKI_NG_LOOK_AVATAR show a signed-in account with that
+    // name and picture, for a screenshot that doesn't give a real one away.
+    qml_engine->rootContext()->setContextProperty(QStringLiteral("lookAccount"), qEnvironmentVariable("CHIAKI_NG_LOOK_ACCOUNT"));
+    qml_engine->rootContext()->setContextProperty(QStringLiteral("lookAvatar"), qEnvironmentVariable("CHIAKI_NG_LOOK_AVATAR"));
     // CHIAKI_NG_LOOK_FULLSCREEN fills the screen for that picture, which keeps the desktop's
     // own bar and overlays out of it.
     if (qEnvironmentVariableIsSet("CHIAKI_NG_LOOK_FULLSCREEN"))
