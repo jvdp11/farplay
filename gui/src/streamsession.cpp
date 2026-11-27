@@ -11,6 +11,9 @@
 #include <chiaki/time.h>
 #include "../../lib/src/utils.h"
 
+#include <QtConcurrent>
+#include <QPointer>
+#include <QCoreApplication>
 #include <QKeyEvent>
 #include <QMutexLocker>
 #include <QtMath>
@@ -1243,25 +1246,50 @@ void StreamSession::RetryHaptics(quint64 generation)
 {
 	if(generation != haptics_retry_generation)
 		return;
-	ConnectHaptics();
 	if(this->haptics_output > 0)
 		return;
-	// The audio device can take a moment to open after it appears, so keep trying with a growing
-	// delay; one that appears later still is picked up when SDL reports it. A DualSense on battery
-	// has no audio device to wait for
-	bool possibly_wired_dualsense = false;
-	for(auto controller : controllers)
-	{
-		if((controller->IsDualSense() || controller->IsDualSenseEdge()) && !controller->IsWireless())
+	// Listing the audio devices asks the sound server and can take a while. Done here it froze the
+	// interface for a moment on every try, so a worker looks for the controller's device and the
+	// GUI thread only opens it once it is there
+	QPointer<StreamSession> self(this);
+	(void)QtConcurrent::run([self, generation] {
+		bool found = false;
+		const int count = SDL_GetNumAudioDevices(0);
+		for(int i = 0; i < count && !found; i++)
 		{
-			possibly_wired_dualsense = true;
-			break;
+			const char *name = SDL_GetAudioDeviceName(i, 0);
+			found = name && strstr(name, DUALSENSE_AUDIO_DEVICE_NEEDLE);
 		}
-	}
-	static const int retry_delays_ms[] = { 500, 1000, 1000, 2000, 2000, 4000, 4000 };
-	if(!possibly_wired_dualsense || haptics_retry_attempt >= std::size(retry_delays_ms))
-		return;
-	QTimer::singleShot(retry_delays_ms[haptics_retry_attempt++], this, [this, generation] { RetryHaptics(generation); });
+		QMetaObject::invokeMethod(qApp, [self, generation, found] {
+			if(!self || generation != self->haptics_retry_generation)
+				return;
+			if(found)
+				self->ConnectHaptics();
+			if(self->haptics_output > 0)
+				return;
+			// The audio device can take a moment to open after it appears, so keep trying with a growing
+			// delay; one that appears later still is picked up when SDL reports it. A DualSense on battery
+			// has no audio device to wait for
+			bool possibly_wired_dualsense = false;
+			for(auto controller : self->controllers)
+			{
+				if((controller->IsDualSense() || controller->IsDualSenseEdge()) && !controller->IsWireless())
+				{
+					possibly_wired_dualsense = true;
+					break;
+				}
+			}
+			static const int retry_delays_ms[] = { 500, 1000, 1000, 2000, 2000, 4000, 4000 };
+			if(!possibly_wired_dualsense || self->haptics_retry_attempt >= std::size(retry_delays_ms))
+			{
+				if(possibly_wired_dualsense)
+					CHIAKI_LOGW(self->log.GetChiakiLog(), "A DualSense is connected by cable, but its audio device for haptics did not appear");
+				return;
+			}
+			StreamSession *session = self.data();
+			QTimer::singleShot(retry_delays_ms[self->haptics_retry_attempt++], session, [session, generation] { session->RetryHaptics(generation); });
+		}, Qt::QueuedConnection);
+	});
 }
 
 void StreamSession::DpadSendFeedbackState()
