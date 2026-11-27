@@ -267,7 +267,7 @@ DialogView {
             qsTr("The consoles paired with chiaki-ng."),
             qsTr("Play with the keyboard: which key is which button."),
             qsTr("Button mapping, touchpad emulation and haptics."),
-            qsTr("Your PSN sign-in, for automatic registration and playing away from home."),
+            qsTr("Your PSN sign-in, for registering without a code and playing away from home."),
             qsTr("Separate setups per person, backups, and troubleshooting.")
         ]
 
@@ -2944,13 +2944,27 @@ DialogView {
                             spacing: Math.round(14 * root.ui)
 
                             Rectangle {
-                                implicitWidth: Math.round(52 * root.ui)
+                                implicitWidth: Math.round(72 * root.ui)
                                 implicitHeight: implicitWidth
-                                radius: theme.radius > 0 ? implicitWidth / 2 : 0
+                                radius: theme.radius
+                                clip: true
                                 color: resetPsnTokens.visible ? theme.colors.blue : Qt.alpha(theme.foreground, 0.16)
+
+                                // The account's own picture, once PSN has told us where it is.
+                                Image {
+                                    id: psnAvatar
+                                    anchors.fill: parent
+                                    visible: resetPsnTokens.visible && !Chiaki.settings.streamerMode && status === Image.Ready
+                                    source: resetPsnTokens.visible ? Chiaki.settings.psnAvatarUrl : ""
+                                    sourceSize: Qt.size(width * 2, height * 2)
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true
+                                    z: 1
+                                }
 
                                 Label {
                                     anchors.centerIn: parent
+                                    visible: !psnAvatar.visible
                                     text: resetPsnTokens.visible && Chiaki.settings.psnOnlineId ? Chiaki.settings.psnOnlineId.charAt(0).toUpperCase() : "?"
                                     color: resetPsnTokens.visible ? theme.background : theme.muted
                                     font.pixelSize: Math.round(24 * root.ui)
@@ -2972,8 +2986,8 @@ DialogView {
 
                                 Label {
                                     text: resetPsnTokens.visible
-                                        ? qsTr("Signed in to PlayStation Network. Consoles on this account register by themselves.")
-                                        : qsTr("Sign in to register consoles automatically and to play away from home.")
+                                        ? qsTr("Signed in to PlayStation Network. Your consoles register without a code: choose one on the main screen and connect.")
+                                        : qsTr("Sign in to register consoles without a code and to play away from home.")
                                     color: theme.muted
                                     font.pixelSize: Math.round(14 * root.ui)
                                 }
@@ -2981,7 +2995,7 @@ DialogView {
                         }
 
                         C.Button {
-                            help: qsTr("Sign in to PlayStation Network so consoles register by themselves and you can play away from home without port forwarding.")
+                            help: qsTr("Sign in to PlayStation Network to register consoles without a code and to play away from home without port forwarding.")
                             id: openPsnLogin
                             firstInFocusChain: visible
                             Layout.alignment: Qt.AlignLeft

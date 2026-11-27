@@ -19,7 +19,7 @@ DialogView {
             accountId.text = Chiaki.settings.psnAccountId
     }
     onAccepted: {
-        let psnId = onlineId.visible ? onlineId.text.trim() : accountId.text.trim();
+        let psnId = onlineId.visible ? onlineId.text.trim() : signedInAccount.visible ? Chiaki.settings.psnAccountId : accountId.text.trim();
         let registerOk = Chiaki.registerHost(hostField.text.trim(), psnId, pin.text.trim(), cpin.text.trim(), hostField.text.trim() == "255.255.255.255", consoleButtons.checkedButton.target, function(msg, ok, done) {
             if (!done)
                 logArea.text += msg + "\n";
@@ -73,16 +73,37 @@ DialogView {
 
             Label {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("PSN Account ID")
-                visible: accountId.visible
+                text: signedInAccount.visible ? qsTr("PSN Account") : qsTr("PSN Account ID")
+                visible: !ps4_7.checked
+            }
+
+            // Signed in: the account is known, so show who it is rather than its raw ID.
+            RowLayout {
+                id: signedInAccount
+                visible: !ps4_7.checked && Chiaki.settings.psnAccountId !== "" && Chiaki.settings.psnOnlineId !== ""
+                Layout.preferredWidth: 400
+                Layout.preferredHeight: hostField.height
+                spacing: Math.round(10 * root.ui)
+
+                Label {
+                    text: Chiaki.settings.streamerMode ? qsTr("hidden") : Chiaki.settings.psnOnlineId
+                    font.bold: true
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    text: qsTr("signed in")
+                    color: theme.muted
+                    font.pixelSize: Math.round(14 * root.ui)
+                }
             }
 
             C.TextField {
                 id: accountId
                 help: qsTr("The hidden ID of your PSN account, not your name. Sign In fetches it from PlayStation; Look Up finds it from a public PSN name.")
-                visible: !ps4_7.checked
+                visible: !ps4_7.checked && !signedInAccount.visible
                 echoMode: Chiaki.settings.streamerMode ? TextInput.Password : TextInput.Normal
-                placeholderText: qsTr("use Sign In or Look Up")
+                placeholderText: qsTr("Account ID")
                 Layout.preferredWidth: 400 - loginButton.width - 10
                 KeyNavigation.priority: {
                     if(readOnly)

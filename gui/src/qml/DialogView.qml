@@ -107,14 +107,6 @@ Item {
                 font.pixelSize: 13
             }
 
-            C.ActionButton {
-                id: okButton
-                pad: "menu"
-                // Accent once it can be used; until then it sits back as an outline.
-                primary: enabled
-                visible: text !== ""
-                onClicked: dialog.accepted()
-            }
         }
 
         Rectangle {
@@ -154,6 +146,22 @@ Item {
             right: parent.right
             bottom: helpBar.top
         }
+    }
+
+    // The dialog's own action sits right under its form, where the eye ends up.
+    C.ActionButton {
+        id: okButton
+        readonly property real formBottom: dialog.mainItem ? dialog.mainItem.childrenRect.y + dialog.mainItem.childrenRect.height : 0
+        x: Math.round(contentItem.x + (contentItem.width - width) / 2)
+        y: Math.round(contentItem.y + Math.min(contentItem.height - height - 16 * root.ui, formBottom + 32 * root.ui))
+        z: 2
+        width: Math.max(implicitWidth, Math.round(260 * root.ui))
+        implicitHeight: Math.round(50 * root.ui)
+        pad: "menu"
+        // Accent once it can be used; until then it sits back as an outline.
+        primary: enabled
+        visible: text !== ""
+        onClicked: dialog.accepted()
     }
 
     // Help for the control in focus or under the pointer, and the dialog's keys.

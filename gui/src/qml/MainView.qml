@@ -21,6 +21,8 @@ Pane {
                 root.showConfirmDialog(qsTr("Delete Console"), qsTr("Are you sure you want to delete this console?"), () => {});
             else if (lookView === "remind")
                 root.showRemindDialog(qsTr("Remote Play via PSN"), qsTr("Would you like to connect to PSN?"), true, () => {});
+            else if (lookView === "regist")
+                root.showRegistDialog("192.168.1.50", true);
             else if (lookView === "manual" || lookView === "combo")
                 root.showManualHostDialog();
             return;
@@ -33,7 +35,7 @@ Pane {
             else if(Chiaki.settings.remotePlayAsk)
             {
                 if(!Chiaki.settings.psnRefreshToken || !Chiaki.settings.psnAuthToken || !Chiaki.settings.psnAuthTokenExpiry || !Chiaki.settings.psnAccountId)
-                    root.showRemindDialog(qsTr("Sign in to PSN?"), qsTr("Signing in lets consoles register by themselves\nand lets you play away from home without port forwarding.") + "\n\n" + qsTr("You can do this later in Settings, under PlayStation Network."), true, () => root.showPSNTokenDialog(false));
+                    root.showRemindDialog(qsTr("Sign in to PSN?"), qsTr("Signing in lets you register consoles without a code\nand play away from home without port forwarding.") + "\n\n" + qsTr("You can do this later in Settings, under PlayStation Network."), true, () => root.showPSNTokenDialog(false));
                 else
                     Chiaki.settings.remotePlayAsk = false;
             }
@@ -213,10 +215,22 @@ Pane {
                 visible: Chiaki.settings.psnAuthToken !== ""
 
                 Rectangle {
-                    implicitWidth: Math.round(9 * consolePane.u)
+                    readonly property bool pictured: avatar.status === Image.Ready && !Chiaki.settings.streamerMode
+                    implicitWidth: Math.round((pictured ? 30 : 9) * consolePane.u)
                     implicitHeight: implicitWidth
-                    radius: implicitWidth / 2
+                    radius: pictured ? theme.radius : implicitWidth / 2
                     color: theme.colors.blue
+                    clip: true
+
+                    Image {
+                        id: avatar
+                        anchors.fill: parent
+                        visible: parent.pictured
+                        source: Chiaki.settings.psnAuthToken ? Chiaki.settings.psnAvatarUrl : ""
+                        sourceSize: Qt.size(width * 2, height * 2)
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
                 }
 
                 Label {
@@ -296,7 +310,7 @@ Pane {
             readonly property string title: modelData.name || modelData.address || qsTr("Console")
             readonly property string statusText: {
                 if (modelData.duid)
-                    return modelData.discovered ? qsTr("Automatic registration available") : qsTr("Remote via PSN");
+                    return modelData.discovered ? qsTr("Ready to register, no code needed") : qsTr("Remote via PSN");
                 if (ready)
                     return modelData.app ? qsTr("Playing %1").arg(modelData.app) : qsTr("On and ready");
                 if (standby)
@@ -321,6 +335,8 @@ Pane {
                 return parts.join("  ·  ");
             }
             readonly property string nextStep: {
+                if (!modelData.registered && modelData.duid && modelData.discovered)
+                    return qsTr("You are signed in to PSN, so this console registers without a code. Choose Register and confirm.");
                 if (!modelData.registered && !modelData.duid)
                     return qsTr("Register this console once to pair it with chiaki-ng. You need the 8-digit code from its Settings, under System, Remote Play, Link Device.");
                 if (canWake)
@@ -487,7 +503,7 @@ Pane {
             spacing: Math.round(10 * consolePane.u)
 
             C.ActionButton {
-                text: consolePane.current && (consolePane.current.host.registered || consolePane.current.host.duid) ? qsTr("Connect") : qsTr("Register")
+                text: consolePane.current && (consolePane.current.host.registered || (consolePane.current.host.duid && !consolePane.current.host.discovered)) ? qsTr("Connect") : qsTr("Register")
                 key: "Enter"
                 glyph: "cross"
                 primary: true
@@ -628,16 +644,6 @@ Pane {
                     }
                 }
             }
-        }
-
-        Label {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: Math.round(6 * consolePane.u)
-            visible: Chiaki.discoveryEnabled
-            horizontalAlignment: Text.AlignHCenter
-            color: theme.muted
-            font.pixelSize: Math.round(14 * consolePane.u)
-            text: qsTr("Still nothing? A firewall on this computer may be dropping the console's replies.\nAllow UDP ports 9303 to 9319 from your network, or add the console by its address.")
         }
 
         RowLayout {

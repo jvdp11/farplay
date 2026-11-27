@@ -11,6 +11,7 @@
 #else
 #include <netinet/in.h>
 #include <netdb.h>
+#include <arpa/inet.h>
 #include <netinet/in.h>
 #endif
 
@@ -160,6 +161,63 @@ beach:
 	return NULL;
 }
 
+// A firewall that only lets in replies to packets sent straight to a host
+// (ufw's default on Linux) drops a console's answer to a broadcast, and the
+// console is never found. So the consoles already known are also asked
+// directly on every ping, and every so often so is each address of the local
+// /24 networks, which is what finds them in the first place.
+#define UNICAST_SWEEP_PINGS 20
+
+static void discovery_service_send_unicast(ChiakiDiscoveryService *service, uint32_t addr_be)
+{
+	struct sockaddr_in addr = { 0 };
+	addr.sin_family = AF_INET;
+	addr.sin_addr.s_addr = addr_be;
+	ChiakiDiscoveryPacket packet = { 0 };
+	packet.cmd = CHIAKI_DISCOVERY_CMD_SRCH;
+	packet.protocol_version = CHIAKI_DISCOVERY_PROTOCOL_VERSION_PS4;
+	addr.sin_port = htons(CHIAKI_DISCOVERY_PORT_PS4);
+	chiaki_discovery_send(&service->discovery, &packet, (struct sockaddr *)&addr, sizeof(addr));
+	packet.protocol_version = CHIAKI_DISCOVERY_PROTOCOL_VERSION_PS5;
+	addr.sin_port = htons(CHIAKI_DISCOVERY_PORT_PS5);
+	chiaki_discovery_send(&service->discovery, &packet, (struct sockaddr *)&addr, sizeof(addr));
+}
+
+static void discovery_service_ping_unicast(ChiakiDiscoveryService *service)
+{
+	uint32_t known[64];
+	size_t known_count = 0;
+	ChiakiErrorCode err = chiaki_mutex_lock(&service->state_mutex);
+	assert(err == CHIAKI_ERR_SUCCESS);
+	uint64_t ping_index = service->ping_index;
+	for(size_t i = 0; i < service->hosts_count && known_count < sizeof(known) / sizeof(known[0]); i++)
+	{
+		struct in_addr in;
+		if(service->hosts[i].host_addr && inet_pton(AF_INET, service->hosts[i].host_addr, &in) == 1)
+			known[known_count++] = in.s_addr;
+	}
+	chiaki_mutex_unlock(&service->state_mutex);
+
+	for(size_t i = 0; i < known_count; i++)
+		discovery_service_send_unicast(service, known[i]);
+
+	if(ping_index % UNICAST_SWEEP_PINGS != 1)
+		return;
+	for(size_t i = 0; i < service->options.broadcast_num; i++)
+	{
+		uint32_t base = ntohl(((struct sockaddr_in *)&service->options.broadcast_addrs[i])->sin_addr.s_addr) & 0xffffff00;
+		// Two interfaces on one network share a broadcast address; sweep it once.
+		bool swept = false;
+		for(size_t j = 0; j < i; j++)
+			if((ntohl(((struct sockaddr_in *)&service->options.broadcast_addrs[j])->sin_addr.s_addr) & 0xffffff00) == base)
+				swept = true;
+		if(swept)
+			continue;
+		for(uint32_t host = 1; host < 255; host++)
+			discovery_service_send_unicast(service, htonl(base | host));
+	}
+}
+
 static void discovery_service_ping(ChiakiDiscoveryService *service)
 {
 	ChiakiErrorCode err = chiaki_mutex_lock(&service->state_mutex);
@@ -261,6 +319,8 @@ static void discovery_service_ping(ChiakiDiscoveryService *service)
 				CHIAKI_LOGE(service->log, "Discovery Service failed to send extra broadcast ping for PS5");
 		}
 	}
+	if(send_extra_broadcast)
+		discovery_service_ping_unicast(service);
 }
 
 static void discovery_service_drop_old_hosts(ChiakiDiscoveryService *service)

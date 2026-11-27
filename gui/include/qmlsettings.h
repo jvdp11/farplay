@@ -81,6 +81,7 @@ class QmlSettings : public QObject
     Q_PROPERTY(QString psnAuthTokenExpiry READ psnAuthTokenExpiry WRITE setPsnAuthTokenExpiry NOTIFY psnAuthTokenExpiryChanged)
     Q_PROPERTY(QString psnAccountId READ psnAccountId WRITE setPsnAccountId NOTIFY psnAccountIdChanged)
     Q_PROPERTY(QString psnOnlineId READ psnOnlineId NOTIFY psnOnlineIdChanged)
+    Q_PROPERTY(QString psnAvatarUrl READ psnAvatarUrl NOTIFY psnOnlineIdChanged)
     Q_PROPERTY(bool mouseTouchEnabled READ mouseTouchEnabled WRITE setMouseTouchEnabled NOTIFY mouseTouchEnabledChanged)
     Q_PROPERTY(bool keyboardEnabled READ keyboardEnabled WRITE setKeyboardEnabled NOTIFY keyboardEnabledChanged)
     Q_PROPERTY(bool dpadTouchEnabled READ dpadTouchEnabled WRITE setDpadTouchEnabled NOTIFY dpadTouchEnabledChanged)
@@ -544,7 +545,8 @@ public:
 
     QString psnAccountId() const;
     QString psnOnlineId() const;
-    // Asks PSN who the current token belongs to; psnOnlineId changes when it answers.
+    QString psnAvatarUrl() const;
+    // Asks PSN for the signed-in account's name and picture; psnOnlineIdChanged follows.
     Q_INVOKABLE void refreshPsnOnlineId();
     void setPsnAccountId(const QString &account_id);
 

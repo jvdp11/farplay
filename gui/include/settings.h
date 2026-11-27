@@ -483,6 +483,8 @@ class Settings : public QObject
 		// The PSN name of the signed-in account, kept only to show who is signed in.
 		QString GetPsnOnlineId() const            { return settings.value("settings/psn_online_id").toString(); }
 		void SetPsnOnlineId(const QString &id)    { settings.setValue("settings/psn_online_id", id); }
+		QString GetPsnAvatarUrl() const           { return settings.value("settings/psn_avatar_url").toString(); }
+		void SetPsnAvatarUrl(const QString &url)  { settings.setValue("settings/psn_avatar_url", url); }
 
 		QString GetTimeFormat() const     { return time_format; }
 		void ClearKeyMapping();
