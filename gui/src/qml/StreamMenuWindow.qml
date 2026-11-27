@@ -36,9 +36,10 @@ Window {
             focusTimer.restart();
     }
 
+    // Back leaves an open card first, so the menu decides what it closes.
     Shortcut {
         sequence: StandardKey.Cancel
-        onActivated: streamMenuWindow.closeRequested()
+        onActivated: menu.back()
     }
 
     Shortcut {
@@ -75,6 +76,7 @@ Window {
         id: menu
         anchors.fill: parent
         focus: true
+        active: streamMenuWindow.open
         onCloseRequested: streamMenuWindow.closeRequested()
         onEndRequested: {
             if (Chiaki.session)

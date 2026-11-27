@@ -16,7 +16,8 @@ Item {
     property bool sessionLoading: true
     property list<Item> restoreFocusItems
     readonly property bool useSeparateMenuWindow: Chiaki.window.runtimeRendererBackend === 1
-    readonly property int streamMenuHeight: Math.round(158 * root.ui)
+    // The dock and the tallest of the cards that open above it.
+    readonly property int streamMenuHeight: Math.min(view.height, Math.round(580 * root.ui))
     readonly property bool streamStatsVisible: Chiaki.settings.showStreamStats && Chiaki.session && !(menuController.open || menuController.closing) && !sessionLoading && !sessionError && !(Chiaki.settings.audioVideoDisabled & 0x02)
     property int separateMenuX: 0
     property int separateMenuY: 0
@@ -505,6 +506,7 @@ Item {
 
         StreamMenu {
             anchors.fill: parent
+            active: menuController.open
             onCloseRequested: menuController.close()
             onEndRequested: {
                 if (Chiaki.session)
