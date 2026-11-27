@@ -177,17 +177,14 @@ DialogView {
                 id: general
                 text: qsTr("General")
                 focusPolicy: Qt.NoFocus
-                Image {
+                C.KeyHint {
                     anchors {
                         left: general.right
                         verticalCenter: parent.verticalCenter
                         leftMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/l1.svg"
-                    visible: bar.currentIndex == 1
+                    pad: "L1"
+                    shown: bar.currentIndex == 1
                 }
             }
 
@@ -195,29 +192,23 @@ DialogView {
                 id: video
                 text: qsTr("Video")
                 focusPolicy: Qt.NoFocus
-                Image {
+                C.KeyHint {
                     anchors {
                         right: video.left
                         verticalCenter: parent.verticalCenter
                         rightMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/r1.svg"
-                    visible: bar.currentIndex == 0
+                    pad: "R1"
+                    shown: bar.currentIndex == 0
                 }
-                Image {
+                C.KeyHint {
                     anchors {
                         left: video.right
                         verticalCenter: parent.verticalCenter
                         leftMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/l1.svg"
-                    visible: bar.currentIndex == 2
+                    pad: "L1"
+                    shown: bar.currentIndex == 2
                 }
             }
 
@@ -225,29 +216,23 @@ DialogView {
                 id: stream
                 text: qsTr("Stream")
                 focusPolicy: Qt.NoFocus
-                Image {
+                C.KeyHint {
                     anchors {
                         right: stream.left
                         verticalCenter: parent.verticalCenter
                         rightMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/r1.svg"
-                    visible: bar.currentIndex == 1
+                    pad: "R1"
+                    shown: bar.currentIndex == 1
                 }
-                Image {
+                C.KeyHint {
                     anchors {
                         left: stream.right
                         verticalCenter: parent.verticalCenter
                         leftMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/l1.svg"
-                    visible: bar.currentIndex == 3
+                    pad: "L1"
+                    shown: bar.currentIndex == 3
                 }
             }
 
@@ -255,29 +240,23 @@ DialogView {
                 text: qsTr("Audio/Wifi")
                 id: audio
                 focusPolicy: Qt.NoFocus
-                Image {
+                C.KeyHint {
                     anchors {
                         right: audio.left
                         verticalCenter: parent.verticalCenter
                         rightMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/r1.svg"
-                    visible: bar.currentIndex == 2
+                    pad: "R1"
+                    shown: bar.currentIndex == 2
                 }
-                Image {
+                C.KeyHint {
                     anchors {
                         left: audio.right
                         verticalCenter: parent.verticalCenter
                         leftMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/l1.svg"
-                    visible: bar.currentIndex == 4
+                    pad: "L1"
+                    shown: bar.currentIndex == 4
                 }
             }
 
@@ -285,29 +264,23 @@ DialogView {
                 text: qsTr("Consoles")
                 id: consoles
                 focusPolicy: Qt.NoFocus
-                Image {
+                C.KeyHint {
                     anchors {
                         right: consoles.left
                         verticalCenter: parent.verticalCenter
                         rightMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/r1.svg"
-                    visible: bar.currentIndex == 3
+                    pad: "R1"
+                    shown: bar.currentIndex == 3
                 }
-                Image {
+                C.KeyHint {
                     anchors {
                         left: consoles.right
                         verticalCenter: parent.verticalCenter
                         leftMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/l1.svg"
-                    visible: bar.currentIndex == 5
+                    pad: "L1"
+                    shown: bar.currentIndex == 5
                 }
             }
 
@@ -315,29 +288,23 @@ DialogView {
                 text: qsTr("Keys")
                 id: keys
                 focusPolicy: Qt.NoFocus
-                Image {
+                C.KeyHint {
                     anchors {
                         right: keys.left
                         verticalCenter: parent.verticalCenter
                         rightMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/r1.svg"
-                    visible: bar.currentIndex == 4
+                    pad: "R1"
+                    shown: bar.currentIndex == 4
                 }
-                Image {
+                C.KeyHint {
                     anchors {
                         left: keys.right
                         verticalCenter: parent.verticalCenter
                         leftMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/l1.svg"
-                    visible: bar.currentIndex == 6
+                    pad: "L1"
+                    shown: bar.currentIndex == 6
                 }
             }
 
@@ -345,29 +312,23 @@ DialogView {
                 text: qsTr("Controllers")
                 id: controllers
                 focusPolicy: Qt.NoFocus
-                Image {
+                C.KeyHint {
                     anchors {
                         right: controllers.left
                         verticalCenter: parent.verticalCenter
                         rightMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/r1.svg"
-                    visible: bar.currentIndex == 5
+                    pad: "R1"
+                    shown: bar.currentIndex == 5
                 }
-                Image {
+                C.KeyHint {
                     anchors {
                         left: controllers.right
                         verticalCenter: parent.verticalCenter
                         leftMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/l1.svg"
-                    visible: bar.currentIndex == 7
+                    pad: "L1"
+                    shown: bar.currentIndex == 7
                 }
             }
 
@@ -375,29 +336,23 @@ DialogView {
                 text: qsTr("Remote")
                 id: remote
                 focusPolicy: Qt.NoFocus
-                Image {
+                C.KeyHint {
                     anchors {
                         right: remote.left
                         verticalCenter: parent.verticalCenter
                         rightMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/r1.svg"
-                    visible: bar.currentIndex == 6
+                    pad: "R1"
+                    shown: bar.currentIndex == 6
                 }
-                Image {
+                C.KeyHint {
                     anchors {
                         left: remote.right
                         verticalCenter: parent.verticalCenter
                         leftMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/l1.svg"
-                    visible: bar.currentIndex == 8
+                    pad: "L1"
+                    shown: bar.currentIndex == 8
                 }
             }
 
@@ -405,17 +360,14 @@ DialogView {
                 text: qsTr("Config")
                 id: config
                 focusPolicy: Qt.NoFocus
-                Image {
+                C.KeyHint {
                     anchors {
                         left: config.left
                         verticalCenter: parent.verticalCenter
                         leftMargin: -15
                     }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: "qrc:/icons/r1.svg"
-                    visible: bar.currentIndex == 7
+                    pad: "R1"
+                    shown: bar.currentIndex == 7
                 }
             }
         }

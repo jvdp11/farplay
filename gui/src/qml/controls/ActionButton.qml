@@ -7,7 +7,7 @@ import QtQuick.Controls.Material
 Button {
     id: control
     property alias glyph: hint.glyph
-    property alias padIcon: hint.padIcon
+    property alias pad: hint.pad
     property alias key: hint.key
     property bool primary: false
     property bool outlined: true

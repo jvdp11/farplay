@@ -96,7 +96,7 @@ Item {
 
             C.ActionButton {
                 id: okButton
-                padIcon: "qrc:/icons/options.svg"
+                pad: "menu"
                 primary: true
                 visible: text !== ""
                 onClicked: dialog.accepted()

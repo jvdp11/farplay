@@ -91,16 +91,13 @@ DialogView {
                         Layout.preferredWidth: 350
                         flat: true
                         text: "reload + clear cookies"
-                        Image {
+                        C.KeyHint {
                             anchors {
                                 left: parent.left
                                 verticalCenter: parent.verticalCenter
                                 leftMargin: 12
                             }
-                            width: 28
-                            height: 28
-                            sourceSize: Qt.size(width, height)
-                            source: "qrc:/icons/l1.svg"
+                            pad: "L1"
                         }
                         onClicked: reloadTimer.start()
                         Material.roundedScale: theme.radius
@@ -121,16 +118,13 @@ DialogView {
                         Layout.fillHeight: true
                         Layout.preferredWidth: 300
                         flat: true
-                        Image {
+                        C.KeyHint {
                             anchors {
                                 left: parent.left
                                 verticalCenter: parent.verticalCenter
                                 leftMargin: 12
                             }
-                            width: 28
-                            height: 28
-                            sourceSize: Qt.size(width, height)
-                            source: "qrc:/icons/r1.svg"
+                            pad: "R1"
                         }
                         focusPolicy: Qt.NoFocus
                         text: "Use external browser"

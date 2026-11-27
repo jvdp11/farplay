@@ -143,7 +143,7 @@ Pane {
             C.ActionButton {
                 text: qsTr("Refresh PSN")
                 key: "PgDn"
-                padIcon: "qrc:/icons/r1.svg"
+                pad: "R1"
                 outlined: false
                 visible: Chiaki.settings.psnAuthToken
                 onClicked: Chiaki.refreshPsnToken()
@@ -152,7 +152,7 @@ Pane {
             C.ActionButton {
                 text: qsTr("Steam Shortcut")
                 key: "F1"
-                padIcon: "qrc:/icons/l3.svg"
+                pad: "L3"
                 outlined: false
                 visible: typeof Chiaki.createSteamShortcut === "function"
                 onClicked: root.showSteamShortcutDialog(false)
@@ -161,7 +161,7 @@ Pane {
             C.ActionButton {
                 text: qsTr("Add Console")
                 key: "F2"
-                padIcon: "qrc:/icons/r3.svg"
+                pad: "R3"
                 outlined: false
                 onClicked: root.showManualHostDialog()
             }
@@ -170,7 +170,7 @@ Pane {
                 id: settingsButton
                 text: qsTr("Settings")
                 key: "S"
-                padIcon: "qrc:/icons/options.svg"
+                pad: "menu"
                 outlined: false
                 onClicked: root.showSettingsDialog()
             }
@@ -178,6 +178,7 @@ Pane {
             C.ActionButton {
                 text: qsTr("Quit")
                 key: "Esc"
+                glyph: "moon"
                 outlined: false
                 onClicked: Qt.quit()
             }
@@ -408,7 +409,7 @@ Pane {
                     C.ActionButton {
                         text: qsTr("PIN")
                         key: "P"
-                        padIcon: "qrc:/icons/l1.svg"
+                        pad: "L1"
                         visible: modelData.registered
                         onClicked: delegate.setConsolePin()
                     }
@@ -473,7 +474,7 @@ Pane {
             C.ActionButton {
                 text: qsTr("Add Console by Address")
                 key: "F2"
-                padIcon: "qrc:/icons/r3.svg"
+                pad: "R3"
                 primary: true
                 onClicked: root.showManualHostDialog()
             }
