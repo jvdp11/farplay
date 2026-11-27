@@ -115,6 +115,10 @@ class SdeckHapticsWorker;
 		int32_t noise_suppress_level;
 		int32_t echo_suppress_level;
 #endif
+		bool packet_loss_adaptive = false;
+		bool video_profile_auto = false;
+		unsigned int video_profile_auto_bitrate_limit = 0;
+		QString auto_quality_key; // what the bitrate limit is remembered under, per console and local or remote
 		QString duid;
 		QString psn_token;
 		QString psn_account_id;
@@ -159,6 +163,18 @@ class StreamSession : public QObject
 	Q_PROPERTY(bool muted READ GetMuted WRITE SetMuted NOTIFY MutedChanged)
 	Q_PROPERTY(bool cantDisplay READ GetCantDisplay NOTIFY CantDisplayChanged)
 	Q_PROPERTY(int framesLost READ GetFramesLost NOTIFY FramesLostChanged)
+	// The network as measured when connecting and watched since, for the stream menu and stats.
+	// All of them are 0 or false until the connection has been measured.
+	Q_PROPERTY(double measuredRtt READ GetMeasuredRtt NOTIFY NetworkInfoChanged) // ms
+	Q_PROPERTY(int measuredMtuIn READ GetMeasuredMtuIn NOTIFY NetworkInfoChanged)
+	Q_PROPERTY(int measuredMtuOut READ GetMeasuredMtuOut NOTIFY NetworkInfoChanged)
+	Q_PROPERTY(bool networkPathSuspicious READ GetNetworkPathSuspicious NOTIFY NetworkInfoChanged) // local console, but reached like a remote one: VPN route?
+	Q_PROPERTY(bool sustainedPacketLoss READ GetSustainedPacketLoss NOTIFY NetworkInfoChanged) // loss that stays, not a burst
+	Q_PROPERTY(int streamWidth READ GetStreamWidth NOTIFY NetworkInfoChanged) // what the console was asked for
+	Q_PROPERTY(int streamHeight READ GetStreamHeight NOTIFY NetworkInfoChanged)
+	Q_PROPERTY(int streamBitrate READ GetStreamBitrate NOTIFY NetworkInfoChanged) // kbps
+	Q_PROPERTY(bool autoQualityLowered READ GetAutoQualityLowered NOTIFY NetworkInfoChanged) // automatic quality asked for less than the settings
+	Q_PROPERTY(int consoleTargetBitrate READ GetConsoleTargetBitrate NOTIFY NetworkInfoChanged) // as sent by the console, unit not verified
 
 	private:
 		SessionLog log;
@@ -184,6 +200,34 @@ class StreamSession : public QObject
 		int32_t pending_frames_lost = 0;
 		double packet_loss_max = 0;
 		QList<double> packet_loss_history;
+		struct NetworkInfo
+		{
+			double rtt_ms = 0;
+			int mtu_in = 0;
+			int mtu_out = 0;
+			bool path_suspicious = false;
+			bool sustained_loss = false;
+			int width = 0;
+			int height = 0;
+			int bitrate = 0;
+			bool auto_lowered = false;
+			int console_target_bitrate = 0;
+			bool operator==(const NetworkInfo &o) const
+			{
+				return rtt_ms == o.rtt_ms && mtu_in == o.mtu_in && mtu_out == o.mtu_out
+					&& path_suspicious == o.path_suspicious && sustained_loss == o.sustained_loss
+					&& width == o.width && height == o.height && bitrate == o.bitrate
+					&& auto_lowered == o.auto_lowered && console_target_bitrate == o.console_target_bitrate;
+			}
+		} network_info;
+		void UpdateNetworkInfo();
+		void RememberAutoQuality();
+		Settings *settings = nullptr;
+		bool video_profile_auto = false;
+		unsigned int video_profile_auto_bitrate_limit = 0;
+		unsigned int bitrate_wanted = 0;
+		QString auto_quality_key;
+		QElapsedTimer stream_timer; // runs since the stream connected
 		QAtomicInteger<quint64> decoder_flush_generation{0};
 		bool cant_display = false;
 		int haptics_handheld;
@@ -350,6 +394,16 @@ class StreamSession : public QObject
 		bool GetConnected() { return connected; }
 		double GetMeasuredBitrate()	{ return measured_bitrate; }
 		double GetAveragePacketLoss()	{ return average_packet_loss; }
+		double GetMeasuredRtt() const	{ return network_info.rtt_ms; }
+		int GetMeasuredMtuIn() const	{ return network_info.mtu_in; }
+		int GetMeasuredMtuOut() const	{ return network_info.mtu_out; }
+		bool GetNetworkPathSuspicious() const	{ return network_info.path_suspicious; }
+		bool GetSustainedPacketLoss() const	{ return network_info.sustained_loss; }
+		int GetStreamWidth() const	{ return network_info.width; }
+		int GetStreamHeight() const	{ return network_info.height; }
+		int GetStreamBitrate() const	{ return network_info.bitrate; }
+		bool GetAutoQualityLowered() const	{ return network_info.auto_lowered; }
+		int GetConsoleTargetBitrate() const	{ return network_info.console_target_bitrate; }
 		quint64 DecoderFlushGeneration() const { return decoder_flush_generation.loadRelaxed(); }
 		int GetFramesLost()		{ return frames_lost; }
 		bool GetMuted()	{ return muted; }
@@ -395,6 +449,7 @@ class StreamSession : public QObject
 		void ConnectedChanged();
 		void MeasuredBitrateChanged();
 		void AveragePacketLossChanged();
+		void NetworkInfoChanged();
 		void FramesLostChanged();
 		void MutedChanged();
 		void CantDisplayChanged(bool cant_display);

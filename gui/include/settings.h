@@ -302,6 +302,24 @@ class Settings : public QObject
 		bool GetIDROnFECFailureEnabled() const	   { return settings.value("settings/idr_on_fec_failure", false).toBool(); }
 		void SetIDROnFECFailureEnabled(bool enabled) { settings.setValue("settings/idr_on_fec_failure", enabled); }
 
+		// Lower resolution and bitrate at connect to what the measured connection suits
+		bool GetAutoQualityEnabled() const         { return settings.value("settings/auto_quality", false).toBool(); }
+		void SetAutoQualityEnabled(bool enabled)   { settings.setValue("settings/auto_quality", enabled); }
+
+		// Report packet loss that stays to the console in full, above the reported maximum
+		bool GetPacketLossAdaptiveEnabled() const       { return settings.value("settings/packet_loss_adaptive", false).toBool(); }
+		void SetPacketLossAdaptiveEnabled(bool enabled) { settings.setValue("settings/packet_loss_adaptive", enabled); }
+
+		// Bitrate in kbps that earlier sessions with a console showed to be too much, 0 for none
+		unsigned int GetAutoQualityBitrateLimit(const QString &key) const { return settings.value("auto_quality_limits/" + key, 0).toUInt(); }
+		void SetAutoQualityBitrateLimit(const QString &key, unsigned int limit)
+		{
+			if(limit)
+				settings.setValue("auto_quality_limits/" + key, limit);
+			else
+				settings.remove("auto_quality_limits/" + key);
+		}
+
 		float GetHapticOverride() const 			{ return settings.value("settings/haptic_override", 1.0).toFloat(); }
 		void SetHapticOverride(float override)	{ settings.setValue("settings/haptic_override", override); }
 
