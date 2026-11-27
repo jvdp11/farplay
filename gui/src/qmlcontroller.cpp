@@ -84,7 +84,14 @@ QmlController::QmlController(Controller *c, uint32_t shortcut, QObject *t, QObje
                 pressed_key = k.second;
                 sendKey(pressed_key);
                 repeat_running = 0;
-                repeat_timer->start(250);
+                // Only directions repeat while held. A held confirm, back or PS button
+                // used to fire again and again, which opened and closed what it had just opened.
+                const bool direction = pressed_key == Qt::Key_Up || pressed_key == Qt::Key_Down
+                    || pressed_key == Qt::Key_Left || pressed_key == Qt::Key_Right;
+                if (direction)
+                    repeat_timer->start(250);
+                else
+                    repeat_timer->stop();
             } else if (old_pressed && !pressed && pressed_key == k.second) {
                 repeat_timer->stop();
                 repeat_running = 1;
