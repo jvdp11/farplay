@@ -1,43 +1,80 @@
-# Unreleased
+# Farplay 0.2.0
 
+**Home screen**
+
+- **A menu on the PS button.** The home screen dims and Settings, Rest Mode
+  for the selected console and Quit come up as round buttons, as on the
+  console. The top of the home screen keeps only the controller, the PSN
+  account and the clock; adding a console by address and refreshing the
+  consoles from PSN moved into the settings.
+- **First start.** One page walks through signing in, registering a console
+  and playing, in place of the reminder dialogs.
+- **Rest mode and wake from the home screen**, without starting a stream.
+  Waking says so with a spinner until the console answers, and the console
+  stays listed while it starts instead of dropping off and coming back.
+- **What the console is playing.** A console that is on shows the cover of
+  the game it is running on its tile.
+- **The console's light strip glows** and a streak of light runs along it:
+  brisk while the console is on, slow in rest mode.
+- **Controller in the header** as an icon with its battery, a bolt while it
+  charges, and a flyout with connection and power. Bluetooth is told apart
+  from USB even on a charger.
+- **Navigation feedback.** A soft tick and a pulse on the controller while
+  moving through the menus; it can be turned off in the settings.
+- With a controller connected, Back buttons and Close hints stay out of the
+  way: circle goes back, as on the console.
+
+**During play**
+
+- **A new stream menu.** The picture sinks into the dark and a dock of round
+  buttons comes up: volume, microphone, screen fit, picture quality, display,
+  windowed or fullscreen, end session. Choices open as a card above their
+  button. The Display, Renderer and Color Mapping panels wear the same style
+  and return to the menu when closed.
+- **Windowed mode.** The stream switches between fullscreen and a window
+  from the menu.
+- **Connecting.** The waiting screens tick off what is happening: waking,
+  reaching the console, signing in, testing the connection, starting the
+  stream.
+- **Errors in plain words.** A failed session says what happened and what to
+  try, and stays on screen until dismissed.
+- **Unstable connection** shows as a small notice, only while packets are
+  being lost.
 - **The screen stays on while you play.** For the whole of a session, with
   or without input, Farplay asks the system not to start the screensaver,
   dim or lock: the idle-inhibit protocol on Wayland, the ScreenSaver and
   GNOME session services and logind over D-Bus, SetThreadExecutionState on
   Windows and a power assertion on macOS. The Wayland path is the one that
   has been run; the Windows and macOS ones have not been built.
+- **Smoother stream.** A larger network receive buffer, frames shown as
+  soon as they are decoded in direct mapping, and one render per scene
+  change.
 
-- **First start.** One page walks through signing in, registering a console
-  and playing, in place of the reminder dialogs.
-- **Connecting.** The waiting screens tick off what is happening: waking,
-  reaching the console, signing in, testing the connection, starting the
-  stream.
-- **What the console is playing.** A console that is on shows the cover of
-  the game it is running on its tile.
-- **Rest mode and wake from the home screen**, without starting a stream.
-- **Controller in the header**: which controller, and its battery or that it
-  is on a cable.
-- **Errors in plain words.** A failed session says what happened and what to
-  try, and stays on screen until dismissed.
-- **Unstable connection** shows as a small notice during play, only while
-  packets are being lost.
-- **Navigation feedback.** A soft tick and a pulse on the controller while
-  moving through the menus; it can be turned off in the settings.
-- **Steam.** The Steam shortcut button, dialog and reminder are gone.
+**Settings**
 
 - **Quality presets.** Best picture, Balanced and Lowest delay set
   resolution, bitrate, codec and renderer together; the individual
   settings stay underneath as fine-tuning.
-- **Settings search**, a dot on every setting changed from its default,
-  and Reset This Section.
-- **Controller** as an icon with its battery in the header, a bolt while it
-  charges, and a flyout with connection, power and haptics. Bluetooth is
-  told apart from USB even on a charger.
-- **Smoother stream.** A larger network receive buffer, frames shown as
-  soon as they are decoded in direct mapping, and one render per scene
-  change.
+- **Search**, a dot on every setting changed from its default, and Reset
+  This Section.
 - The remaining stock-looking dialogs (renderer fine-tuning, controller
   mapping, PSN sign-in, profile, PIN) share the interface's style.
+
+**Fixes**
+
+- The app could end without a word when a console that had just woken
+  closed a connection; the write now fails and the session ends the
+  ordinary way.
+- A switch toggled with the controller's confirm button now saves its
+  setting.
+- The PSN name and picture are fetched at sign-in, not at the next start.
+- The home selection no longer jumps to the first console when anything
+  about a console changes.
+- A held controller button no longer repeats, except the directions.
+
+**Removed**
+
+- The Steam shortcut button, dialog and reminder.
 
 # Farplay 0.1.0
 
