@@ -32,7 +32,7 @@ DialogView {
             else
             {
                 logArea.text += msg + "\n";
-                logDialog.standardButtons = Dialog.Close;
+                logDialog.finished = true;
             }
         });
     }
@@ -75,62 +75,47 @@ DialogView {
                 }
             }
             anchors.fill: parent
-            ToolBar {
+            // Reload on the left, how far the page has loaded, and the way out to your own browser.
+            Item {
                 id: psnTokenToolbar
                 anchors {
                     top: parent.top
                     left: parent.left
                     right: parent.right
                 }
-                height: 80
+                height: Math.round(70 * root.ui)
 
                 RowLayout {
                     anchors {
                         fill: parent
-                        leftMargin: 10
-                        rightMargin: 10
+                        leftMargin: Math.round(Math.max(24 * root.ui, dialog.width * 0.04))
+                        rightMargin: Math.round(Math.max(24 * root.ui, dialog.width * 0.04))
                     }
-                    Button {
+                    spacing: Math.round(24 * root.ui)
+                    C.ActionButton {
                         id: reloadButton
-                        Layout.fillHeight: true
-                        Layout.preferredWidth: 350
-                        flat: true
                         text: qsTr("Reload and Clear Cookies")
-                        C.KeyHint {
-                            anchors {
-                                left: parent.left
-                                verticalCenter: parent.verticalCenter
-                                leftMargin: 12
-                            }
-                            pad: "L1"
-                        }
+                        pad: "L1"
+                        key: "PgUp"
                         onClicked: reloadTimer.start()
-                        Material.roundedScale: root.corner
-                        focusPolicy: Qt.NoFocus
                     }
                     C.ProgressBar {
                         id: browserProgresss
                         Layout.alignment: Qt.AlignVCenter
-                        Layout.preferredWidth: 300
+                        Layout.fillWidth: true
                         from: 0
                         to: 100
-                        value: webView.web.loadProgress
+                        value: webView.web ? webView.web.loadProgress : 0
+                        // Out of the way once the page is there.
+                        opacity: value > 0 && value < 100 ? 1.0 : 0.0
                         focusPolicy: Qt.NoFocus
+
+                        Behavior on opacity { NumberAnimation { duration: 200 } }
                     }
-                    Button {
+                    C.ActionButton {
                         id: extBrowserButton
-                        Layout.fillHeight: true
-                        Layout.preferredWidth: 300
-                        flat: true
-                        C.KeyHint {
-                            anchors {
-                                left: parent.left
-                                verticalCenter: parent.verticalCenter
-                                leftMargin: 12
-                            }
-                            pad: "R1"
-                        }
-                        focusPolicy: Qt.NoFocus
+                        pad: "R1"
+                        key: "PgDn"
                         text: qsTr("Use My Own Browser")
                         onClicked: {
                             nativeTokenForm.visible = false;
@@ -169,40 +154,34 @@ DialogView {
                 }
             }
 
-            GridLayout {
+            // What went wrong, and one button to try again.
+            ColumnLayout {
                 id: nativeErrorGrid
                 visible: false
                 anchors {
                     top: psnTokenToolbar.bottom
-                    left: parent.left
-                    right: parent.right
-                    topMargin: 50
+                    horizontalCenter: parent.horizontalCenter
+                    topMargin: Math.round(40 * root.ui)
                 }
-                columns: 2
-                rowSpacing: 10
-                columnSpacing: 20
+                width: Math.min(parent.width - Math.round(48 * root.ui), Math.round(640 * root.ui))
+                spacing: Math.round(12 * root.ui)
+
                 Label {
                     id: nativeErrorHeader
-                    text: qsTr("Could not get your PSN account ID:")
-                    Layout.fillHeight: true
-                    Layout.preferredWidth: 400
-                    Layout.leftMargin: 20
+                    Layout.fillWidth: true
+                    text: qsTr("Could not get your PSN account ID")
+                    font.bold: true
+                    font.pixelSize: Math.round(20 * root.ui)
+                    wrapMode: Text.WordWrap
                 }
 
                 Label {
                     id: nativeErrorLabel
-                    Layout.fillHeight: true
-                    Layout.preferredWidth: 400
-                    Layout.leftMargin: 20
+                    Layout.fillWidth: true
+                    color: theme.muted
+                    wrapMode: Text.WordWrap
                 }
 
-                Label {
-                    id: retryButton
-                    text: qsTr("Try signing in again")
-                    Layout.fillHeight: true
-                    Layout.preferredWidth: 300
-                    Layout.leftMargin: 20
-                }
                 C.Button {
                     firstInFocusChain: true
                     lastInFocusChain: true
@@ -214,9 +193,8 @@ DialogView {
                         webView.visible = true;
                         webView.web.url = Chiaki.psnLoginUrl();
                     }
-                    Layout.preferredWidth: 200
-                    Layout.fillHeight: true
-                    Layout.leftMargin: 20
+                    Layout.alignment: Qt.AlignLeft
+                    Layout.topMargin: Math.round(10 * root.ui)
                 }
             }
             Item {
@@ -227,8 +205,8 @@ DialogView {
                     bottom: parent.bottom
                     left: parent.left
                     right: parent.right
-                    leftMargin: 10
-                    rightMargin: 10
+                    leftMargin: Math.round(10 * root.ui)
+                    rightMargin: Math.round(10 * root.ui)
                 }
                 property bool started: false
                 Component.onCompleted: {
@@ -264,7 +242,7 @@ DialogView {
                                         else
                                         {
                                             logArea.text += msg + '\n';
-                                            logDialog.standardButtons = Dialog.Close;
+                                            logDialog.finished = true;
                                         }
                                     });
                                     request.reject();
@@ -290,11 +268,11 @@ DialogView {
             anchors {
                 top: parent.top
                 horizontalCenter: parent.horizontalCenter
-                topMargin: 50
+                topMargin: Math.round(40 * root.ui)
             }
             columns: 2
-            rowSpacing: 10
-            columnSpacing: 20
+            rowSpacing: Math.round(16 * root.ui)
+            columnSpacing: Math.round(20 * root.ui)
 
             Label {
                 text: qsTr("1. Open this address in your browser and sign in")
@@ -306,7 +284,7 @@ DialogView {
                 text: psnurl
                 echoMode: Chiaki.settings.streamerMode ? TextInput.Password : TextInput.Normal
                 visible: false
-                Layout.preferredWidth: 400
+                Layout.preferredWidth: Math.round(400 * root.ui)
             }
 
             C.Button {
@@ -326,10 +304,10 @@ DialogView {
                 text: qsTr("2. Paste the address the browser ends on")
             }
 
-            TextField {
+            C.InputField {
                 id: url
                 echoMode: Chiaki.settings.streamerMode ? TextInput.Password : TextInput.Normal
-                Layout.preferredWidth: 400
+                Layout.preferredWidth: Math.round(400 * root.ui)
                 KeyNavigation.priority: {
                     if(readOnly)
                         KeyNavigation.BeforeItem
@@ -350,7 +328,7 @@ DialogView {
                     anchors {
                         left: parent.right
                         verticalCenter: parent.verticalCenter
-                        leftMargin: 10
+                        leftMargin: Math.round(12 * root.ui)
                     }
                     onClicked: url.paste()
                     KeyNavigation.priority: KeyNavigation.BeforeItem
@@ -367,28 +345,22 @@ DialogView {
         }
 
         Item {
-            Dialog {
+            C.PopupPanel {
                 id: logDialog
-                parent: Overlay.overlay
-                // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
-                Material.theme: theme.light ? Material.Light : Material.Dark
-                Material.accent: theme.accent
-                Material.background: theme.surface
-                Material.foreground: theme.foreground
-                x: Math.round((root.width - width) / 2)
-                y: Math.round((root.height - height) / 2)
+                // Set once the sign-in has run its course, well or badly.
+                property bool finished: false
                 title: qsTr("Signing in to PSN")
-                modal: true
+                closeText: finished ? qsTr("Close") : qsTr("Cancel")
+                closeKey: finished ? "Enter" : "Esc"
+                closeGlyph: finished ? "cross" : "moon"
                 closePolicy: Popup.NoAutoClose
-                standardButtons: Dialog.Cancel
-                Material.roundedScale: root.corner
                 onOpened: logArea.forceActiveFocus(Qt.TabFocusReason)
                 onClosed: root.showMainView();
 
                 Flickable {
                     id: logFlick
-                    implicitWidth: 600
-                    implicitHeight: 400
+                    implicitWidth: Math.round(600 * root.ui)
+                    implicitHeight: Math.round(360 * root.ui)
                     clip: true
                     contentWidth: logArea.contentWidth
                     contentHeight: logArea.contentHeight
@@ -403,7 +375,7 @@ DialogView {
                         id: logArea
                         width: logFlick.width
                         wrapMode: TextEdit.Wrap
-                        Keys.onReturnPressed: if (logDialog.standardButtons == Dialog.Close) logDialog.close()
+                        Keys.onReturnPressed: if (logDialog.finished) logDialog.close()
                         Keys.onEscapePressed: logDialog.close()
                         Keys.onPressed: (event) => {
                             switch (event.key) {
