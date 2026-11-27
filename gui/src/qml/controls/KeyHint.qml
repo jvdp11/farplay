@@ -14,7 +14,7 @@ Item {
     property color color: theme.muted
     // Callers hide the hint with this; visible also depends on there being one to show.
     property bool shown: true
-    readonly property bool usePad: Chiaki.controllers.length > 0 || lookView === "pad"
+    readonly property bool usePad: Chiaki.controllers.length > 0 || lookView.startsWith("pad")
     readonly property bool playStation: {
         for (let i = 0; i < Chiaki.controllers.length; ++i)
             if (Chiaki.controllers[i].playStation)

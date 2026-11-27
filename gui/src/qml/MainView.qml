@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import QtQuick.Controls.Material
+import QtQuick.Effects
 import "controls" as C
 
 import org.streetpea.chiaking
@@ -81,6 +82,12 @@ Pane {
         const items = shown(zone === "top" ? topItems : actionItems);
         const i = items.indexOf(navItem);
         navItem = items[Math.max(0, Math.min(items.length - 1, i + step))];
+    }
+    // For screenshots: CHIAKI_NG_LOOK=pad:next selects the next console after a moment.
+    Timer {
+        interval: 4000
+        running: lookView === "pad:next"
+        onTriggered: consolePane.moveConsole(1)
     }
     onVisibleHostsChanged: enterZone(visibleHosts === 0 ? "actions" : "row")
     Component.onCompleted: enterZone("row")
@@ -164,6 +171,9 @@ Pane {
         return n;
     }
     readonly property real u: root.ui
+    function mix(a, b, t) {
+        return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);
+    }
     readonly property real sideMargin: Math.round(Math.max(48 * u, width * 0.06))
     readonly property real tile: Math.round(168 * u)
     // The selected console; the panel under the row describes it.
@@ -282,7 +292,7 @@ Pane {
         }
     }
 
-    // The consoles, in a row. The selected one grows and takes the accent.
+    // The consoles, in a row. The selected one grows, takes a ring and a glow.
     ListView {
         id: hostsView
         keyNavigationWraps: true
@@ -293,11 +303,11 @@ Pane {
             left: parent.left
             right: parent.right
         }
-        height: Math.round(consolePane.tile * 1.3)
+        height: Math.round(consolePane.tile * 1.3 + 28 * consolePane.u)
         leftMargin: consolePane.sideMargin
         rightMargin: consolePane.sideMargin
         visible: consolePane.visibleHosts > 0
-        highlightMoveDuration: 220
+        highlightMoveDuration: 260
         preferredHighlightBegin: consolePane.sideMargin
         preferredHighlightEnd: width - consolePane.sideMargin
         highlightRangeMode: ListView.ApplyRange
@@ -322,9 +332,12 @@ Pane {
         delegate: Item {
             id: delegate
             visible: modelData.display
-            width: modelData.display ? Math.round(consolePane.tile * (raised ? 1.3 : 1.0) + 18 * consolePane.u) : 0
+            width: modelData.display ? Math.round(consolePane.tile * (raised ? 1.3 : 1.0) + 24 * consolePane.u) : 0
             height: ListView.view ? ListView.view.height : 0
 
+            // The list is rebuilt whenever a console reports in; this tells
+            // the same console from another one.
+            readonly property string hostKey: (modelData.mac || modelData.address || modelData.name || "") + "/" + index
             readonly property var host: modelData
             readonly property bool selected: ListView.isCurrentItem
             // The selected console stands out only while the focus is on it or its actions.
@@ -372,8 +385,6 @@ Pane {
                 return "";
             }
 
-            Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-
             function connectToHost() {
                 if(modelData.discovered)
                     Chiaki.connectToHost(index, modelData.name);
@@ -397,42 +408,115 @@ Pane {
                 root.showConsolePinDialog(index);
             }
 
-            Rectangle {
+            Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.OutQuart } }
+
+            Item {
                 id: card
                 anchors {
                     left: parent.left
                     bottom: parent.bottom
-                    bottomMargin: Math.round(6 * consolePane.u)
+                    bottomMargin: Math.round(20 * consolePane.u)
                 }
                 width: Math.round(consolePane.tile * (delegate.raised ? 1.3 : 1.0))
                 height: width
-                radius: root.corner
-                color: Qt.alpha(theme.surface, delegate.selected ? 0.95 : 0.6)
-                border.width: delegate.selected ? Math.max(2, Math.round(3 * consolePane.u)) : 1
-                border.color: delegate.selected ? (consolePane.zone === "row" ? theme.foreground : Qt.alpha(theme.foreground, 0.45)) : theme.border
-                opacity: delegate.selected || cardMouse.containsMouse ? 1.0 : 0.7
+                scale: cardMouse.pressed ? 0.97 : 1.0
+                readonly property real round: Math.round(root.corner * 1.5)
+                // 0 to 1 and back, slowly: the selected console floats on it.
+                property real bob: 0
 
-                Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                Behavior on opacity { NumberAnimation { duration: 160 } }
-                Behavior on border.color { ColorAnimation { duration: 160 } }
+                Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.OutQuart } }
+                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
-                // The console drawings are dark, so they sit on a lighter plate.
+                SequentialAnimation on bob {
+                    running: delegate.raised && consolePane.visible
+                    loops: Animation.Infinite
+                    NumberAnimation { to: 1; duration: 2600; easing.type: Easing.InOutSine }
+                    NumberAnimation { to: 0; duration: 2600; easing.type: Easing.InOutSine }
+                }
+
+                // The selected tile throws the accent's light on the floor,
+                // the others an ordinary shadow.
+                RectangularShadow {
+                    anchors.fill: plate
+                    radius: plate.radius
+                    offset.y: Math.round((delegate.raised ? 14 : 6) * consolePane.u)
+                    blur: Math.round((delegate.raised ? 46 : 18) * consolePane.u)
+                    spread: delegate.raised ? Math.round(2 * consolePane.u) : 0
+                    color: delegate.raised ? Qt.alpha(theme.accent, theme.light ? 0.55 : 0.60 + 0.15 * card.bob)
+                                           : Qt.alpha("black", theme.light ? 0.18 : 0.35)
+
+                    Behavior on blur { NumberAnimation { duration: 260; easing.type: Easing.OutQuart } }
+                }
+
+                Rectangle {
+                    id: plate
+                    anchors.fill: parent
+                    radius: card.round
+                    border.width: 1
+                    border.color: Qt.alpha(theme.foreground, 0.16)
+                    // Lit from above, so the dark console drawing stands out.
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: consolePane.mix(theme.surface, theme.light ? theme.background : theme.foreground, theme.light ? 0.6 : 0.34) }
+                        GradientStop { position: 0.72; color: consolePane.mix(theme.surface, theme.accent, 0.16) }
+                        GradientStop { position: 1.0; color: consolePane.mix(theme.surface, theme.background, 0.35) }
+                    }
+                }
+
+                // The console's own light, pooled behind it: steady when on,
+                // breathing in rest mode.
+                Item {
+                    id: stage
+                    anchors {
+                        fill: parent
+                        margins: Math.round(12 * consolePane.u)
+                        bottomMargin: Math.round(38 * consolePane.u)
+                    }
+
+                    RectangularShadow {
+                        anchors {
+                            horizontalCenter: parent.horizontalCenter
+                            verticalCenter: parent.verticalCenter
+                            verticalCenterOffset: parent.height * 0.16
+                        }
+                        width: parent.width * 0.62
+                        height: parent.height * 0.10
+                        radius: height / 2
+                        blur: parent.width * 0.36
+                        color: delegate.statusColor
+                        opacity: !delegate.ready && !delegate.standby ? 0.0
+                               : delegate.raised ? (delegate.standby ? 0.25 + 0.4 * card.bob : 0.6 + 0.15 * card.bob)
+                               : 0.4
+
+                        Behavior on opacity { NumberAnimation { duration: 260 } }
+                    }
+
+                    Image {
+                        id: art
+                        anchors.centerIn: parent
+                        width: parent.width
+                        height: parent.height
+                        fillMode: Image.PreserveAspectFit
+                        source: "image://svg/console-ps" + (modelData.ps5 ? "5" : "4") + (delegate.standby ? "#light_standby" : "#light_on")
+                        sourceSize: Qt.size(Math.round(consolePane.tile * 1.3), Math.round(consolePane.tile * 1.3))
+                        // It floats while selected and leans after the pointer.
+                        transform: Translate {
+                            x: cardMouse.containsMouse ? (cardMouse.mouseX / card.width - 0.5) * 10 * consolePane.u : 0
+                            y: (delegate.raised ? -5 * consolePane.u * card.bob : 0)
+                               + (cardMouse.containsMouse ? (cardMouse.mouseY / card.height - 0.5) * 6 * consolePane.u : 0)
+                        }
+                    }
+                }
+
+                // A sheen across the top half, like glass.
                 Rectangle {
                     anchors {
                         fill: parent
-                        margins: Math.round(14 * consolePane.u)
-                        bottomMargin: Math.round(40 * consolePane.u)
+                        margins: 1
                     }
-                    radius: root.corner
-                    color: theme.light ? "transparent" : Qt.alpha(theme.foreground, 0.14)
-
-                    Image {
-                        anchors.centerIn: parent
-                        width: parent.width * 0.78
-                        height: parent.height * 0.78
-                        fillMode: Image.PreserveAspectFit
-                        source: "image://svg/console-ps" + (modelData.ps5 ? "5" : "4") + (delegate.standby ? "#light_standby" : "#light_on")
-                        sourceSize: Qt.size(width, height)
+                    radius: card.round - 1
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: Qt.alpha("white", theme.light ? 0.35 : 0.10) }
+                        GradientStop { position: 0.45; color: Qt.alpha("white", 0.0) }
                     }
                 }
 
@@ -441,8 +525,8 @@ Pane {
                         left: parent.left
                         right: parent.right
                         bottom: parent.bottom
-                        margins: Math.round(14 * consolePane.u)
-                        bottomMargin: Math.round(11 * consolePane.u)
+                        margins: Math.round(16 * consolePane.u)
+                        bottomMargin: Math.round(13 * consolePane.u)
                     }
                     spacing: Math.round(8 * consolePane.u)
 
@@ -462,6 +546,31 @@ Pane {
                     }
                 }
 
+                // Consoles that aren't selected sit back in the dark.
+                Rectangle {
+                    anchors.fill: parent
+                    radius: card.round
+                    color: theme.background
+                    opacity: delegate.raised || cardMouse.containsMouse ? 0.0 : delegate.selected ? 0.15 : 0.38
+
+                    Behavior on opacity { NumberAnimation { duration: 200 } }
+                }
+
+                // The focus: a ring standing a little off the tile.
+                Rectangle {
+                    anchors {
+                        fill: parent
+                        margins: -Math.round(6 * consolePane.u)
+                    }
+                    radius: card.round + Math.round(6 * consolePane.u)
+                    color: "transparent"
+                    border.width: Math.max(2, Math.round(3 * consolePane.u))
+                    border.color: theme.foreground
+                    opacity: !delegate.selected ? 0.0 : consolePane.zone === "row" ? 1.0 : 0.4
+
+                    Behavior on opacity { NumberAnimation { duration: 180 } }
+                }
+
                 MouseArea {
                     id: cardMouse
                     anchors.fill: parent
@@ -478,22 +587,18 @@ Pane {
     }
 
     // The selected console: what it is, how it is doing, and what you can do.
-    ColumnLayout {
-        id: detail
-        anchors {
-            top: hostsView.bottom
-            topMargin: Math.round(28 * consolePane.u)
-            left: parent.left
-            leftMargin: consolePane.sideMargin
-            right: parent.right
-            rightMargin: consolePane.sideMargin
-        }
+    // Its name and status cross-fade when another console is selected.
+    component HostText: ColumnLayout {
+        property var info: null
         spacing: Math.round(10 * consolePane.u)
-        visible: consolePane.current !== null
+        opacity: 0
+        visible: opacity > 0
+        property real shift: 0
+        transform: Translate { x: shift }
 
         Label {
             Layout.fillWidth: true
-            text: consolePane.current ? consolePane.current.title : ""
+            text: info ? info.title : ""
             font.pixelSize: Math.round(40 * consolePane.u)
             font.bold: true
             elide: Text.ElideRight
@@ -506,22 +611,97 @@ Pane {
                 implicitWidth: Math.round(11 * consolePane.u)
                 implicitHeight: implicitWidth
                 radius: implicitWidth / 2
-                color: consolePane.current ? consolePane.current.statusColor : "transparent"
+                color: info ? info.statusColor : "transparent"
             }
 
             Label {
-                text: consolePane.current ? consolePane.current.statusText : ""
-                color: consolePane.current ? consolePane.current.statusColor : theme.muted
+                text: info ? info.statusText : ""
+                color: info ? info.statusColor : theme.muted
                 font.pixelSize: Math.round(19 * consolePane.u)
             }
         }
 
         Label {
             Layout.fillWidth: true
-            text: consolePane.current ? consolePane.current.details : ""
+            text: info ? info.details : ""
             color: theme.muted
             font.pixelSize: Math.round(15 * consolePane.u)
             elide: Text.ElideRight
+        }
+    }
+
+    ColumnLayout {
+        id: detail
+        anchors {
+            top: hostsView.bottom
+            topMargin: Math.round(14 * consolePane.u)
+            left: parent.left
+            leftMargin: consolePane.sideMargin
+            right: parent.right
+            rightMargin: consolePane.sideMargin
+        }
+        spacing: Math.round(10 * consolePane.u)
+        visible: consolePane.current !== null
+
+        readonly property var info: consolePane.current ? ({
+            key: consolePane.current.hostKey,
+            title: consolePane.current.title,
+            statusText: consolePane.current.statusText,
+            statusColor: consolePane.current.statusColor,
+            details: consolePane.current.details
+        }) : null
+        readonly property var blocks: [textA, textB]
+        property int front: 0
+        property int lastIndex: -1
+        onInfoChanged: {
+            if (!info)
+                return;
+            const shown = blocks[front];
+            const index = hostsView.currentIndex;
+            if (!shown.info || shown.info.key === info.key) {
+                // The same console with news, or the first one: no fuss.
+                shown.info = info;
+                shown.opacity = 1;
+                shown.shift = 0;
+                lastIndex = index;
+                return;
+            }
+            const way = index < lastIndex ? -1 : 1;
+            lastIndex = index;
+            front = 1 - front;
+            const next = blocks[front];
+            next.info = info;
+            swap.stop();
+            fadeOut.target = shown;
+            slideOut.target = shown;
+            slideOut.to = -way * Math.round(28 * consolePane.u);
+            fadeIn.target = next;
+            slideIn.target = next;
+            slideIn.from = way * Math.round(28 * consolePane.u);
+            swap.start();
+        }
+
+        ParallelAnimation {
+            id: swap
+            NumberAnimation { id: fadeOut; property: "opacity"; to: 0; duration: 130; easing.type: Easing.OutCubic }
+            NumberAnimation { id: slideOut; property: "shift"; duration: 130; easing.type: Easing.InCubic }
+            NumberAnimation { id: fadeIn; property: "opacity"; to: 1; duration: 280; easing.type: Easing.OutCubic }
+            NumberAnimation { id: slideIn; property: "shift"; to: 0; duration: 280; easing.type: Easing.OutQuart }
+        }
+
+        Item {
+            Layout.fillWidth: true
+            implicitHeight: Math.max(textA.implicitHeight, textB.implicitHeight)
+
+            HostText {
+                id: textA
+                width: parent.width
+            }
+
+            HostText {
+                id: textB
+                width: parent.width
+            }
         }
 
         RowLayout {
