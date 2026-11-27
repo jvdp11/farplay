@@ -19,10 +19,64 @@ ComboBox {
         Behavior on border.color { ColorAnimation { duration: 120 } }
         Behavior on color { ColorAnimation { duration: 120 } }
     }
-    popup.background: Rectangle {
-        radius: theme.radius
-        color: theme.surface
-        border.color: theme.border
+    // The list opens under the field, in the same flat style.
+    delegate: ItemDelegate {
+        id: option
+        required property var model
+        required property int index
+        width: ListView.view ? ListView.view.width : control.width
+        height: Math.round(44 * root.ui)
+        highlighted: control.highlightedIndex === index
+        padding: 0
+        font.pixelSize: control.popup.font.pixelSize
+        text: control.textRole ? (Array.isArray(control.model) ? control.model[index][control.textRole] : model[control.textRole]) : (model.modelData !== undefined ? model.modelData : control.textAt(index))
+
+        background: Rectangle {
+            color: option.highlighted ? theme.accent : option.hovered ? Qt.alpha(theme.foreground, 0.08) : "transparent"
+        }
+
+        contentItem: Label {
+            leftPadding: Math.round(16 * root.ui)
+            rightPadding: Math.round(16 * root.ui)
+            text: option.text
+            font: option.font
+            color: option.highlighted ? theme.accentForeground : theme.foreground
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+        }
+    }
+
+    popup: Popup {
+        y: control.height + Math.round(4 * root.ui)
+        width: control.width
+        height: Math.min(contentItem.implicitHeight + 2, control.Window.height - topMargin - bottomMargin)
+        topMargin: Math.round(12 * root.ui)
+        bottomMargin: Math.round(12 * root.ui)
+        padding: 1
+        font.pixelSize: control.font.pixelSize
+
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 120 }
+        }
+        exit: Transition {
+            NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 100 }
+        }
+
+        contentItem: ListView {
+            clip: true
+            implicitHeight: contentHeight
+            model: control.delegateModel
+            currentIndex: control.highlightedIndex
+            highlightMoveDuration: 0
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollIndicator.vertical: ScrollIndicator {}
+        }
+
+        background: Rectangle {
+            radius: theme.radius
+            color: theme.surface
+            border.color: theme.border
+        }
     }
     // What this control does, shown in the dialog's help line while it has
     // focus or the pointer is over it.

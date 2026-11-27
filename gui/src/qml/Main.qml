@@ -252,6 +252,7 @@ Item {
     }
 
     Component.onCompleted: {
+        Chiaki.settings.refreshPsnOnlineId();
         if (Chiaki.session)
             stack.replace(stack.get(0), streamViewComponent, {}, StackView.Immediate);
         else if (Chiaki.autoConnect)
@@ -543,6 +544,12 @@ Item {
 
     RemindDialog {
         id: remindDialog
+    }
+
+    // Who is signed in to PSN, asked for whenever the token is new.
+    Connections {
+        target: Chiaki.settings
+        function onPsnAuthTokenChanged() { Chiaki.settings.refreshPsnOnlineId(); }
     }
 
     Connections {

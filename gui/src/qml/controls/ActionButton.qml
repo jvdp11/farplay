@@ -23,7 +23,7 @@ Button {
     topInset: 0
     bottomInset: 0
     implicitHeight: Math.round(42 * root.ui)
-    opacity: enabled ? 1.0 : 0.4
+    opacity: enabled ? 1.0 : 0.55
 
     background: Rectangle {
         radius: theme.radius

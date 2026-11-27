@@ -2937,6 +2937,49 @@ DialogView {
                         rowSpacing: 20
                         columnSpacing: 10
 
+                        // Who is signed in, or that nobody is.
+                        RowLayout {
+                            Layout.columnSpan: 3
+                            Layout.bottomMargin: Math.round(8 * root.ui)
+                            spacing: Math.round(14 * root.ui)
+
+                            Rectangle {
+                                implicitWidth: Math.round(52 * root.ui)
+                                implicitHeight: implicitWidth
+                                radius: theme.radius > 0 ? implicitWidth / 2 : 0
+                                color: resetPsnTokens.visible ? theme.colors.blue : Qt.alpha(theme.foreground, 0.16)
+
+                                Label {
+                                    anchors.centerIn: parent
+                                    text: resetPsnTokens.visible && Chiaki.settings.psnOnlineId ? Chiaki.settings.psnOnlineId.charAt(0).toUpperCase() : "?"
+                                    color: resetPsnTokens.visible ? theme.background : theme.muted
+                                    font.pixelSize: Math.round(24 * root.ui)
+                                    font.bold: true
+                                }
+                            }
+
+                            ColumnLayout {
+                                spacing: Math.round(2 * root.ui)
+
+                                Label {
+                                    text: !resetPsnTokens.visible ? qsTr("Not signed in")
+                                        : Chiaki.settings.streamerMode ? qsTr("Signed in")
+                                        : Chiaki.settings.psnOnlineId ? Chiaki.settings.psnOnlineId
+                                        : qsTr("Signed in")
+                                    font.pixelSize: Math.round(22 * root.ui)
+                                    font.bold: true
+                                }
+
+                                Label {
+                                    text: resetPsnTokens.visible
+                                        ? qsTr("Signed in to PlayStation Network. Consoles on this account register by themselves.")
+                                        : qsTr("Sign in to register consoles automatically and to play away from home.")
+                                    color: theme.muted
+                                    font.pixelSize: Math.round(14 * root.ui)
+                                }
+                            }
+                        }
+
                         C.Button {
                             help: qsTr("Sign in to PlayStation Network so consoles register by themselves and you can play away from home without port forwarding.")
                             id: openPsnLogin

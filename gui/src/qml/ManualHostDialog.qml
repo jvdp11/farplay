@@ -48,6 +48,8 @@ DialogView {
 
             C.ComboBox {
                 id: consoleCombo
+                // For screenshots: CHIAKI_NG_LOOK=combo shows the list open.
+                Timer { interval: 800; running: lookView === "combo"; onTriggered: consoleCombo.popup.open() }
                 help: qsTr("Use an existing registration if this console is already paired, or register it the first time you connect.")
                 Layout.preferredWidth: 400
                 lastInFocusChain: true

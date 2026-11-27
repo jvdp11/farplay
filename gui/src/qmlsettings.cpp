@@ -1,3 +1,7 @@
+#include "jsonrequester.h"
+#include "psnaccountid.h"
+#include <QJsonDocument>
+#include <QJsonObject>
 #include "qmlsettings.h"
 #include "sessionlog.h"
 
@@ -796,6 +800,37 @@ void QmlSettings::setPsnAccountId(const QString &account_id)
 {
     settings->SetPsnAccountId(account_id);
     emit psnAccountIdChanged();
+    // Signing out clears the account, and with it the name shown for it.
+    if (account_id.isEmpty() && !settings->GetPsnOnlineId().isEmpty()) {
+        settings->SetPsnOnlineId({});
+        emit psnOnlineIdChanged();
+    }
+}
+
+QString QmlSettings::psnOnlineId() const
+{
+    return settings->GetPsnOnlineId();
+}
+
+void QmlSettings::refreshPsnOnlineId()
+{
+    const QString token = settings->GetPsnAuthToken();
+    if (token.isEmpty())
+        return;
+    // The same token lookup the sign-in uses for the account ID also names the account.
+    auto *requester = new JsonRequester(this);
+    connect(requester, &JsonRequester::requestFinished, this, [this, requester](const QString &, const QJsonDocument &json) {
+        const QString name = json.object().value("online_id").toString();
+        if (!name.isEmpty() && name != settings->GetPsnOnlineId()) {
+            settings->SetPsnOnlineId(name);
+            emit psnOnlineIdChanged();
+        }
+        requester->deleteLater();
+    });
+    // An expired token just leaves the last known name in place.
+    connect(requester, &JsonRequester::requestError, requester, &QObject::deleteLater);
+    requester->makeGetRequest(QString("%1/%2").arg(PSNAuth::TOKEN_URL, token),
+                              JsonRequester::generateBasicAuthHeader(PSNAuth::CLIENT_ID, PSNAuth::CLIENT_SECRET), "application/json");
 }
 
 bool QmlSettings::mouseTouchEnabled() const
@@ -1946,6 +1981,7 @@ void QmlSettings::refreshAllKeys()
     emit psnRefreshTokenChanged();
     emit psnAuthTokenExpiryChanged();
     emit psnAccountIdChanged();
+    emit psnOnlineIdChanged();
     emit mouseTouchEnabledChanged();
     emit keyboardEnabledChanged();
     emit dpadTouchEnabledChanged();

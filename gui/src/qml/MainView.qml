@@ -21,7 +21,7 @@ Pane {
                 root.showConfirmDialog(qsTr("Delete Console"), qsTr("Are you sure you want to delete this console?"), () => {});
             else if (lookView === "remind")
                 root.showRemindDialog(qsTr("Remote Play via PSN"), qsTr("Would you like to connect to PSN?"), true, () => {});
-            else if (lookView === "manual")
+            else if (lookView === "manual" || lookView === "combo")
                 root.showManualHostDialog();
             return;
         }
@@ -204,6 +204,25 @@ Pane {
                 glyph: "moon"
                 outlined: false
                 onClicked: root.showConfirmDialog(qsTr("Quit"), qsTr("Are you sure you want to quit?"), () => Qt.quit())
+            }
+
+            // Who is signed in to PSN.
+            RowLayout {
+                Layout.leftMargin: 18 * consolePane.u
+                spacing: Math.round(8 * consolePane.u)
+                visible: Chiaki.settings.psnAuthToken !== ""
+
+                Rectangle {
+                    implicitWidth: Math.round(9 * consolePane.u)
+                    implicitHeight: implicitWidth
+                    radius: implicitWidth / 2
+                    color: theme.colors.blue
+                }
+
+                Label {
+                    text: Chiaki.settings.streamerMode ? qsTr("PSN") : (Chiaki.settings.psnOnlineId || qsTr("PSN"))
+                    font.pixelSize: Math.round(16 * consolePane.u)
+                }
             }
 
             Label {
@@ -609,6 +628,16 @@ Pane {
                     }
                 }
             }
+        }
+
+        Label {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: Math.round(6 * consolePane.u)
+            visible: Chiaki.discoveryEnabled
+            horizontalAlignment: Text.AlignHCenter
+            color: theme.muted
+            font.pixelSize: Math.round(14 * consolePane.u)
+            text: qsTr("Still nothing? A firewall on this computer may be dropping the console's replies.\nAllow UDP ports 9303 to 9319 from your network, or add the console by its address.")
         }
 
         RowLayout {

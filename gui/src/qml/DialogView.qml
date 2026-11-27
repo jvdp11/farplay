@@ -110,7 +110,8 @@ Item {
             C.ActionButton {
                 id: okButton
                 pad: "menu"
-                primary: true
+                // Accent once it can be used; until then it sits back as an outline.
+                primary: enabled
                 visible: text !== ""
                 onClicked: dialog.accepted()
             }
