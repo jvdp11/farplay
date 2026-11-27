@@ -420,7 +420,7 @@ DialogView {
                         C.ComboBox {
                             help: qsTr("What happens to the console when you end a session: leave it on, put it in rest mode, or ask each time.")
                             id: disconnectAction
-                            Layout.preferredWidth: 400
+                            Layout.preferredWidth: Math.round(400 * root.ui)
                             firstInFocusChain: true
                             model: [qsTr("Leave Console On"), qsTr("Put Console in Rest Mode"), qsTr("Ask")]
                             currentIndex: Chiaki.settings.disconnectAction
@@ -441,7 +441,7 @@ DialogView {
 
                         C.ComboBox {
                             help: qsTr("What happens to the console when this computer goes to sleep during a session.")
-                            Layout.preferredWidth: 400
+                            Layout.preferredWidth: Math.round(400 * root.ui)
                             model: [qsTr("Leave Console On"), qsTr("Put Console in Rest Mode")]
                             currentIndex: Chiaki.settings.suspendAction
                             onActivated: index => Chiaki.settings.suspendAction = index
@@ -515,7 +515,7 @@ DialogView {
 
                         C.ComboBox {
                             help: qsTr("Turn off sound, picture, or both for a session, for example to use only the controller or only the audio.")
-                            Layout.preferredWidth: 400
+                            Layout.preferredWidth: Math.round(400 * root.ui)
                             model: [qsTr("Audio and Video Enabled"), qsTr("Audio Disabled"), qsTr("Video Disabled"), qsTr("Audio and Video Disabled")]
                             currentIndex: Chiaki.settings.audioVideoDisabled
                             onActivated: index => Chiaki.settings.audioVideoDisabled = index
@@ -534,7 +534,7 @@ DialogView {
                         }
 
                         Label {
-                            Layout.maximumWidth: 600
+                            Layout.maximumWidth: Math.round(600 * root.ui)
                             text: Chiaki.settings.logDirectory
                             verticalAlignment: Text.AlignVCenter
                             fontSizeMode: Text.HorizontalFit
@@ -741,13 +741,13 @@ DialogView {
                         }
 
                     RowLayout {
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         spacing: 12
 
                         C.ComboBox {
                             help: qsTr("Decodes video on the graphics card. Auto picks the best one found; choose none to decode on the processor.")
                             id: hwDecoderCombo
-                            Layout.preferredWidth: 220
+                            Layout.preferredWidth: Math.round(220 * root.ui)
                             model: Chiaki.settings.availableDecoders
                             currentIndex: Math.max(0, model.indexOf(Chiaki.settings.decoder))
                             KeyNavigation.priority: KeyNavigation.BeforeItem
@@ -788,8 +788,8 @@ DialogView {
                     C.ComboBox {
                         help: qsTr("How the stream fills the window: its own resolution, a custom one, fullscreen, zoomed to hide black bars, or stretched.")
                         id: windowTypeCombo
-                        Layout.preferredWidth: 400
-                        popup.width: 500
+                        Layout.preferredWidth: Math.round(400 * root.ui)
+                        popup.width: Math.round(500 * root.ui)
                         model: [qsTr("Stream Resolution"), qsTr("Custom Resolution"), qsTr("Resizable Window"), qsTr("Fullscreen"), qsTr("Zoom (set in the stream menu)"), qsTr("Stretch")]
                         currentIndex: Chiaki.settings.windowType
                         onActivated: (index) => Chiaki.settings.windowType = index;
@@ -811,7 +811,7 @@ DialogView {
                     C.TextField {
                         help: qsTr("Window width in pixels when Window Type is Custom Resolution.")
                         id: customResolutionWidth
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         visible: Chiaki.settings.windowType == 1
                         text: Chiaki.settings.customResolutionWidth
                         Material.accent: text && !validate() ? Material.Red : undefined
@@ -846,7 +846,7 @@ DialogView {
                     C.TextField {
                         help: qsTr("Window height in pixels when Window Type is Custom Resolution.")
                         id: customResolutionHeight
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         visible: Chiaki.settings.windowType == 1
                         text: Chiaki.settings.customResolutionHeight
                         Material.accent: text && !validate() ? Material.Red : undefined
@@ -936,7 +936,7 @@ DialogView {
 
                     C.ComboBox {
                         help: qsTr("Picture quality of the renderer. Higher presets sharpen and upscale more and need more graphics power.")
-                        Layout.preferredWidth: 520
+                        Layout.preferredWidth: Math.round(520 * root.ui)
                         model: [qsTr("Fast"), qsTr("Default"), qsTr("High Quality"), qsTr("High Quality + Spatial Upscaling"), qsTr("High Quality + Advanced Spatial Upscaling"), qsTr("Custom")]
                         currentIndex: Chiaki.settings.videoPreset
                         onActivated: (index) => {
@@ -966,7 +966,7 @@ DialogView {
 
                     C.ComboBox {
                         help: qsTr("Direct Mapping shows every frame as soon as it is decoded, for the lowest delay. Frame Queue paces frames evenly and allows the frame mixer.")
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         model: [qsTr("Direct Mapping"), qsTr("Frame Queue")]
                         currentIndex: Chiaki.settings.directFrameMapping ? 0 : 1
                         onActivated: (index) => {
@@ -993,7 +993,7 @@ DialogView {
 
                     C.ComboBox {
                         help: qsTr("Blends frames when the stream and the display run at different rates. Only used with Frame Queue.")
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         model: [qsTr("None"), qsTr("Oversample"), qsTr("Hermite"), qsTr("Linear"), qsTr("Cubic")]
                         enabled: !Chiaki.settings.directFrameMapping
                         currentIndex: Chiaki.settings.directFrameMapping ? 0 : Chiaki.settings.placeboFrameMixer
@@ -1014,7 +1014,7 @@ DialogView {
 
                     C.ComboBox {
                         help: qsTr("The graphics API used to draw. Vulkan is faster and supports HDR; OpenGL is the fallback for older hardware. Applies after a restart.")
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         model: [qsTr("Vulkan"), qsTr("OpenGL")]
                         currentIndex: Chiaki.settings.rendererBackend
                         onActivated: (index) => {
@@ -1127,7 +1127,7 @@ DialogView {
                     C.ComboBox {
                         help: qsTr("PS4 and PS5 keep separate stream settings. Choose which console's settings to edit.")
                         id: consoleSelection
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         Layout.alignment: Qt.AlignLeft
                         model: [qsTr("PS4"), qsTr("PS5")]
                         currentIndex: selectedConsole
@@ -1192,7 +1192,7 @@ DialogView {
                     C.ComboBox {
                         help: qsTr("Picture size of the stream. Local is used on your home network, Remote over the internet. 1080p needs a PS5 or PS4 Pro.")
                         id: resolutionLocalPS4
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         model: [qsTr("360p"), qsTr("540p"), qsTr("720p (Default)"), qsTr("1080p (PS5 and PS4 Pro)")]
                         currentIndex: Chiaki.settings.resolutionLocalPS4 - 1
                         onActivated: (index) => {
@@ -1214,7 +1214,7 @@ DialogView {
                     C.ComboBox {
                         help: qsTr("Picture size of the stream. Local is used on your home network, Remote over the internet. 1080p needs a PS5 or PS4 Pro.")
                         id: resolutionRemotePS4
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         model: [qsTr("360p"), qsTr("540p"), qsTr("720p (Default)"), qsTr("1080p (PS5 and PS4 Pro)")]
                         currentIndex: Chiaki.settings.resolutionRemotePS4 - 1
                         onActivated: (index) => {
@@ -1236,7 +1236,7 @@ DialogView {
                     C.ComboBox {
                         help: qsTr("Picture size of the stream. Local is used on your home network, Remote over the internet. 1080p needs a PS5 or PS4 Pro.")
                         id: resolutionLocalPS5
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         model: [qsTr("360p"), qsTr("540p"), qsTr("720p"), qsTr("1080p (Default)")]
                         currentIndex: Chiaki.settings.resolutionLocalPS5 - 1
                         onActivated: (index) => {
@@ -1258,7 +1258,7 @@ DialogView {
                     C.ComboBox {
                         help: qsTr("Picture size of the stream. Local is used on your home network, Remote over the internet. 1080p needs a PS5 or PS4 Pro.")
                         id: resolutionRemotePS5
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         model: [qsTr("360p"), qsTr("540p"), qsTr("720p (Default)"), qsTr("1080p")]
                         currentIndex: Chiaki.settings.resolutionRemotePS5 - 1
                         onActivated: (index) => {
@@ -1285,7 +1285,7 @@ DialogView {
                     C.ComboBox {
                         help: qsTr("Frames per second of the stream. 60 is smoother; 30 needs half the bandwidth.")
                         id: fpsLocalPS4
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         model: [qsTr("30 fps"), qsTr("60 fps (Default)")]
                         currentIndex: (Chiaki.settings.fpsLocalPS4 / 30) - 1
                         onActivated: (index) => Chiaki.settings.fpsLocalPS4 = (index + 1) * 30
@@ -1304,7 +1304,7 @@ DialogView {
                     C.ComboBox {
                         help: qsTr("Frames per second of the stream. 60 is smoother; 30 needs half the bandwidth.")
                         id: fpsRemotePS4
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         model: [qsTr("30 fps"), qsTr("60 fps (Default)")]
                         currentIndex: (Chiaki.settings.fpsRemotePS4 / 30) - 1
                         onActivated: (index) => Chiaki.settings.fpsRemotePS4 = (index + 1) * 30
@@ -1323,7 +1323,7 @@ DialogView {
                     C.ComboBox {
                         help: qsTr("Frames per second of the stream. 60 is smoother; 30 needs half the bandwidth.")
                         id: fpsLocalPS5
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         model: [qsTr("30 fps"), qsTr("60 fps (Default)")]
                         currentIndex: (Chiaki.settings.fpsLocalPS5 / 30) - 1
                         onActivated: (index) => Chiaki.settings.fpsLocalPS5 = (index + 1) * 30
@@ -1342,7 +1342,7 @@ DialogView {
                     C.ComboBox {
                         help: qsTr("Frames per second of the stream. 60 is smoother; 30 needs half the bandwidth.")
                         id: fpsRemotePS5
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         model: [qsTr("30 fps"), qsTr("60 fps (Default)")]
                         currentIndex: (Chiaki.settings.fpsRemotePS5 / 30) - 1
                         onActivated: (index) => Chiaki.settings.fpsRemotePS5 = (index + 1) * 30
@@ -1377,7 +1377,7 @@ DialogView {
                             }
                             return rate;
                         }
-                        Layout.preferredWidth: 200
+                        Layout.preferredWidth: Math.round(200 * root.ui)
                         from: 2
                         to: 100
                         stepSize: 1
@@ -1392,7 +1392,8 @@ DialogView {
                                 verticalCenter: parent.verticalCenter
                                 leftMargin: 10
                             }
-                            text: (parent.value) + qsTr(" Mbps") + qsTr(" (%1 Mbps)").arg(parent.bitrate.toFixed(0))
+                            textFormat: Text.StyledText
+                            text: qsTr("%1 Mbps").arg(parent.value) + " <font color=\"" + theme.muted + "\">" + qsTr("· default %1").arg(parent.bitrate.toFixed(0)) + "</font>"
                         }
                     }
 
@@ -1410,7 +1411,7 @@ DialogView {
                             }
                             return rate;
                         }
-                        Layout.preferredWidth: 200
+                        Layout.preferredWidth: Math.round(200 * root.ui)
                         from: 2
                         to: 100
                         stepSize: 1
@@ -1427,7 +1428,8 @@ DialogView {
                                 verticalCenter: parent.verticalCenter
                                 leftMargin: 10
                             }
-                            text: (parent.value) + qsTr(" Mbps") + qsTr(" (%1 Mbps)").arg(parent.bitrate.toFixed(0))
+                            textFormat: Text.StyledText
+                            text: qsTr("%1 Mbps").arg(parent.value) + " <font color=\"" + theme.muted + "\">" + qsTr("· default %1").arg(parent.bitrate.toFixed(0)) + "</font>"
                         }
                     }
 
@@ -1445,7 +1447,7 @@ DialogView {
                             }
                             return rate;
                         }
-                        Layout.preferredWidth: 200
+                        Layout.preferredWidth: Math.round(200 * root.ui)
                         from: 2
                         to: 100
                         stepSize: 1
@@ -1461,7 +1463,8 @@ DialogView {
                                 verticalCenter: parent.verticalCenter
                                 leftMargin: 10
                             }
-                            text: (parent.value) + qsTr(" Mbps") + qsTr(" (%1 Mbps)").arg(parent.bitrate.toFixed(0))
+                            textFormat: Text.StyledText
+                            text: qsTr("%1 Mbps").arg(parent.value) + " <font color=\"" + theme.muted + "\">" + qsTr("· default %1").arg(parent.bitrate.toFixed(0)) + "</font>"
                         }
                     }
 
@@ -1479,7 +1482,7 @@ DialogView {
                             }
                             return rate;
                         }
-                        Layout.preferredWidth: 200
+                        Layout.preferredWidth: Math.round(200 * root.ui)
                         from: 2
                         to: 100
                         stepSize: 1
@@ -1496,7 +1499,8 @@ DialogView {
                                 verticalCenter: parent.verticalCenter
                                 leftMargin: 10
                             }
-                            text: (parent.value) + qsTr(" Mbps") + qsTr(" (%1 Mbps)").arg(parent.bitrate.toFixed(0))
+                            textFormat: Text.StyledText
+                            text: qsTr("%1 Mbps").arg(parent.value) + " <font color=\"" + theme.muted + "\">" + qsTr("· default %1").arg(parent.bitrate.toFixed(0)) + "</font>"
                         }
                     }
 
@@ -1509,7 +1513,7 @@ DialogView {
                     C.ComboBox {
                         help: qsTr("How the video is compressed. H265 looks better at the same bitrate and H265 HDR adds high dynamic range; both are PS5 only.")
                         id: codecLocalPS5
-                        Layout.preferredWidth: 400
+                        Layout.preferredWidth: Math.round(400 * root.ui)
                         property bool openGlBackend: Chiaki.settings.rendererBackend === 1
 						model: openGlBackend ? [qsTr("H264"), qsTr("H265 (Default)")] : [qsTr("H264"), qsTr("H265 (Default)"), qsTr("H265 HDR")]
                         currentIndex: Chiaki.settings.codecLocalPS5
@@ -1536,7 +1540,7 @@ DialogView {
                         C.ComboBox {
                             help: qsTr("How the video is compressed. H265 looks better at the same bitrate and H265 HDR adds high dynamic range; both are PS5 only.")
                             id: codecRemotePS5
-                            Layout.preferredWidth: 400
+                            Layout.preferredWidth: Math.round(400 * root.ui)
                         property bool openGlBackend: Chiaki.settings.rendererBackend === 1
                         model: openGlBackend ? [qsTr("H264"), qsTr("H265 (Default)")] : [qsTr("H264"), qsTr("H265 (Default)"), qsTr("H265 HDR")]
                             currentIndex: Chiaki.settings.codecRemotePS5
@@ -1601,9 +1605,9 @@ DialogView {
                         C.ComboBox {
                             help: qsTr("Where the game's sound plays. Auto follows the system's default output.")
                             id: audioOutDevice
-                            Layout.preferredWidth: 400
+                            Layout.preferredWidth: Math.round(400 * root.ui)
                             popup.x: (width - popup.width) / 2
-                            popup.width: 700
+                            popup.width: Math.round(700 * root.ui)
                             popup.font.pixelSize: 16
                             firstInFocusChain: true
                             model: [qsTr("Auto")].concat(Chiaki.settings.availableAudioOutDevices)
@@ -1628,9 +1632,9 @@ DialogView {
                         C.ComboBox {
                             help: qsTr("The microphone used for voice chat. Auto follows the system's default input.")
                             id: audioInDevice
-                            Layout.preferredWidth: 400
+                            Layout.preferredWidth: Math.round(400 * root.ui)
                             popup.x: (width - popup.width) / 2
-                            popup.width: 700
+                            popup.width: Math.round(700 * root.ui)
                             popup.font.pixelSize: 16
                             model: [qsTr("Auto")].concat(Chiaki.settings.availableAudioInDevices)
                             currentIndex: Math.max(0, model.indexOf(Chiaki.settings.audioInDevice))
@@ -1655,7 +1659,7 @@ DialogView {
                         C.Slider {
                             help: qsTr("How much sound is held back before playing. Smaller lowers the delay; raise it if the audio crackles.")
                             id: audioBufferSizeSlider
-                            Layout.preferredWidth: 250
+                            Layout.preferredWidth: Math.round(250 * root.ui)
                             from: 1
                             to: 10
                             stepSize: 1
@@ -1689,7 +1693,7 @@ DialogView {
 
                         C.Slider {
                             help: qsTr("Volume of the game's sound in Farplay, separate from the system volume.")
-                            Layout.preferredWidth: 250
+                            Layout.preferredWidth: Math.round(250 * root.ui)
                             from: 0
                             to: 128
                             stepSize: 1
@@ -1763,7 +1767,7 @@ DialogView {
 
                         C.Slider {
                             help: qsTr("How strongly background noise is removed from the microphone. Higher removes more but can thin your voice.")
-                            Layout.preferredWidth: 250
+                            Layout.preferredWidth: Math.round(250 * root.ui)
                             from: 0
                             to: 60
                             stepSize: 1
@@ -1797,7 +1801,7 @@ DialogView {
 
                         C.Slider {
                             help: qsTr("How strongly the game's sound is removed from the microphone when it comes out of speakers.")
-                            Layout.preferredWidth: 250
+                            Layout.preferredWidth: Math.round(250 * root.ui)
                             from: 0
                             to: 60
                             stepSize: 1
@@ -1830,7 +1834,7 @@ DialogView {
 
                         C.Slider {
                             help: qsTr("Warns you during play when at least this share of packets is being lost. Set to 0 to never warn.")
-                            Layout.preferredWidth: 250
+                            Layout.preferredWidth: Math.round(250 * root.ui)
                             from: 0
                             to: 100
                             stepSize: 1
@@ -1861,7 +1865,7 @@ DialogView {
 
                         C.Slider {
                             help: qsTr("The most packet loss reported back to the console. A lower cap keeps the console from lowering quality too eagerly.")
-                            Layout.preferredWidth: 250
+                            Layout.preferredWidth: Math.round(250 * root.ui)
                             from: 0
                             to: 100
                             stepSize: 1
@@ -2831,7 +2835,7 @@ DialogView {
                             C.Slider {
                                 help: qsTr("How far each D-pad press moves the emulated touch. Larger values swipe faster.")
                                 id: touchIncrement
-                                Layout.preferredWidth: 250
+                                Layout.preferredWidth: Math.round(250 * root.ui)
                                 from: 1
                                 to: 1079
                                 stepSize: 1
@@ -3011,7 +3015,7 @@ DialogView {
                             C.ComboBox {
                                 help: qsTr("Strength of rumble on controllers without DualSense haptics.")
                                 id: rumbleHaptics
-                                Layout.preferredWidth: 400
+                                Layout.preferredWidth: Math.round(400 * root.ui)
                                 model: [qsTr("Off"), qsTr("Very Weak"), qsTr("Weak"), qsTr("Normal"), qsTr("Strong"), qsTr("Very Strong")]
                                 currentIndex: Chiaki.settings.rumbleHapticsIntensity
                                 onActivated: (index) => Chiaki.settings.rumbleHapticsIntensity = index;
@@ -3036,7 +3040,7 @@ DialogView {
                             C.Slider {
                                 help: qsTr("Strength of the DualSense's detailed haptics. Leave it at the start to use the console's own setting.")
                                 id: hapticOverride
-                                Layout.preferredWidth: 250
+                                Layout.preferredWidth: Math.round(250 * root.ui)
                                 from: 0
                                 to: 2
                                 stepSize: 0.1
@@ -3197,7 +3201,7 @@ DialogView {
                         C.Slider {
                             help: qsTr("How many ports are tried when guessing. More tries connect through stricter routers but take longer.")
                             id: portGuessCountSlider
-                            Layout.preferredWidth: 250
+                            Layout.preferredWidth: Math.round(250 * root.ui)
                             from: 0
                             to: 75
                             stepSize: 1
@@ -3229,7 +3233,7 @@ DialogView {
                         C.Slider {
                             help: qsTr("How many connections are opened at once while guessing ports. Lower it if your router struggles.")
                             id: portGuessSocketSlider
-                            Layout.preferredWidth: 250
+                            Layout.preferredWidth: Math.round(250 * root.ui)
                             from: 0
                             to: 500
                             stepSize: 1
