@@ -322,11 +322,13 @@ Pane {
         delegate: Item {
             id: delegate
             visible: modelData.display
-            width: modelData.display ? Math.round(consolePane.tile * (selected ? 1.3 : 1.0) + 18 * consolePane.u) : 0
+            width: modelData.display ? Math.round(consolePane.tile * (raised ? 1.3 : 1.0) + 18 * consolePane.u) : 0
             height: ListView.view ? ListView.view.height : 0
 
             readonly property var host: modelData
             readonly property bool selected: ListView.isCurrentItem
+            // The selected console stands out only while the focus is on it or its actions.
+            readonly property bool raised: selected && consolePane.zone !== "top"
             readonly property bool standby: modelData.state === "standby"
             readonly property bool ready: modelData.state === "ready"
             readonly property bool canWake: modelData.registered && !modelData.duid && !modelData.discovered
@@ -402,7 +404,7 @@ Pane {
                     bottom: parent.bottom
                     bottomMargin: Math.round(6 * consolePane.u)
                 }
-                width: Math.round(consolePane.tile * (delegate.selected ? 1.3 : 1.0))
+                width: Math.round(consolePane.tile * (delegate.raised ? 1.3 : 1.0))
                 height: width
                 radius: root.corner
                 color: Qt.alpha(theme.surface, delegate.selected ? 0.95 : 0.6)
