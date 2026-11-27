@@ -5164,6 +5164,10 @@ renderer_backend_ready:
     // For screenshots while working on the interface: CHIAKI_NG_LOOK names a
     // view (settings, confirm, remind) to open on start.
     qml_engine->rootContext()->setContextProperty(QStringLiteral("lookView"), qEnvironmentVariable("CHIAKI_NG_LOOK"));
+    // CHIAKI_NG_LOOK_FULLSCREEN fills the screen for that picture, which keeps the desktop's
+    // own bar and overlays out of it.
+    if (qEnvironmentVariableIsSet("CHIAKI_NG_LOOK_FULLSCREEN"))
+        QTimer::singleShot(1200, this, [this]() { showFullScreen(); });
     qml_engine->addImageProvider(QStringLiteral("svg"), new QmlSvgProvider);
     if (!qml_engine->incubationController())
         qml_engine->setIncubationController(quick_window->incubationController());

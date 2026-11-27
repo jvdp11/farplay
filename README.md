@@ -12,6 +12,17 @@ by Florian Märkl. The connection, streaming and controller support are their
 work. Farplay adds its own interface, discovery and network handling on top.
 The upstream README is kept as [README.chiaki-ng.md](README.chiaki-ng.md).
 
+<p align="center"><img src="docs/screenshots/home.jpg" alt="The home screen: two consoles in a row, the selected one raised with its status and actions underneath"></p>
+
+| | |
+|---|---|
+| ![The menu on the PS button](docs/screenshots/ps-menu.jpg) | ![The stream menu with the picture quality card open](docs/screenshots/stream-menu.jpg) |
+| The menu on the PS button | The stream menu, here over the home screen |
+| ![Stream settings with quality presets](docs/screenshots/settings.jpg) | |
+| Settings, with quality presets and search | |
+
+The colours come from the desktop theme, so yours will look different.
+
 Farplay is developed and tested on Linux with Wayland (Omarchy: Arch and
 Hyprland). The other platforms chiaki-ng supports have not been built or
 tried with these changes.
