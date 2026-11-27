@@ -17,28 +17,28 @@ DialogView {
         Chiaki.setConsolePin(consoleIndex, pin.text.trim());
         stack.pop();
     }
+
     Item {
         GridLayout {
             anchors {
                 top: parent.top
                 horizontalCenter: parent.horizontalCenter
-                topMargin: 20
+                topMargin: Math.round(20 * root.ui)
             }
             columns: 2
-            rowSpacing: 10
-            columnSpacing: 20
-                        Label {
-                            Layout.alignment: Qt.AlignRight
-                            text: qsTr("Login PIN (4 digits)")
-                        }
+            rowSpacing: Math.round(10 * root.ui)
+            columnSpacing: Math.round(20 * root.ui)
+            Label {
+                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                text: qsTr("Login PIN (4 digits)")
+            }
 
-                        C.InputField {
-                            id: pin
-                            validator: RegularExpressionValidator { regularExpression: /[0-9]{4}/ }
-                            echoMode: Chiaki.settings.streamerMode ? TextInput.Password : TextInput.Normal
-                            Layout.preferredWidth: 400
-                        }
+            C.InputField {
+                id: pin
+                validator: RegularExpressionValidator { regularExpression: /[0-9]{4}/ }
+                echoMode: Chiaki.settings.streamerMode ? TextInput.Password : TextInput.Normal
+                Layout.preferredWidth: Math.round(400 * root.ui)
+            }
         }
-
     }
 }
