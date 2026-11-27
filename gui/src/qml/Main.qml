@@ -447,36 +447,48 @@ Item {
             sourceComponent: placeboColorMappingDialogComponent
         }
     }
+    // Trouble, said briefly: a panel that rises from the bottom and leaves again.
     Rectangle {
+        id: errorToast
+        readonly property bool shown: errorHideTimer.running
         anchors {
             bottom: parent.bottom
             horizontalCenter: parent.horizontalCenter
-            bottomMargin: 30
+            bottomMargin: Math.round(40 * root.ui)
         }
-        color: Material.accent
-        width: errorLayout.width + 40
-        height: errorLayout.height + 20
-        radius: 8
-        opacity: errorHideTimer.running ? 0.8 : 0.0
+        color: theme.surface
+        border.color: Qt.alpha(theme.colors.red, 0.7)
+        width: errorLayout.width + Math.round(64 * root.ui)
+        height: errorLayout.height + Math.round(32 * root.ui)
+        radius: Math.round(root.corner * 1.5)
+        opacity: shown ? 1.0 : 0.0
+        visible: opacity > 0
+        transform: Translate {
+            y: errorToast.shown ? 0 : Math.round(24 * root.ui)
 
-        Behavior on opacity { NumberAnimation { duration: 500 } }
+            Behavior on y { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+        }
+
+        Behavior on opacity { NumberAnimation { duration: 260 } }
 
         ColumnLayout {
             id: errorLayout
             anchors.centerIn: parent
+            spacing: Math.round(4 * root.ui)
 
             Label {
                 id: errorTitleLabel
                 Layout.alignment: Qt.AlignCenter
+                color: theme.colors.red
                 font.bold: true
-                font.pixelSize: 24
+                font.pixelSize: Math.round(22 * root.ui)
             }
 
             Label {
                 id: errorTextLabel
                 Layout.alignment: Qt.AlignCenter
                 horizontalAlignment: Text.AlignHCenter
-                font.pixelSize: 20
+                font.pixelSize: Math.round(18 * root.ui)
             }
         }
 
@@ -499,11 +511,34 @@ Item {
         x: Math.round((root.width - width) / 2)
         y: Math.round((root.height - height) / 2)
         modal: true
-        padding: 28
+        padding: Math.round(30 * root.ui)
+        font.pixelSize: Math.round(17 * root.ui)
         background: Rectangle {
             color: theme.surface
             border.color: theme.border
-            radius: root.corner
+            radius: Math.round(root.corner * 1.5)
+        }
+        Overlay.modal: Item {
+            // The overlay has no size of its own here, so the dim takes the root's.
+            Rectangle {
+                width: root.width
+                height: root.height
+                color: Qt.alpha("black", theme.light ? 0.3 : 0.5)
+            }
+
+            Behavior on opacity { NumberAnimation { duration: 160 } }
+        }
+        enter: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "scale"; from: 0.94; to: 1.0; duration: 220; easing.type: Easing.OutBack }
+            }
+        }
+        exit: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 1.0; to: 0.0; duration: 120 }
+                NumberAnimation { property: "scale"; from: 1.0; to: 0.97; duration: 120 }
+            }
         }
         onOpened: infoDialogLabel.forceActiveFocus(Qt.TabFocusReason)
         onClosed: {
@@ -514,6 +549,8 @@ Item {
 
         Component.onCompleted: {
             header.horizontalAlignment = Text.AlignHCenter;
+            header.font.bold = true;
+            header.font.pixelSize = Math.round(22 * root.ui);
             header.background = null;
         }
 

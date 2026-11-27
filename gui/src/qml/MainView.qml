@@ -93,6 +93,11 @@ Pane {
         running: lookView === "pad:next"
         onTriggered: consolePane.moveConsole(1)
     }
+    Timer {
+        interval: 2500
+        running: lookView === "error"
+        onTriggered: Chiaki.error("Couldn't wake the console", "It didn't answer on this network.")
+    }
     // CHIAKI_NG_LOOK=menu shows the stream menu over the home screen, with
     // the focus on the volume and zoom switched on after a moment.
     Loader {
