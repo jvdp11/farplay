@@ -9,36 +9,77 @@ AbstractButton {
     // gear, power, moon, plus or refresh
     property string symbol: "gear"
     property bool focused: false
+    // The menu brings its buttons up one after the other.
+    property bool shown: true
+    property int order: 0
     readonly property bool lit: focused || hovered
     readonly property real size: Math.round(92 * root.ui)
 
     focusPolicy: Qt.NoFocus
+    opacity: shown ? 1.0 : 0.0
+    transform: Translate {
+        y: action.shown ? 0 : Math.round(36 * root.ui)
+        Behavior on y {
+            SequentialAnimation {
+                PauseAnimation { duration: action.shown ? action.order * 55 : 0 }
+                NumberAnimation { duration: 320; easing.type: Easing.OutBack; easing.overshoot: 1.4 }
+            }
+        }
+    }
+    Behavior on opacity {
+        SequentialAnimation {
+            PauseAnimation { duration: action.shown ? action.order * 55 : 0 }
+            NumberAnimation { duration: 200 }
+        }
+    }
     implicitWidth: Math.round(size * 1.7)
     implicitHeight: column.implicitHeight
 
     contentItem: ColumnLayout {
         id: column
-        spacing: Math.round(14 * root.ui)
+        // Room for the focused button to grow and wear its ring
+        spacing: Math.round(26 * root.ui)
 
         Rectangle {
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: action.size
             implicitHeight: action.size
             radius: width / 2
-            color: action.lit ? theme.foreground : Qt.alpha(theme.foreground, 0.12)
+            color: action.lit ? "white" : Qt.alpha("white", 0.10)
             border.width: action.lit ? 0 : 1
-            border.color: Qt.alpha(theme.foreground, 0.25)
-            scale: action.focused ? 1.1 : action.down ? 0.95 : 1.0
+            border.color: Qt.alpha("white", 0.22)
+            scale: action.down ? 0.94 : action.focused ? 1.12 : 1.0
 
             Behavior on color { ColorAnimation { duration: 140 } }
-            Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
+
+            // A crisp ring in the theme's colour around the one in focus, breathing slowly.
+            Rectangle {
+                id: ring
+                anchors.centerIn: parent
+                width: parent.width + Math.round(16 * root.ui)
+                height: width
+                radius: width / 2
+                z: -1
+                color: "transparent"
+                border.width: Math.max(2, Math.round(3 * root.ui))
+                border.color: theme.accent
+                visible: action.focused
+
+                SequentialAnimation on opacity {
+                    running: ring.visible
+                    loops: Animation.Infinite
+                    NumberAnimation { from: 1.0; to: 0.45; duration: 1100; easing.type: Easing.InOutSine }
+                    NumberAnimation { from: 0.45; to: 1.0; duration: 1100; easing.type: Easing.InOutSine }
+                }
+            }
 
             Canvas {
                 id: glyph
                 anchors.centerIn: parent
                 width: parent.width * 0.44
                 height: width
-                property color ink: action.lit ? theme.background : theme.foreground
+                property color ink: action.lit ? "#14141c" : "white"
                 property string what: action.symbol
                 onInkChanged: requestPaint()
                 onWhatChanged: requestPaint()
@@ -103,7 +144,7 @@ AbstractButton {
         Label {
             Layout.alignment: Qt.AlignHCenter
             text: action.text
-            color: action.lit ? theme.foreground : theme.muted
+            color: action.lit ? "white" : Qt.alpha("white", 0.6)
             font.pixelSize: Math.round(16 * root.ui)
             font.bold: action.focused
         }

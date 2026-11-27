@@ -1226,11 +1226,16 @@ Pane {
         visible: opacity > 0
         z: 10
 
-        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
+        // The home screen sinks into the dark, deepest where the menu sits.
         Rectangle {
             anchors.fill: parent
-            color: Qt.alpha("black", theme.light ? 0.35 : 0.62)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: Qt.alpha("#05050a", 0.50) }
+                GradientStop { position: 0.55; color: Qt.alpha("#05050a", 0.72) }
+                GradientStop { position: 1.0; color: Qt.alpha("#05050a", 0.92) }
+            }
 
             MouseArea {
                 anchors.fill: parent
@@ -1239,83 +1244,115 @@ Pane {
             }
         }
 
+        // A wash of the theme's colour rising from the bottom edge.
+        Rectangle {
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            height: parent.height * 0.45
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop { position: 1.0; color: Qt.alpha(theme.accent, 0.22) }
+            }
+        }
+
         ColumnLayout {
             anchors {
                 horizontalCenter: parent.horizontalCenter
                 bottom: parent.bottom
-                bottomMargin: Math.round((consolePane.centerOpen ? 110 : 70) * consolePane.u)
+                bottomMargin: Math.round((consolePane.centerOpen ? 96 : 56) * consolePane.u)
             }
-            spacing: Math.round(34 * consolePane.u)
+            spacing: Math.round(8 * consolePane.u)
 
-            Behavior on anchors.bottomMargin { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            Behavior on anchors.bottomMargin { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
 
             Label {
                 Layout.alignment: Qt.AlignHCenter
                 text: clock.text
                 color: "white"
-                font.pixelSize: Math.round(64 * consolePane.u)
-                font.bold: true
+                font.pixelSize: Math.round(84 * consolePane.u)
+                font.weight: Font.Light
             }
 
-            RowLayout {
+            Label {
                 Layout.alignment: Qt.AlignHCenter
-                spacing: Math.round(18 * consolePane.u)
-
-                C.RoundAction {
-                    id: centerSettings
-                    symbol: "gear"
-                    text: qsTr("Settings")
-                    focused: consolePane.centerOpen && consolePane.centerItems[consolePane.centerIndex] === centerSettings
-                    onClicked: {
-                        consolePane.centerOpen = false;
-                        root.showSettingsDialog();
-                    }
-                }
-
-                C.RoundAction {
-                    id: centerRest
-                    symbol: "moon"
-                    text: qsTr("Rest Mode")
-                    visible: consolePane.current !== null && consolePane.current.canRest
-                    focused: consolePane.centerOpen && consolePane.centerItems[consolePane.centerIndex] === centerRest
-                    onClicked: {
-                        consolePane.centerOpen = false;
-                        if (consolePane.current)
-                            consolePane.current.restHost();
-                    }
-                }
-
-                C.RoundAction {
-                    id: centerWake
-                    symbol: "refresh"
-                    text: qsTr("Wake Console")
-                    visible: consolePane.current !== null && consolePane.current.canWake
-                    focused: consolePane.centerOpen && consolePane.centerItems[consolePane.centerIndex] === centerWake
-                    onClicked: {
-                        consolePane.centerOpen = false;
-                        if (consolePane.current)
-                            consolePane.current.wakeUpHost();
-                    }
-                }
-
-                C.RoundAction {
-                    id: centerQuit
-                    symbol: "power"
-                    text: qsTr("Quit Farplay")
-                    focused: consolePane.centerOpen && consolePane.centerItems[consolePane.centerIndex] === centerQuit
-                    onClicked: Qt.quit()
-                }
+                Layout.bottomMargin: Math.round(34 * consolePane.u)
+                text: { clock.text; return new Date().toLocaleDateString(Qt.locale(), "dddd d MMMM"); }
+                color: Qt.alpha("white", 0.65)
+                font.pixelSize: Math.round(20 * consolePane.u)
+                font.capitalization: Font.Capitalize
             }
 
-            RowLayout {
+            // The dock the buttons stand in.
+            Rectangle {
                 Layout.alignment: Qt.AlignHCenter
-                spacing: Math.round(8 * consolePane.u)
+                implicitWidth: dockRow.implicitWidth + Math.round(72 * consolePane.u)
+                implicitHeight: dockRow.implicitHeight + Math.round(64 * consolePane.u)
+                radius: Math.round(36 * consolePane.u)
+                color: Qt.alpha("white", 0.07)
+                border.width: 1
+                border.color: Qt.alpha("white", 0.16)
 
-                C.KeyHint { glyph: "moon"; key: "Esc"; color: "white" }
-                Label {
-                    text: qsTr("Close")
-                    color: Qt.alpha("white", 0.7)
-                    font.pixelSize: Math.round(14 * consolePane.u)
+                // Clicks on the dock itself don't close the menu.
+                MouseArea { anchors.fill: parent }
+
+                // A thin line of light along the top edge.
+                Rectangle {
+                    anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
+                    width: parent.width - parent.radius * 2
+                    height: 1
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0.0; color: "transparent" }
+                        GradientStop { position: 0.5; color: Qt.alpha("white", 0.55) }
+                        GradientStop { position: 1.0; color: "transparent" }
+                    }
+                }
+
+                RowLayout {
+                    id: dockRow
+                    anchors.centerIn: parent
+                    spacing: Math.round(14 * consolePane.u)
+
+                    C.RoundAction {
+                        id: centerSettings
+                        symbol: "gear"
+                        text: qsTr("Settings")
+                        shown: consolePane.centerOpen
+                        order: Math.max(0, consolePane.centerItems.indexOf(centerSettings))
+                        focused: consolePane.centerOpen && consolePane.centerItems[consolePane.centerIndex] === centerSettings
+                        onClicked: { consolePane.centerOpen = false; root.showSettingsDialog(); }
+                    }
+
+                    C.RoundAction {
+                        id: centerRest
+                        symbol: "moon"
+                        text: qsTr("Rest Mode")
+                        visible: consolePane.current !== null && consolePane.current.canRest
+                        shown: consolePane.centerOpen
+                        order: Math.max(0, consolePane.centerItems.indexOf(centerRest))
+                        focused: consolePane.centerOpen && consolePane.centerItems[consolePane.centerIndex] === centerRest
+                        onClicked: { consolePane.centerOpen = false; if (consolePane.current) consolePane.current.restHost(); }
+                    }
+
+                    C.RoundAction {
+                        id: centerWake
+                        symbol: "refresh"
+                        text: qsTr("Wake Console")
+                        visible: consolePane.current !== null && consolePane.current.canWake
+                        shown: consolePane.centerOpen
+                        order: Math.max(0, consolePane.centerItems.indexOf(centerWake))
+                        focused: consolePane.centerOpen && consolePane.centerItems[consolePane.centerIndex] === centerWake
+                        onClicked: { consolePane.centerOpen = false; if (consolePane.current) consolePane.current.wakeUpHost(); }
+                    }
+
+                    C.RoundAction {
+                        id: centerQuit
+                        symbol: "power"
+                        text: qsTr("Quit Farplay")
+                        shown: consolePane.centerOpen
+                        order: Math.max(0, consolePane.centerItems.indexOf(centerQuit))
+                        focused: consolePane.centerOpen && consolePane.centerItems[consolePane.centerIndex] === centerQuit
+                        onClicked: Qt.quit()
+                    }
                 }
             }
         }
