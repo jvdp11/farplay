@@ -67,6 +67,7 @@ class QmlMainWindow : public QWindow
     Q_PROPERTY(int runtimeRendererBackend READ runtimeRendererBackend CONSTANT)
     Q_PROPERTY(double queueDepthAverage READ queueDepthAverage NOTIFY queueDepthAverageChanged)
     Q_PROPERTY(double pendingFrameAge READ pendingFrameAge NOTIFY pendingFrameAgeChanged)
+    Q_PROPERTY(bool fullscreen READ isFullscreen NOTIFY fullscreenChanged)
 
 public:
     enum class UpdateRequestReason {
@@ -137,6 +138,9 @@ public:
 
     void fullscreenTime();
     void normalTime();
+    bool isFullscreen() const { return windowState() == Qt::WindowFullScreen; }
+    // Leaves fullscreen for a window, or the other way round, for the stream menu.
+    Q_INVOKABLE void toggleFullscreen();
 
     bool isStreamWindowAdjustable() { return is_stream_window_adjustable; }
     void setStreamWindowAdjustable(bool adjustable) { is_stream_window_adjustable = adjustable; }
@@ -181,6 +185,7 @@ signals:
     void queueDepthAverageChanged();
     void pendingFrameAgeChanged();
     void loadingTransitionCompleteChanged();
+    void fullscreenChanged();
     void statsOverlayActiveChanged();
 
 private:

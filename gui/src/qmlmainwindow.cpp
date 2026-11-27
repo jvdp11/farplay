@@ -4840,6 +4840,9 @@ void QmlMainWindow::doneOpenGLContextCurrent()
 void QmlMainWindow::init(Settings *settings, bool exit_app_on_stream_exit)
 {
     bypass_frame_queue = settings->GetDirectFrameMapping();
+    // The compositor has the last word on the window's state, so the property follows what
+    // it reports rather than what was asked for.
+    connect(this, &QWindow::windowStateChanged, this, &QmlMainWindow::fullscreenChanged);
     render_backend = settings->GetRenderBackend();
     setSurfaceType(render_backend == RenderBackend::Vulkan ? QWindow::VulkanSurface : QWindow::OpenGLSurface);
     qparams = {};
@@ -5416,6 +5419,15 @@ void QmlMainWindow::fullscreenTime()
         was_maximized = false;
     showFullScreen();
 }
+
+void QmlMainWindow::toggleFullscreen()
+{
+    if(isFullscreen())
+        normalTime();
+    else
+        fullscreenTime();
+}
+
 void QmlMainWindow::update()
 {
     Q_ASSERT(QThread::currentThread() == QGuiApplication::instance()->thread());
