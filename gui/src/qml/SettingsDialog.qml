@@ -585,7 +585,7 @@ DialogView {
                                 }
                                 text: qsTr("Open")
                                 onClicked: Qt.openUrlExternally("file://" + parent.text);
-                                Material.roundedScale: Material.SmallScale
+                                Material.roundedScale: theme.radius
                             }
                         }
                         Label {
@@ -1044,7 +1044,7 @@ DialogView {
                         id: customRendererSettings
                         text: qsTr("Open")
                         onClicked: root.showPlaceboSettingsDialog()
-                        Material.roundedScale: Material.SmallScale
+                        Material.roundedScale: theme.radius
                         visible: Chiaki.window.videoPreset == ChiakiWindow.VideoPreset.Custom
                     }
 
@@ -1059,7 +1059,7 @@ DialogView {
                         id: displaySettings
                         text: qsTr("Open")
                         onClicked: root.showDisplaySettingsDialog()
-                        Material.roundedScale: Material.SmallScale
+                        Material.roundedScale: theme.radius
                         lastInFocusChain: true
                     }
 
@@ -1894,7 +1894,7 @@ DialogView {
                             firstInFocusChain: true
                             text: qsTr("Register New")
                             onClicked: root.showRegistDialog("255.255.255.255", true)
-                            Material.roundedScale: Material.SmallScale
+                            Material.roundedScale: theme.radius
                         }
 
                         Label {
@@ -2084,7 +2084,7 @@ DialogView {
                                     }
                                     text: qsTr("Delete")
                                     onClicked: root.showConfirmDialog(qsTr("Delete Console"), qsTr("Are you sure you want to delete this console?"), () => Chiaki.settings.deleteRegisteredHost(index));
-                                    Material.roundedScale: Material.SmallScale
+                                    Material.roundedScale: theme.radius
                                     Material.accent: Material.Red
                                 }
                             }
@@ -2167,7 +2167,7 @@ DialogView {
                                     }
                                     text: qsTr("Unhide")
                                     onClicked: root.showConfirmDialog(qsTr("Unhide Console"), qsTr("Are you sure you want to unhide this console?"), () => Chiaki.unhideHost(modelData.mac));
-                                    Material.roundedScale: Material.SmallScale
+                                    Material.roundedScale: theme.radius
                                     Material.accent: Material.Red
                                 }
                             }
@@ -2221,7 +2221,7 @@ DialogView {
                             property bool firstInFocusChain: true
                             property bool lastInFocusChain: false
                             onClicked: Chiaki.settings.clearKeyMapping()
-                            Material.roundedScale: Material.SmallScale
+                            Material.roundedScale: theme.radius
                             Material.background: visualFocus ? Material.accent : undefined
                             onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
 
@@ -2283,7 +2283,7 @@ DialogView {
                             Layout.alignment: Qt.AlignRight
                             property bool firstInFocusChain: false
                             property bool lastInFocusChain: false
-                            Material.roundedScale: Material.SmallScale
+                            Material.roundedScale: theme.radius
                             Material.background: visualFocus ? Material.accent : undefined
                             onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
 
@@ -2355,7 +2355,7 @@ DialogView {
                             Layout.alignment: Qt.AlignRight
                             property bool firstInFocusChain: false
                             property bool lastInFocusChain: false
-                            Material.roundedScale: Material.SmallScale
+                            Material.roundedScale: theme.radius
                             Material.background: visualFocus ? Material.accent : undefined
                             onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
 
@@ -2427,7 +2427,7 @@ DialogView {
                                     Layout.preferredWidth: 170
                                     Layout.preferredHeight: 52
                                     text: modelData.keyName
-                                    Material.roundedScale: Material.SmallScale
+                                    Material.roundedScale: theme.radius
                                     Material.background: visualFocus ? Material.accent : undefined
                                     onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
                                     Component.onDestruction: {
@@ -2878,7 +2878,7 @@ DialogView {
                             onClicked: {
                                 root.showPSNTokenDialog(false)
                             }
-                            Material.roundedScale: Material.SmallScale
+                            Material.roundedScale: theme.radius
                             visible: !Chiaki.settings.psnRefreshToken || !Chiaki.settings.psnAuthToken || !Chiaki.settings.psnAuthTokenExpiry || !Chiaki.settings.psnAccountId
                         }
 
@@ -2899,7 +2899,7 @@ DialogView {
                                 Chiaki.settings.psnAccountId = ""
                                 openPsnLogin.forceActiveFocus(Qt.TabFocusReason);
                             }
-                            Material.roundedScale: Material.SmallScale
+                            Material.roundedScale: theme.radius
                             visible: Chiaki.settings.psnRefreshToken && Chiaki.settings.psnAuthToken && Chiaki.settings.psnAuthTokenExpiry && Chiaki.settings.psnAccountId
                         }
 
@@ -3029,7 +3029,7 @@ DialogView {
                             onClicked: {
                                 root.showProfileDialog()
                             }
-                            Material.roundedScale: Material.SmallScale
+                            Material.roundedScale: theme.radius
                         }
 
                     C.Button {
@@ -3038,7 +3038,7 @@ DialogView {
                         onClicked: {
                             Chiaki.settings.exportSettings();
                         }
-                        Material.roundedScale: Material.SmallScale
+                        Material.roundedScale: theme.radius
                     }
 
                     C.Button {
@@ -3047,14 +3047,14 @@ DialogView {
                         onClicked: {
                             Chiaki.settings.importSettings();
                         }
-                        Material.roundedScale: Material.SmallScale
+                        Material.roundedScale: theme.radius
                     }
 
                     C.Button {
                         id: aboutButton
                         text: qsTr("About %1-ng").arg(Qt.application.name)
                         onClicked: aboutDialog.open()
-                        Material.roundedScale: Material.SmallScale
+                        Material.roundedScale: theme.radius
                     }
 
                     C.CheckBox {
@@ -3111,12 +3111,17 @@ DialogView {
         Dialog {
             id: aboutDialog
             parent: Overlay.overlay
+            // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
+            Material.theme: theme.light ? Material.Light : Material.Dark
+            Material.accent: theme.accent
+            Material.background: theme.surface
+            Material.foreground: theme.foreground
             x: Math.round((root.width - width) / 2)
             y: Math.round((root.height - height) / 2)
             title: qsTr("About %1-ng").arg(Qt.application.name)
             modal: true
             standardButtons: Dialog.Ok
-            Material.roundedScale: Material.MediumScale
+            Material.roundedScale: theme.radius
             onAboutToHide: aboutButton.forceActiveFocus(Qt.TabFocusReason)
 
             RowLayout {
@@ -3158,6 +3163,11 @@ DialogView {
             property var buttonCallback
             property var keysIndex
             parent: Overlay.overlay
+            // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
+            Material.theme: theme.light ? Material.Light : Material.Dark
+            Material.accent: theme.accent
+            Material.background: theme.surface
+            Material.foreground: theme.foreground
             x: Math.round((root.width - width) / 2)
             y: Math.round((root.height - height) / 2)
             title: qsTr("Key Capture")
@@ -3176,7 +3186,7 @@ DialogView {
                 keyLabel.focus = false;
                 focus = false;
             }
-            Material.roundedScale: Material.MediumScale
+            Material.roundedScale: theme.radius
 
             function show(opts) {
                 buttonValue = opts.value;
@@ -3202,6 +3212,11 @@ DialogView {
             property bool resetFocus: true
             property bool resetMapping: false
             parent: Overlay.overlay
+            // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
+            Material.theme: theme.light ? Material.Light : Material.Dark
+            Material.accent: theme.accent
+            Material.background: theme.surface
+            Material.foreground: theme.foreground
             x: Math.round((root.width - width) / 2)
             y: Math.round((root.height - height) / 2)
             title: qsTr("Controller Capture")
@@ -3231,7 +3246,7 @@ DialogView {
                 else
                     quitControllerMapping = true;
             }
-            Material.roundedScale: Material.MediumScale
+            Material.roundedScale: theme.radius
 
             function show(opts) {
                 resetMapping = opts.reset;
@@ -3247,6 +3262,11 @@ DialogView {
             id: steamControllerMappingDialog
             property bool resetMapping: false
             parent: Overlay.overlay
+            // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
+            Material.theme: theme.light ? Material.Light : Material.Dark
+            Material.accent: theme.accent
+            Material.background: theme.surface
+            Material.foreground: theme.foreground
             x: Math.round((root.width - width) / 2)
             y: Math.round((root.height - height) / 2)
             title: qsTr("Controller Managed by Steam")
@@ -3263,7 +3283,7 @@ DialogView {
                     controllerMappingChange.forceActiveFocus(Qt.TabFocusReason);
                 focus = false;
             }
-            Material.roundedScale: Material.MediumScale
+            Material.roundedScale: theme.radius
 
             Label {
                 id: steamLabel

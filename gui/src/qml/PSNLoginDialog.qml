@@ -103,7 +103,7 @@ DialogView {
                             source: "qrc:/icons/l1.svg"
                         }
                         onClicked: reloadTimer.start()
-                        Material.roundedScale: Material.SmallScale
+                        Material.roundedScale: theme.radius
                         focusPolicy: Qt.NoFocus
                     }
                     ProgressBar {
@@ -113,7 +113,7 @@ DialogView {
                         from: 0
                         to: 100
                         value: webView.web.loadProgress
-                        Material.roundedScale: Material.SmallScale
+                        Material.roundedScale: theme.radius
                         focusPolicy: Qt.NoFocus
                     }
                     Button {

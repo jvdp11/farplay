@@ -80,7 +80,7 @@ Window {
 
         Rectangle {
             anchors.fill: parent
-            color: "#2b2b2b"
+            color: theme.surface
         }
 
         RowLayout {
@@ -401,7 +401,7 @@ Window {
                             rightMargin: 5
                         }
                         text: visible ? "%1<font size=\"1\">%</font>".arg((((Chiaki.session && isFinite(Chiaki.session.averagePacketLoss)) ? Chiaki.session.averagePacketLoss : 0) * 100).toFixed(1)) : ""
-                        color: "#ef9a9a"
+                        color: theme.colors.red
                         font.bold: true
                         font.pixelSize: 18
                     }
@@ -424,7 +424,7 @@ Window {
                             rightMargin: 5
                         }
                         text: visible ? Chiaki.window.droppedFrames : ""
-                        color: "#ef9a9a"
+                        color: theme.colors.red
                         font.bold: true
                         font.pixelSize: 18
                     }

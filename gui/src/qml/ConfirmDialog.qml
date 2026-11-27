@@ -12,10 +12,20 @@ Dialog {
     property bool newDialogOpen: false
     property Item restoreFocusItem
     parent: Overlay.overlay
+    // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
+    Material.theme: theme.light ? Material.Light : Material.Dark
+    Material.accent: theme.accent
+    Material.background: theme.surface
+    Material.foreground: theme.foreground
     x: Math.round((root.width - width) / 2)
     y: Math.round((root.height - height) / 2)
     modal: true
-    Material.roundedScale: Material.MediumScale
+    padding: 28
+    background: Rectangle {
+        color: theme.surface
+        border.color: theme.border
+        radius: theme.radius
+    }
     onOpened: label.forceActiveFocus(Qt.TabFocusReason)
     onAccepted: {
         newDialogOpen = true;
@@ -58,46 +68,19 @@ Dialog {
             Layout.alignment: Qt.AlignCenter
             spacing: 20
 
-            Button {
+            C.ActionButton {
                 text: qsTr("Yes")
-                Material.background: Material.accent
-                flat: true
-                leftPadding: 50
                 onClicked: dialog.accept()
-                Material.roundedScale: Material.SmallScale
-
-                Image {
-                    anchors {
-                        left: parent.left
-                        verticalCenter: parent.verticalCenter
-                        leftMargin: 12
-                    }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: root.controllerButton("cross")
-                }
+                glyph: "cross"
+                key: "Enter"
+                primary: true
             }
 
-            Button {
-                Material.background: Material.accent
+            C.ActionButton {
                 text: qsTr("No")
-                flat: true
-                leftPadding: 50
                 onClicked: dialog.reject()
-                Material.roundedScale: Material.SmallScale
-
-                Image {
-                    anchors {
-                        left: parent.left
-                        verticalCenter: parent.verticalCenter
-                        leftMargin: 12
-                    }
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(width, height)
-                    source: root.controllerButton("moon")
-                }
+                glyph: "moon"
+                key: "Esc"
             }
         }
     }

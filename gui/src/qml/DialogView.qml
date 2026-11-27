@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import QtQuick.Controls.Material
+import "controls" as C
 
 Item {
     id: dialog
@@ -49,73 +50,67 @@ Item {
         }
     }
 
-    ToolBar {
+    // The same header as the main view: back on the left, the title, and
+    // the dialog's own action on the right.
+    Item {
         id: toolBar
         anchors {
             top: parent.top
             left: parent.left
             right: parent.right
         }
-        height: 80
+        height: 60
 
         RowLayout {
             anchors {
                 fill: parent
-                leftMargin: 10
-                rightMargin: 10
+                leftMargin: 16
+                rightMargin: 16
             }
+            spacing: 12
 
-            Button {
-                Layout.fillHeight: true
-                Layout.preferredWidth: 100
-                flat: true
-                text: "❮"
-                focusPolicy: Qt.NoFocus
-                Material.roundedScale: Material.SmallScale
+            C.ActionButton {
+                text: qsTr("Back")
+                key: "Esc"
+                glyph: "moon"
+                outlined: false
                 onClicked: {
                     dialog.rejected();
                     dialog.close();
                 }
             }
 
-            Item { Layout.fillWidth: true }
+            Label {
+                id: titleLabel
+                font.bold: true
+                font.pixelSize: 18
+            }
 
-            Button {
+            Label {
+                id: headerLabel
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                color: theme.muted
+                font.pixelSize: 13
+            }
+
+            C.ActionButton {
                 id: okButton
-                Layout.fillHeight: true
-                flat: true
-                padding: 30
-                font.pixelSize: 25
-                focusPolicy: Qt.NoFocus
-                Material.roundedScale: Material.SmallScale
+                padIcon: "qrc:/icons/options.svg"
+                primary: true
+                visible: text !== ""
                 onClicked: dialog.accepted()
-                icon.source: "qrc:/icons/options.svg";
-                icon.width: 50
-                icon.height: 50
             }
         }
 
-        Label {
-            id: titleLabel
-            anchors.centerIn: parent
-            horizontalAlignment: Qt.AlignHCenter
-            verticalAlignment: Qt.AlignVCenter
-            font.bold: true
-            font.pixelSize: 26
-        }
-
-        Label {
-            id: headerLabel
+        Rectangle {
             anchors {
-                top: parent.top
-                left: titleLabel.right
+                left: parent.left
                 right: parent.right
-                verticalCenter: parent.verticalCenter
+                bottom: parent.bottom
             }
-            horizontalAlignment: Qt.AlignHCenter
-            verticalAlignment: Qt.AlignVCenter
-            font.bold: true
-            font.pixelSize: 14
+            height: 1
+            color: theme.border
         }
     }
 

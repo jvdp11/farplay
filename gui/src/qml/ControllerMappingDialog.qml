@@ -176,7 +176,7 @@ DialogView {
                                     break;
                             }
                         }
-                        Material.roundedScale: Material.SmallScale
+                        Material.roundedScale: theme.radius
                         onClicked: {
                             buttonDialog.show({
                                 value: modelData.buttonValue,
@@ -263,7 +263,7 @@ DialogView {
                                     break;
                             }
                         }
-                        Material.roundedScale: Material.SmallScale
+                        Material.roundedScale: theme.radius
                         onClicked: {
                             buttonDialog.show({
                                 value: modelData.buttonValue,
@@ -284,6 +284,11 @@ DialogView {
             property bool resetFocus: true
             focus: false
             parent: Overlay.overlay
+            // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
+            Material.theme: theme.light ? Material.Light : Material.Dark
+            Material.accent: theme.accent
+            Material.background: theme.surface
+            Material.foreground: theme.foreground
             x: Math.round((root.width - width) / 2)
             y: Math.round((root.height - height) / 2)
             title: qsTr("Button Capture")
@@ -314,7 +319,7 @@ DialogView {
                 buttonLabel.focus = false;
                 focus = false;
             }
-            Material.roundedScale: Material.MediumScale
+            Material.roundedScale: theme.radius
 
             function show(opts) {
                 buttonValue = opts.value;

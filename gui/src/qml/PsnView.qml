@@ -140,6 +140,11 @@ Rectangle {
     Dialog {
         id: sessionPinDialog
         parent: Overlay.overlay
+        // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
+        Material.theme: theme.light ? Material.Light : Material.Dark
+        Material.accent: theme.accent
+        Material.background: theme.surface
+        Material.foreground: theme.foreground
         x: Math.round((root.width - width) / 2)
         y: Math.round((root.height - height) / 2)
         title: qsTr("Console Login PIN")
@@ -159,7 +164,7 @@ Rectangle {
         }
         onAccepted: Chiaki.enterPin(pinField.text)
         onRejected: Chiaki.stopSession(false)
-        Material.roundedScale: Material.MediumScale
+        Material.roundedScale: theme.radius
 
         TextField {
             id: pinField

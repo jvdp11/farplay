@@ -102,7 +102,7 @@ DialogView {
                     text: qsTr("PSN Login")
                     onClicked: stack.push(psnLoginDialogComponent, {login: true, callback: (id) => accountId.text = id})
                     visible: !Chiaki.settings.psnAccountId
-                    Material.roundedScale: Material.SmallScale
+                    Material.roundedScale: theme.radius
                     KeyNavigation.priority: KeyNavigation.BeforeItem
                     KeyNavigation.up: hostField
                     KeyNavigation.left: accountId
@@ -121,7 +121,7 @@ DialogView {
                     text: qsTr("Public Lookup")
                     onClicked: stack.push(psnLoginDialogComponent, {login: false, callback: (id) => accountId.text = id})
                     visible: !Chiaki.settings.psnAccountId
-                    Material.roundedScale: Material.SmallScale
+                    Material.roundedScale: theme.radius
                     KeyNavigation.up: hostField
                     KeyNavigation.priority: KeyNavigation.BeforeItem
                     KeyNavigation.left: loginButton
@@ -207,13 +207,18 @@ DialogView {
             Dialog {
                 id: logDialog
                 parent: Overlay.overlay
+                // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
+                Material.theme: theme.light ? Material.Light : Material.Dark
+                Material.accent: theme.accent
+                Material.background: theme.surface
+                Material.foreground: theme.foreground
                 x: Math.round((root.width - width) / 2)
                 y: Math.round((root.height - height) / 2)
                 title: qsTr("Register Console")
                 modal: true
                 closePolicy: Popup.NoAutoClose
                 standardButtons: Dialog.Cancel
-                Material.roundedScale: Material.MediumScale
+                Material.roundedScale: theme.radius
                 onOpened: logArea.forceActiveFocus(Qt.TabFocusReason)
                 onClosed: stack.pop();
 

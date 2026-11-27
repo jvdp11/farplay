@@ -107,7 +107,7 @@ DialogView {
                             source: "qrc:/icons/l1.svg"
                         }
                         onClicked: reloadTimer.start()
-                        Material.roundedScale: Material.SmallScale
+                        Material.roundedScale: theme.radius
                         focusPolicy: Qt.NoFocus
                     }
                     ProgressBar {
@@ -117,7 +117,7 @@ DialogView {
                         from: 0
                         to: 100
                         value: webView.web.loadProgress
-                        Material.roundedScale: Material.SmallScale
+                        Material.roundedScale: theme.radius
                         focusPolicy: Qt.NoFocus
                     }
                     Button {
@@ -376,13 +376,18 @@ DialogView {
             Dialog {
                 id: logDialog
                 parent: Overlay.overlay
+                // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
+                Material.theme: theme.light ? Material.Light : Material.Dark
+                Material.accent: theme.accent
+                Material.background: theme.surface
+                Material.foreground: theme.foreground
                 x: Math.round((root.width - width) / 2)
                 y: Math.round((root.height - height) / 2)
                 title: qsTr("Create PSN Automatic Remote Connection Token")
                 modal: true
                 closePolicy: Popup.NoAutoClose
                 standardButtons: Dialog.Cancel
-                Material.roundedScale: Material.MediumScale
+                Material.roundedScale: theme.radius
                 onOpened: logArea.forceActiveFocus(Qt.TabFocusReason)
                 onClosed: root.showMainView();
 

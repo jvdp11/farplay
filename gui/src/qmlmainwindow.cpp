@@ -45,6 +45,8 @@ extern "C" {
 #include <QQuickItem>
 #include <QQmlEngine>
 #include <QQmlComponent>
+#include <QQmlContext>
+#include "omarchytheme.h"
 #include <QQuickRenderTarget>
 #include <QQuickRenderControl>
 #include <QQuickGraphicsDevice>
@@ -5151,6 +5153,11 @@ renderer_backend_ready:
     deferred_swap_thread->start(QThread::HighPriority);
 
     qml_engine = new QQmlEngine(this);
+    // The Omarchy palette, followed live; every QML file reads it as `theme`.
+    qml_engine->rootContext()->setContextProperty(QStringLiteral("theme"), new OmarchyTheme({}, this));
+    // For screenshots while working on the interface: CHIAKI_NG_LOOK names a
+    // view (settings, confirm, remind) to open on start.
+    qml_engine->rootContext()->setContextProperty(QStringLiteral("lookView"), qEnvironmentVariable("CHIAKI_NG_LOOK"));
     qml_engine->addImageProvider(QStringLiteral("svg"), new QmlSvgProvider);
     if (!qml_engine->incubationController())
         qml_engine->setIncubationController(quick_window->incubationController());

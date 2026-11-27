@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import QtQuick.Controls.Material
+import "controls" as C
 
 import org.streetpea.chiaking
 
@@ -11,8 +12,11 @@ Item {
     property bool initialAsk: false
     readonly property bool preferSeparateStreamSettingsWindows: Chiaki.window.runtimeRendererBackend === 1 && Chiaki.session
     property bool useSeparateStreamSettingsWindows: false
-    Material.theme: Material.Dark
-    Material.accent: "#00a7ff"
+    Material.theme: theme.light ? Material.Light : Material.Dark
+    Material.accent: theme.accent
+    Material.primary: theme.surface
+    Material.background: theme.background
+    Material.foreground: theme.foreground
 
     function controllerButton(name) {
         let type = "deck";
@@ -259,7 +263,7 @@ Item {
         anchors.fill: parent
         hoverEnabled: false
         initialItem: mainViewComponent
-        font.pixelSize: 20
+        font.pixelSize: 16
 
         replaceEnter: Transition {
             PropertyAnimation {
@@ -459,10 +463,20 @@ Item {
         property alias text: infoDialogLabel.text
         property Item restoreFocusItem
         parent: Overlay.overlay
+        // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
+        Material.theme: theme.light ? Material.Light : Material.Dark
+        Material.accent: theme.accent
+        Material.background: theme.surface
+        Material.foreground: theme.foreground
         x: Math.round((root.width - width) / 2)
         y: Math.round((root.height - height) / 2)
         modal: true
-        Material.roundedScale: Material.MediumScale
+        padding: 28
+        background: Rectangle {
+            color: theme.surface
+            border.color: theme.border
+            radius: theme.radius
+        }
         onOpened: infoDialogLabel.forceActiveFocus(Qt.TabFocusReason)
         onClosed: {
             if (restoreFocusItem)
@@ -487,25 +501,12 @@ Item {
             RowLayout {
                 Layout.alignment: Qt.AlignCenter
 
-                Button {
+                C.ActionButton {
                     text: qsTr("OK")
-                    Material.background: Material.accent
-                    flat: true
-                    leftPadding: 50
                     onClicked: infoDialog.close()
-                    Material.roundedScale: Material.SmallScale
-
-                    Image {
-                        anchors {
-                            left: parent.left
-                            verticalCenter: parent.verticalCenter
-                            leftMargin: 12
-                        }
-                        width: 28
-                        height: 28
-                        sourceSize: Qt.size(width, height)
-                        source: root.controllerButton("cross")
-                    }
+                    glyph: "cross"
+                    key: "Enter"
+                    primary: true
                 }
             }
         }

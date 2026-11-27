@@ -272,7 +272,7 @@ Item {
             Layout.preferredHeight: 60
             text: qsTr("Go to Home Screen")
             Material.background: activeFocus ? parent.Material.accent : undefined
-            Material.roundedScale: Material.SmallScale
+            Material.roundedScale: theme.radius
             onClicked: Chiaki.sessionGoHome()
             Keys.onReturnPressed: clicked()
             Keys.onEscapePressed: clicked()
@@ -351,7 +351,7 @@ Item {
                         }
                         text: parent.visible ? Chiaki.window.queueDepthAverage.toFixed(1) : ""
                         font.bold: true
-                        color: "#90caf9"
+                        color: theme.colors.blue
                         font.pixelSize: 18
                     }
                 }
@@ -373,7 +373,7 @@ Item {
                         }
                         text: parent.visible ? qsTr("%1 ms").arg((Chiaki.window.pendingFrameAge * 1000.0).toFixed(0)) : ""
                         font.bold: true
-                        color: "#90caf9"
+                        color: theme.colors.blue
                         font.pixelSize: 18
                     }
                 }
@@ -396,7 +396,7 @@ Item {
                         }
                         text: parent.visible ? "%1<font size=\"1\">%</font>".arg((((Chiaki.session && isFinite(Chiaki.session.averagePacketLoss)) ? Chiaki.session.averagePacketLoss : 0) * 100).toFixed(1)) : ""
                         font.bold: true
-                        color: "#ef9a9a"
+                        color: theme.colors.red
                         font.pixelSize: 18
                     }
                 }
@@ -418,7 +418,7 @@ Item {
                             rightMargin: 5
                         }
                         text: parent.visible ? Chiaki.window.droppedFrames : ""
-                        color: "#ef9a9a"
+                        color: theme.colors.red
                         font.bold: true
                         font.pixelSize: 18
                     }
@@ -440,7 +440,7 @@ Item {
                             rightMargin: 5
                         }
                         text: parent.visible ? ((Chiaki.session && isFinite(Chiaki.session.framesLost)) ? Chiaki.session.framesLost : 0) : ""
-                        color: "#ef9a9a"
+                        color: theme.colors.red
                         font.bold: true
                         font.pixelSize: 18
                     }
@@ -812,7 +812,7 @@ Item {
                                 rightMargin: 5
                             }
                             text: visible ? "%1<font size=\"1\">%</font>".arg((((Chiaki.session && isFinite(Chiaki.session.averagePacketLoss)) ? Chiaki.session.averagePacketLoss : 0) * 100).toFixed(1)) : ""
-                            color: "#ef9a9a" // Material.Red
+                            color: theme.colors.red // Material.Red
                             font.bold: true
                             font.pixelSize: 18
                         }
@@ -835,7 +835,7 @@ Item {
                                 rightMargin: 5
                             }
                             text: visible ? Chiaki.window.droppedFrames : ""
-                            color: "#ef9a9a" // Material.Red
+                            color: theme.colors.red // Material.Red
                             font.bold: true
                             font.pixelSize: 18
                         }
@@ -913,6 +913,11 @@ Item {
         id: sessionStopDialog
         property int closeAction: 0
         parent: Overlay.overlay
+        // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
+        Material.theme: theme.light ? Material.Light : Material.Dark
+        Material.accent: theme.accent
+        Material.background: theme.surface
+        Material.foreground: theme.foreground
         x: Math.round((root.width - width) / 2)
         y: Math.round((root.height - height) / 2)
         modal: true
@@ -957,7 +962,7 @@ Item {
                     Layout.maximumHeight: 80
                     text: qsTr("Sleep")
                     font.pixelSize: 24
-                    Material.roundedScale: Material.SmallScale
+                    Material.roundedScale: theme.radius
                     Material.background: activeFocus ? parent.Material.accent : undefined
                     KeyNavigation.right: noButton
                     Keys.onReturnPressed: clicked()
@@ -976,7 +981,7 @@ Item {
                     Layout.maximumHeight: 80
                     text: qsTr("No")
                     font.pixelSize: 24
-                    Material.roundedScale: Material.SmallScale
+                    Material.roundedScale: theme.radius
                     Material.background: activeFocus ? parent.Material.accent : undefined
                     KeyNavigation.left: sleepButton
                     Keys.onReturnPressed: clicked()
@@ -1023,7 +1028,7 @@ Item {
             anchors.fill: parent
             radius: 12
             color: Material.background
-            border.color: "#666666"
+            border.color: theme.border
             border.width: 1
         }
 
@@ -1056,7 +1061,7 @@ Item {
                     Layout.maximumHeight: 80
                     text: qsTr("Sleep")
                     font.pixelSize: 24
-                    Material.roundedScale: Material.SmallScale
+                    Material.roundedScale: theme.radius
                     Material.background: activeFocus ? parent.Material.accent : undefined
                     KeyNavigation.right: separateNoButton
                     Keys.onReturnPressed: clicked()
@@ -1074,7 +1079,7 @@ Item {
                     Layout.maximumHeight: 80
                     text: qsTr("No")
                     font.pixelSize: 24
-                    Material.roundedScale: Material.SmallScale
+                    Material.roundedScale: theme.radius
                     Material.background: activeFocus ? parent.Material.accent : undefined
                     KeyNavigation.left: separateSleepButton
                     Keys.onReturnPressed: clicked()
@@ -1091,6 +1096,11 @@ Item {
     Dialog {
         id: sessionPinDialog
         parent: Overlay.overlay
+        // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
+        Material.theme: theme.light ? Material.Light : Material.Dark
+        Material.accent: theme.accent
+        Material.background: theme.surface
+        Material.foreground: theme.foreground
         x: Math.round((root.width - width) / 2)
         y: Math.round((root.height - height) / 2)
         title: qsTr("Console Login PIN")
@@ -1112,7 +1122,7 @@ Item {
         }
         onAccepted: Chiaki.enterPin(pinField.text)
         onRejected: Chiaki.stopSession(false)
-        Material.roundedScale: Material.MediumScale
+        Material.roundedScale: theme.radius
 
         TextField {
             id: pinField
@@ -1156,7 +1166,7 @@ Item {
             anchors.fill: parent
             radius: 12
             color: Material.background
-            border.color: "#666666"
+            border.color: theme.border
             border.width: 1
         }
 

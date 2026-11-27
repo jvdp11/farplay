@@ -101,7 +101,7 @@ DialogView {
                 onClicked: {
                     shortcutGrid.steamBasePath = Chiaki.settings.chooseSteamBasePath();
                 }
-                Material.roundedScale: Material.SmallScale
+                Material.roundedScale: theme.radius
             }
         }
 
@@ -109,13 +109,18 @@ DialogView {
             Dialog {
                 id: logDialog
                 parent: Overlay.overlay
+                // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
+                Material.theme: theme.light ? Material.Light : Material.Dark
+                Material.accent: theme.accent
+                Material.background: theme.surface
+                Material.foreground: theme.foreground
                 x: Math.round((root.width - width) / 2)
                 y: Math.round((root.height - height) / 2)
                 title: qsTr("Create non-Steam game")
                 modal: true
                 closePolicy: Popup.NoAutoClose
                 standardButtons: Dialog.Cancel
-                Material.roundedScale: Material.MediumScale
+                Material.roundedScale: theme.radius
                 onOpened: logArea.forceActiveFocus(Qt.TabFocusReason)
                 onClosed: if(succeeded) { restartDialog.open(); }
 
@@ -162,13 +167,18 @@ DialogView {
         Dialog {
             id: restartDialog
             parent: Overlay.overlay
+            // Popups hang off the overlay, outside the themed root, so they carry the palette themselves.
+            Material.theme: theme.light ? Material.Light : Material.Dark
+            Material.accent: theme.accent
+            Material.background: theme.surface
+            Material.foreground: theme.foreground
             x: Math.round((root.width - width) / 2)
             y: Math.round((root.height - height) / 2)
             title: qsTr("Please Restart Steam")
             modal: true
             closePolicy: Popup.NoAutoClose
             standardButtons: Dialog.Close
-            Material.roundedScale: Material.MediumScale
+            Material.roundedScale: theme.radius
             onOpened: restartArea.forceActiveFocus(Qt.TabFocusReason)
             onClosed: dialog.close()
 
