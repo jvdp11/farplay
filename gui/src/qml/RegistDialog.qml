@@ -126,7 +126,7 @@ DialogView {
                     text: qsTr("Sign In")
                     onClicked: stack.push(psnLoginDialogComponent, {login: true, callback: (id) => accountId.text = id})
                     visible: !Chiaki.settings.psnAccountId
-                    Material.roundedScale: theme.radius
+                    Material.roundedScale: root.corner
                     KeyNavigation.priority: KeyNavigation.BeforeItem
                     KeyNavigation.up: hostField
                     KeyNavigation.left: accountId
@@ -144,7 +144,7 @@ DialogView {
                     text: qsTr("Look Up")
                     onClicked: stack.push(psnLoginDialogComponent, {login: false, callback: (id) => accountId.text = id})
                     visible: !Chiaki.settings.psnAccountId
-                    Material.roundedScale: theme.radius
+                    Material.roundedScale: root.corner
                     KeyNavigation.up: hostField
                     KeyNavigation.priority: KeyNavigation.BeforeItem
                     KeyNavigation.left: loginButton
@@ -243,7 +243,7 @@ DialogView {
                 modal: true
                 closePolicy: Popup.NoAutoClose
                 standardButtons: Dialog.Cancel
-                Material.roundedScale: theme.radius
+                Material.roundedScale: root.corner
                 onOpened: logArea.forceActiveFocus(Qt.TabFocusReason)
                 onClosed: stack.pop();
 

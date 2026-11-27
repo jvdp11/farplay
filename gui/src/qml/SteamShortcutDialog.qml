@@ -105,7 +105,7 @@ DialogView {
                 onClicked: {
                     shortcutGrid.steamBasePath = Chiaki.settings.chooseSteamBasePath();
                 }
-                Material.roundedScale: theme.radius
+                Material.roundedScale: root.corner
             }
         }
 
@@ -124,7 +124,7 @@ DialogView {
                 modal: true
                 closePolicy: Popup.NoAutoClose
                 standardButtons: Dialog.Cancel
-                Material.roundedScale: theme.radius
+                Material.roundedScale: root.corner
                 onOpened: logArea.forceActiveFocus(Qt.TabFocusReason)
                 onClosed: if(succeeded) { restartDialog.open(); }
 
@@ -182,7 +182,7 @@ DialogView {
             modal: true
             closePolicy: Popup.NoAutoClose
             standardButtons: Dialog.Close
-            Material.roundedScale: theme.radius
+            Material.roundedScale: root.corner
             onOpened: restartArea.forceActiveFocus(Qt.TabFocusReason)
             onClosed: dialog.close()
 

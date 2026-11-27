@@ -41,43 +41,80 @@ Pane {
             }
         }
     }
-    Keys.onLeftPressed: {
-        if(hostsView.currentItem && hostsView.currentItem.visible)
-        {
-            hostsView.decrementCurrentIndex()
-            while(!hostsView.currentItem.visible)
-                hostsView.decrementCurrentIndex()
-        }
+    // Where the controller's focus is: the menu on top, the row of consoles,
+    // or the selected console's actions. navItem is the focused button.
+    property string zone: "row"
+    property Item navItem: null
+    readonly property var topItems: [refreshButton, steamButton, addButton, settingsButton, quitButton]
+    readonly property var actionItems: visibleHosts === 0 ? [emptyAddButton, emptySignInButton] : [connectButton, wakeButton, pinButton, removeButton]
+
+    function shown(items) {
+        return items.filter(item => item.visible);
     }
-    Keys.onRightPressed: {
-        if(hostsView.currentItem && hostsView.currentItem.visible)
-        {
-            hostsView.incrementCurrentIndex()
-            while(!hostsView.currentItem.visible)
-                 hostsView.incrementCurrentIndex()
+    function enterZone(name) {
+        if (name === "row") {
+            if (visibleHosts === 0)
+                return enterZone("actions");
+            zone = "row";
+            navItem = null;
+            return;
         }
+        const items = shown(name === "top" ? topItems : actionItems);
+        if (!items.length)
+            return;
+        zone = name;
+        navItem = name === "top" ? settingsButton : items[0];
     }
+    function moveConsole(step) {
+        if (!hostsView.currentItem || !hostsView.currentItem.visible)
+            return;
+        do {
+            if (step > 0)
+                hostsView.incrementCurrentIndex();
+            else
+                hostsView.decrementCurrentIndex();
+        } while (!hostsView.currentItem.visible);
+    }
+    function moveAcross(step) {
+        if (zone === "row")
+            return moveConsole(step);
+        const items = shown(zone === "top" ? topItems : actionItems);
+        const i = items.indexOf(navItem);
+        navItem = items[Math.max(0, Math.min(items.length - 1, i + step))];
+    }
+    onVisibleHostsChanged: enterZone(visibleHosts === 0 ? "actions" : "row")
+    Component.onCompleted: enterZone("row")
+
+    Keys.onLeftPressed: moveAcross(-1)
+    Keys.onRightPressed: moveAcross(1)
     Keys.onUpPressed: {
-        if(hostsView.currentItem && hostsView.currentItem.visible)
-        {
-            hostsView.decrementCurrentIndex()
-            while(!hostsView.currentItem.visible)
-                hostsView.decrementCurrentIndex()
-        }
+        if (zone === "actions")
+            enterZone(visibleHosts === 0 ? "top" : "row");
+        else if (zone === "row")
+            enterZone("top");
     }
     Keys.onDownPressed: {
-        if(hostsView.currentItem && hostsView.currentItem.visible)
-        {
-            hostsView.incrementCurrentIndex()
-            while(!hostsView.currentItem.visible)
-                 hostsView.incrementCurrentIndex()
-        }
+        if (zone === "top")
+            enterZone("row");
+        else if (zone === "row")
+            enterZone("actions");
     }
     Keys.onMenuPressed: settingsButton.clicked()
-    Keys.onReturnPressed: if (hostsView.currentItem) hostsView.currentItem.connectToHost()
+    Keys.onReturnPressed: {
+        if (zone !== "row" && navItem)
+            navItem.clicked();
+        else if (hostsView.currentItem)
+            hostsView.currentItem.connectToHost();
+    }
     Keys.onYesPressed: if (hostsView.currentItem) hostsView.currentItem.wakeUpHost()
     Keys.onNoPressed: if (hostsView.currentItem) hostsView.currentItem.deleteHost()
-    Keys.onEscapePressed: root.showConfirmDialog(qsTr("Quit"), qsTr("Are you sure you want to quit?"), () => Qt.quit())
+    Keys.onEscapePressed: {
+        // Back first steps out of the menu or the actions; from the row it asks to quit.
+        if (zone !== "row" && visibleHosts > 0)
+            enterZone("row");
+        else
+            root.showConfirmDialog(qsTr("Quit"), qsTr("Are you sure you want to quit?"), () => Qt.quit());
+    }
     Keys.onPressed: (event) => {
         if (event.modifiers)
             return;
@@ -166,28 +203,28 @@ Pane {
             Item { Layout.fillWidth: true }
 
             C.ActionButton {
-                text: qsTr("Refresh PSN")
-                key: "PgDn"
-                pad: "R1"
+                id: refreshButton
+                text: qsTr("Refresh")
                 outlined: false
+                focused: consolePane.navItem === refreshButton
                 visible: Chiaki.settings.psnAuthToken
                 onClicked: Chiaki.refreshPsnToken()
             }
 
             C.ActionButton {
-                text: qsTr("Steam Shortcut")
-                key: "F1"
-                pad: "L3"
+                id: steamButton
+                text: qsTr("Add to Steam")
                 outlined: false
+                focused: consolePane.navItem === steamButton
                 visible: typeof Chiaki.createSteamShortcut === "function"
                 onClicked: root.showSteamShortcutDialog(false)
             }
 
             C.ActionButton {
+                id: addButton
                 text: qsTr("Add Console")
-                key: "F2"
-                pad: "R3"
                 outlined: false
+                focused: consolePane.navItem === addButton
                 onClicked: root.showManualHostDialog()
             }
 
@@ -197,14 +234,15 @@ Pane {
                 key: "S"
                 pad: "menu"
                 outlined: false
+                focused: consolePane.navItem === settingsButton
                 onClicked: root.showSettingsDialog()
             }
 
             C.ActionButton {
+                id: quitButton
                 text: qsTr("Quit")
-                key: "Esc"
-                glyph: "moon"
                 outlined: false
+                focused: consolePane.navItem === quitButton
                 onClicked: root.showConfirmDialog(qsTr("Quit"), qsTr("Are you sure you want to quit?"), () => Qt.quit())
             }
 
@@ -214,23 +252,9 @@ Pane {
                 spacing: Math.round(8 * consolePane.u)
                 visible: Chiaki.settings.psnAuthToken !== ""
 
-                Rectangle {
-                    readonly property bool pictured: avatar.status === Image.Ready && !Chiaki.settings.streamerMode
-                    implicitWidth: Math.round((pictured ? 30 : 9) * consolePane.u)
-                    implicitHeight: implicitWidth
-                    radius: pictured ? theme.radius : implicitWidth / 2
-                    color: theme.colors.blue
-                    clip: true
-
-                    Image {
-                        id: avatar
-                        anchors.fill: parent
-                        visible: parent.pictured
-                        source: Chiaki.settings.psnAuthToken ? Chiaki.settings.psnAvatarUrl : ""
-                        sourceSize: Qt.size(width * 2, height * 2)
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                    }
+                C.Avatar {
+                    source: Chiaki.settings.psnAuthToken && !Chiaki.settings.streamerMode ? Chiaki.settings.psnAvatarUrl : ""
+                    name: Chiaki.settings.streamerMode ? "" : Chiaki.settings.psnOnlineId
                 }
 
                 Label {
@@ -380,10 +404,10 @@ Pane {
                 }
                 width: Math.round(consolePane.tile * (delegate.selected ? 1.3 : 1.0))
                 height: width
-                radius: theme.radius
+                radius: root.corner
                 color: Qt.alpha(theme.surface, delegate.selected ? 0.95 : 0.6)
                 border.width: delegate.selected ? Math.max(2, Math.round(3 * consolePane.u)) : 1
-                border.color: delegate.selected ? theme.accent : theme.border
+                border.color: delegate.selected ? (consolePane.zone === "row" ? theme.foreground : Qt.alpha(theme.foreground, 0.45)) : theme.border
                 opacity: delegate.selected || cardMouse.containsMouse ? 1.0 : 0.7
 
                 Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
@@ -397,7 +421,7 @@ Pane {
                         margins: Math.round(14 * consolePane.u)
                         bottomMargin: Math.round(40 * consolePane.u)
                     }
-                    radius: theme.radius
+                    radius: root.corner
                     color: theme.light ? "transparent" : Qt.alpha(theme.foreground, 0.14)
 
                     Image {
@@ -503,33 +527,34 @@ Pane {
             spacing: Math.round(10 * consolePane.u)
 
             C.ActionButton {
+                id: connectButton
                 text: consolePane.current && (consolePane.current.host.registered || (consolePane.current.host.duid && !consolePane.current.host.discovered)) ? qsTr("Connect") : qsTr("Register")
-                key: "Enter"
-                glyph: "cross"
-                primary: true
+                // The default while the row has the focus: pressing the button connects.
+                primary: consolePane.zone === "row"
+                focused: consolePane.navItem === connectButton
                 onClicked: consolePane.current.connectToHost()
             }
 
             C.ActionButton {
+                id: wakeButton
                 text: qsTr("Wake")
-                key: "W"
-                glyph: "pyramid"
+                focused: consolePane.navItem === wakeButton
                 visible: consolePane.current !== null && consolePane.current.canWake
                 onClicked: consolePane.current.wakeUpHost()
             }
 
             C.ActionButton {
+                id: pinButton
                 text: qsTr("Console PIN")
-                key: "P"
-                pad: "L1"
+                focused: consolePane.navItem === pinButton
                 visible: consolePane.current !== null && consolePane.current.host.registered
                 onClicked: consolePane.current.setConsolePin()
             }
 
             C.ActionButton {
+                id: removeButton
                 text: consolePane.current && consolePane.current.host.manual ? qsTr("Delete") : qsTr("Hide")
-                key: "Del"
-                glyph: "box"
+                focused: consolePane.navItem === removeButton
                 visible: consolePane.current !== null && consolePane.current.canRemove
                 onClicked: consolePane.current.deleteHost()
             }
@@ -584,7 +609,7 @@ Pane {
             Layout.topMargin: Math.round(14 * consolePane.u)
             implicitWidth: steps.implicitWidth + Math.round(56 * consolePane.u)
             implicitHeight: steps.implicitHeight + Math.round(44 * consolePane.u)
-            radius: theme.radius
+            radius: root.corner
             color: Qt.alpha(theme.surface, 0.55)
             border.color: theme.border
 
@@ -613,7 +638,7 @@ Pane {
                             Layout.alignment: Qt.AlignTop
                             implicitWidth: Math.round(28 * consolePane.u)
                             implicitHeight: implicitWidth
-                            radius: theme.radius > 0 ? implicitWidth / 2 : 0
+                            radius: implicitWidth / 2
                             color: "transparent"
                             border.color: theme.accent
 
@@ -652,14 +677,15 @@ Pane {
             spacing: Math.round(10 * consolePane.u)
 
             C.ActionButton {
+                id: emptyAddButton
                 text: qsTr("Add Console by Address")
-                key: "F2"
-                pad: "R3"
-                primary: true
+                focused: consolePane.navItem === emptyAddButton
                 onClicked: root.showManualHostDialog()
             }
 
             C.ActionButton {
+                id: emptySignInButton
+                focused: consolePane.navItem === emptySignInButton
                 text: qsTr("Sign in to PSN")
                 visible: !Chiaki.settings.psnAuthToken
                 onClicked: root.showPSNTokenDialog(false)
@@ -712,16 +738,22 @@ Pane {
 
             Item { Layout.fillWidth: true }
 
-            RowLayout {
-                spacing: Math.round(6 * consolePane.u)
-                visible: consolePane.visibleHosts > 1
+            Repeater {
+                model: [
+                    { glyph: "cross", key: "Enter", text: consolePane.zone === "row" ? qsTr("Connect") : qsTr("Select") },
+                    { glyph: "moon", key: "Esc", text: consolePane.zone === "row" || consolePane.visibleHosts === 0 ? qsTr("Quit") : qsTr("Back") }
+                ]
 
-                C.KeyHint { key: "←"; pad: "←" }
-                C.KeyHint { key: "→"; pad: "→" }
-                Label {
-                    text: qsTr("Choose console")
-                    color: theme.muted
-                    font.pixelSize: Math.round(14 * consolePane.u)
+                RowLayout {
+                    required property var modelData
+                    spacing: Math.round(8 * consolePane.u)
+
+                    C.KeyHint { glyph: modelData.glyph; key: modelData.key }
+                    Label {
+                        text: modelData.text
+                        color: theme.muted
+                        font.pixelSize: Math.round(14 * consolePane.u)
+                    }
                 }
             }
 

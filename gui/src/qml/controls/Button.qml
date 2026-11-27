@@ -25,14 +25,14 @@ Button {
     flat: true
     topInset: 0
     bottomInset: 0
-    leftPadding: Math.round(18 * root.ui)
-    rightPadding: Math.round(18 * root.ui)
+    leftPadding: Math.round(24 * root.ui)
+    rightPadding: Math.round(24 * root.ui)
     implicitHeight: Math.round(44 * root.ui)
     opacity: enabled ? 1.0 : 0.4
 
     background: Rectangle {
-        radius: theme.radius
-        color: control.lit ? theme.accent : control.down ? theme.border : control.hovered ? theme.surface : Qt.alpha(theme.surface, 0.6)
+        radius: height / 2
+        color: control.lit ? theme.foreground : control.down ? theme.border : control.hovered ? theme.surface : Qt.alpha(theme.surface, 0.6)
         border.width: control.lit ? 0 : 1
         border.color: theme.border
 
@@ -42,7 +42,7 @@ Button {
     contentItem: Label {
         text: control.text
         font: control.font
-        color: control.lit ? theme.accentForeground : theme.foreground
+        color: control.lit ? theme.background : theme.foreground
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight

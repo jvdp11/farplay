@@ -101,7 +101,7 @@ DialogView {
                             pad: "L1"
                         }
                         onClicked: reloadTimer.start()
-                        Material.roundedScale: theme.radius
+                        Material.roundedScale: root.corner
                         focusPolicy: Qt.NoFocus
                     }
                     ProgressBar {
@@ -111,7 +111,7 @@ DialogView {
                         from: 0
                         to: 100
                         value: webView.web.loadProgress
-                        Material.roundedScale: theme.radius
+                        Material.roundedScale: root.corner
                         focusPolicy: Qt.NoFocus
                     }
                     Button {

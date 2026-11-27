@@ -11,7 +11,7 @@ CheckBox {
         implicitHeight: Math.round(26 * root.ui)
         x: control.text ? control.leftPadding : control.leftPadding + (control.availableWidth - width) / 2
         y: control.topPadding + (control.availableHeight - height) / 2
-        radius: theme.radius > 0 ? height / 2 : 0
+        radius: height / 2
         color: control.checked ? theme.accent : Qt.alpha(theme.foreground, 0.16)
         border.width: control.visualFocus ? Math.max(2, Math.round(2 * root.ui)) : 0
         border.color: theme.foreground
@@ -25,7 +25,7 @@ CheckBox {
             height: width
             y: gap
             x: control.checked ? parent.width - width - gap : gap
-            radius: theme.radius > 0 ? width / 2 : 0
+            radius: width / 2
             color: control.checked ? theme.accentForeground : theme.foreground
 
             Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }

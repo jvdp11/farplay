@@ -3,44 +3,52 @@ import QtQuick.Layouts
 import QtQuick.Controls
 import QtQuick.Controls.Material
 
-// A flat, themed button that says which key or controller button triggers it.
+// A pill button. The one with the focus (the controller's, the pointer's, or
+// the dialog's default) turns solid, the way a console marks where you are.
 Button {
     id: control
     property alias glyph: hint.glyph
     property alias pad: hint.pad
     property alias key: hint.key
+    // The default action of a dialog, lit without having the focus.
     property bool primary: false
+    // Set by views that move a focus between buttons with the D-pad.
+    property bool focused: false
     property bool outlined: true
-    readonly property color textColor: primary ? theme.accentForeground : theme.foreground
+    readonly property bool lit: focused || hovered || (primary && enabled)
+    readonly property color textColor: lit ? theme.background : theme.foreground
 
     flat: true
-    font.pixelSize: Math.round(15 * root.ui)
     focusPolicy: Qt.NoFocus
+    font.pixelSize: Math.round(16 * root.ui)
     topPadding: 0
     bottomPadding: 0
-    leftPadding: Math.round(16 * root.ui)
-    rightPadding: Math.round(16 * root.ui)
+    leftPadding: Math.round(22 * root.ui)
+    rightPadding: Math.round(22 * root.ui)
     topInset: 0
     bottomInset: 0
-    implicitHeight: Math.round(42 * root.ui)
-    opacity: enabled ? 1.0 : 0.55
+    implicitHeight: Math.round(46 * root.ui)
+    opacity: enabled ? 1.0 : 0.5
+    scale: focused ? 1.05 : 1.0
+
+    Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
     background: Rectangle {
-        radius: theme.radius
-        color: control.primary ? (control.down ? Qt.darker(theme.accent, 1.15) : control.hovered ? Qt.lighter(theme.accent, 1.08) : theme.accent)
-                               : (control.down ? theme.border : control.hovered ? theme.surface : "transparent")
-        border.width: control.outlined && !control.primary ? 1 : 0
-        border.color: theme.border
+        radius: height / 2
+        color: control.lit ? (control.down ? Qt.darker(theme.foreground, 1.2) : theme.foreground)
+                           : control.outlined ? Qt.alpha(theme.foreground, 0.10) : "transparent"
+        border.width: control.outlined && !control.lit ? 1 : 0
+        border.color: Qt.alpha(theme.foreground, 0.22)
 
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: 140 } }
     }
 
     contentItem: RowLayout {
-        spacing: 10
+        spacing: Math.round(10 * root.ui)
 
         KeyHint {
             id: hint
-            color: control.primary ? theme.accentForeground : theme.muted
+            color: control.lit ? theme.background : theme.muted
         }
 
         Label {
@@ -51,6 +59,8 @@ Button {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+
+            Behavior on color { ColorAnimation { duration: 140 } }
         }
     }
 }

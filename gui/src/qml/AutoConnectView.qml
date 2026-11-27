@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
+import "controls" as C
 
 import org.streetpea.chiaking
 
@@ -64,16 +65,31 @@ Rectangle {
             height: width
             running: view.visible
         }
-        Label {
+        Row {
             id: closeMessageLabel
             anchors {
-                topMargin: 30
                 top: spinner.bottom
                 horizontalCenter: spinner.horizontalCenter
+                topMargin: 30
             }
+            spacing: Math.round(10 * root.ui)
             opacity: textVisible ? 1.0: 0.0
             visible: opacity
-            text: qsTr("Press %1 to cancel").arg(Chiaki.controllers.length ? (root.controllerButton("circle").includes("deck") ? "B" : "Circle") : qsTr("Esc or right-click"))
+
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Press")
+            }
+            C.KeyHint {
+                anchors.verticalCenter: parent.verticalCenter
+                glyph: "moon"
+                key: "Esc"
+                color: theme.foreground
+            }
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("to cancel")
+            }
         }
     }
 

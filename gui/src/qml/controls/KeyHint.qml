@@ -42,7 +42,7 @@ Item {
         color: "transparent"
         border.color: Qt.alpha(hint.color, 0.5)
         // Face buttons are round, like the buttons themselves.
-        radius: hint.face ? height / 2 : Math.min(4, theme.radius)
+        radius: hint.face ? height / 2 : Math.round(5 * root.ui)
 
         Label {
             id: keyLabel

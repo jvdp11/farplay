@@ -272,7 +272,7 @@ Item {
             Layout.preferredHeight: 60
             text: qsTr("Go to Home Screen")
             Material.background: activeFocus ? parent.Material.accent : undefined
-            Material.roundedScale: theme.radius
+            Material.roundedScale: root.corner
             onClicked: Chiaki.sessionGoHome()
             Keys.onReturnPressed: clicked()
             Keys.onEscapePressed: clicked()
@@ -962,7 +962,7 @@ Item {
                     Layout.maximumHeight: 80
                     text: qsTr("Rest Mode")
                     font.pixelSize: 24
-                    Material.roundedScale: theme.radius
+                    Material.roundedScale: root.corner
                     Material.background: activeFocus ? parent.Material.accent : undefined
                     KeyNavigation.right: noButton
                     Keys.onReturnPressed: clicked()
@@ -981,7 +981,7 @@ Item {
                     Layout.maximumHeight: 80
                     text: qsTr("Leave It On")
                     font.pixelSize: 24
-                    Material.roundedScale: theme.radius
+                    Material.roundedScale: root.corner
                     Material.background: activeFocus ? parent.Material.accent : undefined
                     KeyNavigation.left: sleepButton
                     Keys.onReturnPressed: clicked()
@@ -1061,7 +1061,7 @@ Item {
                     Layout.maximumHeight: 80
                     text: qsTr("Rest Mode")
                     font.pixelSize: 24
-                    Material.roundedScale: theme.radius
+                    Material.roundedScale: root.corner
                     Material.background: activeFocus ? parent.Material.accent : undefined
                     KeyNavigation.right: separateNoButton
                     Keys.onReturnPressed: clicked()
@@ -1079,7 +1079,7 @@ Item {
                     Layout.maximumHeight: 80
                     text: qsTr("Leave It On")
                     font.pixelSize: 24
-                    Material.roundedScale: theme.radius
+                    Material.roundedScale: root.corner
                     Material.background: activeFocus ? parent.Material.accent : undefined
                     KeyNavigation.left: separateSleepButton
                     Keys.onReturnPressed: clicked()
@@ -1122,7 +1122,7 @@ Item {
         }
         onAccepted: Chiaki.enterPin(pinField.text)
         onRejected: Chiaki.stopSession(false)
-        Material.roundedScale: theme.radius
+        Material.roundedScale: root.corner
 
         TextField {
             id: pinField

@@ -14,6 +14,8 @@ Item {
     property string hoverHelp: ""
     // Everything is sized for a screen across the room and grows with the
     // window, so it reads the same on a desk monitor and on a television.
+    // Corners are rounded like a console's own menus, whatever the desktop uses.
+    readonly property int corner: Math.round(12 * ui)
     readonly property real ui: Math.max(1.0, Math.min(2.0, height / 900))
     readonly property bool preferSeparateStreamSettingsWindows: Chiaki.window.runtimeRendererBackend === 1 && Chiaki.session
     property bool useSeparateStreamSettingsWindows: false
@@ -501,7 +503,7 @@ Item {
         background: Rectangle {
             color: theme.surface
             border.color: theme.border
-            radius: theme.radius
+            radius: root.corner
         }
         onOpened: infoDialogLabel.forceActiveFocus(Qt.TabFocusReason)
         onClosed: {

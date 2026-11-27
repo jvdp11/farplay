@@ -20,9 +20,18 @@ DialogView {
     title: qsTr("Settings")
     description: ""
     hints: [
-        { key: "PgUp", pad: "L1", text: qsTr("Previous section") },
-        { key: "PgDn", pad: "R1", text: qsTr("Next section") }
+        { key: "←", pad: "←", text: qsTr("Sections") },
+        { key: "PgUp", pad: "L1", text: qsTr("Previous") },
+        { key: "PgDn", pad: "R1", text: qsTr("Next") }
     ]
+    // Opens on the list of sections, like a console's settings.
+    property bool openedOnce: false
+    StackView.onActivated: {
+        if (openedOnce)
+            return;
+        openedOnce = true;
+        Qt.callLater(() => sections.forceActiveFocus(Qt.TabFocusReason));
+    }
     buttonVisible: false
     Component.onCompleted: {
         // For screenshots: CHIAKI_NG_LOOK=settings:3 opens the fourth section.
@@ -144,6 +153,13 @@ DialogView {
         if (event.modifiers)
             return;
         switch (event.key) {
+        case Qt.Key_Left:
+            // Left out of a setting goes back to the list of sections.
+            if (!sections.activeFocus) {
+                sections.forceActiveFocus(Qt.TabFocusReason);
+                event.accepted = true;
+            }
+            break;
         case Qt.Key_PageUp:
             bar.decrementCurrentIndex();
             event.accepted = true;
@@ -191,12 +207,21 @@ DialogView {
             spacing: Math.round(4 * root.ui)
             boundsBehavior: Flickable.StopAtBounds
             interactive: contentHeight > height
+            // Up and down choose a section; right or the confirm button steps into it.
+            Keys.onUpPressed: bar.decrementCurrentIndex()
+            Keys.onDownPressed: bar.incrementCurrentIndex()
+            Keys.onRightPressed: dialog.focusCurrentTabFirstItem()
+            Keys.onReturnPressed: dialog.focusCurrentTabFirstItem()
             delegate: C.SectionButton {
                 required property int index
                 width: sections.width
                 text: bar.itemAt(index).text
                 selected: bar.currentIndex === index
-                onClicked: bar.currentIndex = index
+                listFocused: sections.activeFocus
+                onClicked: {
+                    bar.currentIndex = index;
+                    sections.forceActiveFocus(Qt.TabFocusReason);
+                }
             }
         }
 
@@ -283,7 +308,7 @@ DialogView {
                 leftMargin: Math.round(28 * root.ui)
                 rightMargin: Math.round(Math.max(32 * root.ui, dialog.width * 0.04))
             }
-            radius: theme.radius
+            radius: root.corner
             color: Qt.alpha(theme.background, 0.55)
             border.color: theme.border
         }
@@ -333,6 +358,9 @@ DialogView {
             }
             currentIndex: bar.currentIndex
             onCurrentIndexChanged: {
+                // While the list has the focus, browsing sections keeps it there.
+                if (sections.activeFocus)
+                    return;
                 dialog.focusCurrentTabFirstItem()
                 Qt.callLater(dialog.ensureActiveFocusVisible)
             }
@@ -506,7 +534,7 @@ DialogView {
                                 }
                                 text: qsTr("Open")
                                 onClicked: Qt.openUrlExternally("file://" + parent.text);
-                                Material.roundedScale: theme.radius
+                                Material.roundedScale: root.corner
                             }
                         }
                         Label {
@@ -1016,7 +1044,7 @@ DialogView {
                         id: customRendererSettings
                         text: qsTr("Open")
                         onClicked: root.showPlaceboSettingsDialog()
-                        Material.roundedScale: theme.radius
+                        Material.roundedScale: root.corner
                         visible: Chiaki.window.videoPreset == ChiakiWindow.VideoPreset.Custom
                     }
 
@@ -1032,7 +1060,7 @@ DialogView {
                         id: displaySettings
                         text: qsTr("Open")
                         onClicked: root.showDisplaySettingsDialog()
-                        Material.roundedScale: theme.radius
+                        Material.roundedScale: root.corner
                         lastInFocusChain: true
                     }
 
@@ -1920,7 +1948,7 @@ DialogView {
                             firstInFocusChain: true
                             text: qsTr("Register a Console")
                             onClicked: root.showRegistDialog("255.255.255.255", true)
-                            Material.roundedScale: theme.radius
+                            Material.roundedScale: root.corner
                         }
 
                         Label {
@@ -2117,7 +2145,7 @@ DialogView {
                                     }
                                     text: qsTr("Delete")
                                     onClicked: root.showConfirmDialog(qsTr("Delete Console"), qsTr("Are you sure you want to delete this console?"), () => Chiaki.settings.deleteRegisteredHost(index));
-                                    Material.roundedScale: theme.radius
+                                    Material.roundedScale: root.corner
                                     Material.accent: Material.Red
                                 }
                             }
@@ -2207,7 +2235,7 @@ DialogView {
                                     }
                                     text: qsTr("Unhide")
                                     onClicked: root.showConfirmDialog(qsTr("Unhide Console"), qsTr("Are you sure you want to unhide this console?"), () => Chiaki.unhideHost(modelData.mac));
-                                    Material.roundedScale: theme.radius
+                                    Material.roundedScale: root.corner
                                     Material.accent: Material.Red
                                 }
                             }
@@ -2262,7 +2290,7 @@ DialogView {
                             property bool firstInFocusChain: true
                             property bool lastInFocusChain: false
                             onClicked: Chiaki.settings.clearKeyMapping()
-                            Material.roundedScale: theme.radius
+                            Material.roundedScale: root.corner
                             Material.background: visualFocus ? Material.accent : undefined
                             onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
 
@@ -2324,7 +2352,7 @@ DialogView {
                             Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                             property bool firstInFocusChain: false
                             property bool lastInFocusChain: false
-                            Material.roundedScale: theme.radius
+                            Material.roundedScale: root.corner
                             Material.background: visualFocus ? Material.accent : undefined
                             onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
 
@@ -2396,7 +2424,7 @@ DialogView {
                             Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
                             property bool firstInFocusChain: false
                             property bool lastInFocusChain: false
-                            Material.roundedScale: theme.radius
+                            Material.roundedScale: root.corner
                             Material.background: visualFocus ? Material.accent : undefined
                             onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
 
@@ -2468,7 +2496,7 @@ DialogView {
                                     Layout.preferredWidth: 170
                                     Layout.preferredHeight: 52
                                     text: modelData.keyName
-                                    Material.roundedScale: theme.radius
+                                    Material.roundedScale: root.corner
                                     Material.background: visualFocus ? Material.accent : undefined
                                     onActiveFocusChanged: if (activeFocus) keysFlick.ensureItemVisible(this)
                                     Component.onDestruction: {
@@ -2943,33 +2971,10 @@ DialogView {
                             Layout.bottomMargin: Math.round(8 * root.ui)
                             spacing: Math.round(14 * root.ui)
 
-                            Rectangle {
-                                implicitWidth: Math.round(72 * root.ui)
-                                implicitHeight: implicitWidth
-                                radius: theme.radius
-                                clip: true
-                                color: resetPsnTokens.visible ? theme.colors.blue : Qt.alpha(theme.foreground, 0.16)
-
-                                // The account's own picture, once PSN has told us where it is.
-                                Image {
-                                    id: psnAvatar
-                                    anchors.fill: parent
-                                    visible: resetPsnTokens.visible && !Chiaki.settings.streamerMode && status === Image.Ready
-                                    source: resetPsnTokens.visible ? Chiaki.settings.psnAvatarUrl : ""
-                                    sourceSize: Qt.size(width * 2, height * 2)
-                                    fillMode: Image.PreserveAspectCrop
-                                    asynchronous: true
-                                    z: 1
-                                }
-
-                                Label {
-                                    anchors.centerIn: parent
-                                    visible: !psnAvatar.visible
-                                    text: resetPsnTokens.visible && Chiaki.settings.psnOnlineId ? Chiaki.settings.psnOnlineId.charAt(0).toUpperCase() : "?"
-                                    color: resetPsnTokens.visible ? theme.background : theme.muted
-                                    font.pixelSize: Math.round(24 * root.ui)
-                                    font.bold: true
-                                }
+                            C.Avatar {
+                                implicitWidth: Math.round(76 * root.ui)
+                                source: resetPsnTokens.visible && !Chiaki.settings.streamerMode ? Chiaki.settings.psnAvatarUrl : ""
+                                name: resetPsnTokens.visible && !Chiaki.settings.streamerMode ? Chiaki.settings.psnOnlineId : ""
                             }
 
                             ColumnLayout {
@@ -3005,7 +3010,7 @@ DialogView {
                             onClicked: {
                                 root.showPSNTokenDialog(false)
                             }
-                            Material.roundedScale: theme.radius
+                            Material.roundedScale: root.corner
                             visible: !Chiaki.settings.psnRefreshToken || !Chiaki.settings.psnAuthToken || !Chiaki.settings.psnAuthTokenExpiry || !Chiaki.settings.psnAccountId
                         }
 
@@ -3025,7 +3030,7 @@ DialogView {
                                 Chiaki.settings.psnAccountId = ""
                                 openPsnLogin.forceActiveFocus(Qt.TabFocusReason);
                             }
-                            Material.roundedScale: theme.radius
+                            Material.roundedScale: root.corner
                             visible: Chiaki.settings.psnRefreshToken && Chiaki.settings.psnAuthToken && Chiaki.settings.psnAuthTokenExpiry && Chiaki.settings.psnAccountId
                         }
 
@@ -3166,7 +3171,7 @@ DialogView {
                             onClicked: {
                                 root.showProfileDialog()
                             }
-                            Material.roundedScale: theme.radius
+                            Material.roundedScale: root.corner
                         }
 
                     C.Button {
@@ -3176,7 +3181,7 @@ DialogView {
                         onClicked: {
                             Chiaki.settings.exportSettings();
                         }
-                        Material.roundedScale: theme.radius
+                        Material.roundedScale: root.corner
                     }
 
                     C.Button {
@@ -3186,7 +3191,7 @@ DialogView {
                         onClicked: {
                             Chiaki.settings.importSettings();
                         }
-                        Material.roundedScale: theme.radius
+                        Material.roundedScale: root.corner
                     }
 
                     C.Button {
@@ -3194,7 +3199,7 @@ DialogView {
                         id: aboutButton
                         text: qsTr("About chiaki-ng")
                         onClicked: aboutDialog.open()
-                        Material.roundedScale: theme.radius
+                        Material.roundedScale: root.corner
                     }
 
                     C.CheckBox {
@@ -3263,7 +3268,7 @@ DialogView {
             title: qsTr("About chiaki-ng")
             modal: true
             standardButtons: Dialog.Ok
-            Material.roundedScale: theme.radius
+            Material.roundedScale: root.corner
             onAboutToHide: aboutButton.forceActiveFocus(Qt.TabFocusReason)
 
             RowLayout {
@@ -3328,7 +3333,7 @@ DialogView {
                 keyLabel.focus = false;
                 focus = false;
             }
-            Material.roundedScale: theme.radius
+            Material.roundedScale: root.corner
 
             function show(opts) {
                 buttonValue = opts.value;
@@ -3388,7 +3393,7 @@ DialogView {
                 else
                     quitControllerMapping = true;
             }
-            Material.roundedScale: theme.radius
+            Material.roundedScale: root.corner
 
             function show(opts) {
                 resetMapping = opts.reset;
@@ -3425,7 +3430,7 @@ DialogView {
                     controllerMappingChange.forceActiveFocus(Qt.TabFocusReason);
                 focus = false;
             }
-            Material.roundedScale: theme.radius
+            Material.roundedScale: root.corner
 
             Label {
                 id: steamLabel

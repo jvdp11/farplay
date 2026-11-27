@@ -10,10 +10,10 @@ ComboBox {
 
     // A flat field; the one in focus takes the accent.
     background: Rectangle {
-        radius: theme.radius
+        radius: root.corner
         color: Qt.alpha(theme.surface, control.hovered || control.activeFocus ? 0.95 : 0.7)
         border.width: control.activeFocus ? Math.max(2, Math.round(2 * root.ui)) : 1
-        border.color: control.activeFocus ? theme.accent : theme.border
+        border.color: control.activeFocus ? theme.foreground : theme.border
         opacity: control.enabled ? 1.0 : 0.5
 
         Behavior on border.color { ColorAnimation { duration: 120 } }
@@ -32,7 +32,7 @@ ComboBox {
         text: control.textRole ? (Array.isArray(control.model) ? control.model[index][control.textRole] : model[control.textRole]) : (model.modelData !== undefined ? model.modelData : control.textAt(index))
 
         background: Rectangle {
-            color: option.highlighted ? theme.accent : option.hovered ? Qt.alpha(theme.foreground, 0.08) : "transparent"
+            color: option.highlighted ? theme.foreground : option.hovered ? Qt.alpha(theme.foreground, 0.08) : "transparent"
         }
 
         contentItem: Label {
@@ -40,7 +40,7 @@ ComboBox {
             rightPadding: Math.round(16 * root.ui)
             text: option.text
             font: option.font
-            color: option.highlighted ? theme.accentForeground : theme.foreground
+            color: option.highlighted ? theme.background : theme.foreground
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -73,7 +73,7 @@ ComboBox {
         }
 
         background: Rectangle {
-            radius: theme.radius
+            radius: root.corner
             color: theme.surface
             border.color: theme.border
         }

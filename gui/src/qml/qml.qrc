@@ -25,6 +25,7 @@
     <file>PsnView.qml</file>
     <file>controls/ActionButton.qml</file>
     <file>controls/KeyHint.qml</file>
+    <file>controls/Avatar.qml</file>
     <file>controls/SectionButton.qml</file>
     <file>controls/Button.qml</file>
     <file>controls/CheckBox.qml</file>

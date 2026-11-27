@@ -149,7 +149,7 @@ DialogView {
                         onClicked: {
                             Chiaki.settings.exportPlaceboSettings();
                         }
-                        Material.roundedScale: theme.radius
+                        Material.roundedScale: root.corner
                         KeyNavigation.down: importButton
                         KeyNavigation.right: importButton
                     }
@@ -165,7 +165,7 @@ DialogView {
                         onClicked: {
                             Chiaki.settings.importPlaceboSettings();
                         }
-                        Material.roundedScale: theme.radius
+                        Material.roundedScale: root.corner
                         KeyNavigation.up: exportButton
                         KeyNavigation.left: exportButton
                     }
@@ -382,7 +382,7 @@ DialogView {
                         enabled: Chiaki.settings.placeboDeinterlaceEnabled
                         visible: Chiaki.settings.placeboDeinterlaceEnabled
                         onToggled: Chiaki.settings.placeboDeinterlaceSkipSpatial = checked
-                        Material.roundedScale: theme.radius
+                        Material.roundedScale: root.corner
                     }
 
                     Label {
@@ -1256,7 +1256,7 @@ DialogView {
                         text: qsTr("Open")
                         onClicked: root.showPlaceboColorMappingDialog()
                         visible: Chiaki.settings.placeboColorMappingEnabled && Chiaki.settings.placeboColorMappingPreset == 0
-                        Material.roundedScale: theme.radius
+                        Material.roundedScale: root.corner
                     }
                 }
             }

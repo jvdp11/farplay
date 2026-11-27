@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
+import "controls" as C
 
 import org.streetpea.chiaking
 
@@ -76,18 +77,30 @@ Rectangle {
             height: width
         }
 
-        Label {
+        Row {
             id: closeMessageLabel
             anchors {
                 top: spinner.bottom
                 horizontalCenter: spinner.horizontalCenter
                 topMargin: 30
             }
+            spacing: Math.round(10 * root.ui)
             opacity: (textVisible && !cancelling) ? 1.0: 0.0
             visible: opacity
-            text: {
-                var typeString = registOnly ? qsTr("automatic registration") : qsTr("remote connection via PSN")
-                qsTr("Press %1 to cancel %2").arg(Chiaki.controllers.length ? (root.controllerButton("circle").includes("deck") ? "B" : "Circle") : qsTr("Esc or right-click")).arg(typeString)
+
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Press")
+            }
+            C.KeyHint {
+                anchors.verticalCenter: parent.verticalCenter
+                glyph: "moon"
+                key: "Esc"
+                color: theme.foreground
+            }
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: (registOnly ? qsTr("to cancel the registration") : qsTr("to cancel the connection"))
             }
         }
 
@@ -164,7 +177,7 @@ Rectangle {
         }
         onAccepted: Chiaki.enterPin(pinField.text)
         onRejected: Chiaki.stopSession(false)
-        Material.roundedScale: theme.radius
+        Material.roundedScale: root.corner
 
         TextField {
             id: pinField

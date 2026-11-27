@@ -176,7 +176,7 @@ DialogView {
                                     break;
                             }
                         }
-                        Material.roundedScale: theme.radius
+                        Material.roundedScale: root.corner
                         onClicked: {
                             buttonDialog.show({
                                 value: modelData.buttonValue,
@@ -263,7 +263,7 @@ DialogView {
                                     break;
                             }
                         }
-                        Material.roundedScale: theme.radius
+                        Material.roundedScale: root.corner
                         onClicked: {
                             buttonDialog.show({
                                 value: modelData.buttonValue,
@@ -319,7 +319,7 @@ DialogView {
                 buttonLabel.focus = false;
                 focus = false;
             }
-            Material.roundedScale: theme.radius
+            Material.roundedScale: root.corner
 
             function show(opts) {
                 buttonValue = opts.value;

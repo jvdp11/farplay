@@ -26,7 +26,7 @@ Dialog {
     background: Rectangle {
         color: theme.surface
         border.color: theme.border
-        radius: theme.radius
+        radius: root.corner
     }
     onOpened: label.forceActiveFocus(Qt.TabFocusReason)
     onAccepted: {

@@ -2,39 +2,33 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
 
-// One entry in a vertical list of sections: the settings' categories.
+// One entry in the settings' list of sections. The entry in focus is solid;
+// the current section stays marked while the focus is in its settings.
 ItemDelegate {
     id: control
-    // Whether this is the section being shown.
     property bool selected: false
+    // Whether the list itself has the focus.
+    property bool listFocused: false
+    readonly property bool lit: selected && listFocused
     padding: 0
     height: Math.round(58 * root.ui)
     focusPolicy: Qt.NoFocus
     font.pixelSize: Math.round(18 * root.ui)
 
     background: Rectangle {
-        radius: theme.radius
-        color: control.selected ? Qt.alpha(theme.surface, 0.95) : control.hovered ? Qt.alpha(theme.surface, 0.5) : "transparent"
+        radius: height / 2
+        color: control.lit ? theme.foreground
+             : control.selected ? Qt.alpha(theme.foreground, 0.14)
+             : control.hovered ? Qt.alpha(theme.foreground, 0.07) : "transparent"
 
         Behavior on color { ColorAnimation { duration: 140 } }
-
-        Rectangle {
-            anchors {
-                left: parent.left
-                top: parent.top
-                bottom: parent.bottom
-            }
-            width: Math.max(3, Math.round(4 * root.ui))
-            color: theme.accent
-            visible: control.selected
-        }
     }
 
     contentItem: Label {
-        leftPadding: Math.round(24 * root.ui)
+        leftPadding: Math.round(26 * root.ui)
         text: control.text
         font: control.font
-        color: control.selected ? theme.foreground : theme.muted
+        color: control.lit ? theme.background : control.selected ? theme.foreground : theme.muted
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
