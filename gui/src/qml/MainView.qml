@@ -729,11 +729,16 @@ Pane {
                         fillMode: Image.PreserveAspectFit
                         source: "image://svg/console-ps" + (modelData.ps5 ? "5" : "4") + (delegate.standby ? "#light_standby" : "#light_on")
                         sourceSize: Qt.size(Math.round(consolePane.tile * 1.3), Math.round(consolePane.tile * 1.3))
-                        // It floats while selected and leans after the pointer.
+                        // It floats while selected and leans after the pointer. The lean eases in and
+                        // out: taken straight from the pointer it jumped when the pointer arrived or left,
+                        // which looked like the floating starting over.
+                        property real leanX: cardMouse.containsMouse ? (cardMouse.mouseX / card.width - 0.5) * 10 * consolePane.u : 0
+                        property real leanY: cardMouse.containsMouse ? (cardMouse.mouseY / card.height - 0.5) * 6 * consolePane.u : 0
+                        Behavior on leanX { SmoothedAnimation { duration: 320; velocity: -1 } }
+                        Behavior on leanY { SmoothedAnimation { duration: 320; velocity: -1 } }
                         transform: Translate {
-                            x: cardMouse.containsMouse ? (cardMouse.mouseX / card.width - 0.5) * 10 * consolePane.u : 0
-                            y: (delegate.raised ? -5 * consolePane.u * card.bob : 0)
-                               + (cardMouse.containsMouse ? (cardMouse.mouseY / card.height - 0.5) * 6 * consolePane.u : 0)
+                            x: art.leanX
+                            y: (delegate.raised ? -5 * consolePane.u * card.bob : 0) + art.leanY
                         }
                         // What the console is running takes its place, once the cover has arrived.
                         opacity: cover.status === Image.Ready ? 0.0 : 1.0
