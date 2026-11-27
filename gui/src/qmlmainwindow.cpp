@@ -5436,8 +5436,11 @@ void QmlMainWindow::update()
         // for it; otherwise it can change or free them while the scene graph is synced
         if (quick_render->thread() == QThread::currentThread())
             sync();
-        else
+        else {
+            // The GUI thread waits here for the render thread; let a pacing sleep there end early
+            ui_priority_update_pending.storeRelease(1);
             QMetaObject::invokeMethod(quick_render, std::bind(&QmlMainWindow::sync, this), Qt::BlockingQueuedConnection);
+        }
     }
 
     last_render_dispatch_us.storeRelease(static_cast<qint64>(chiaki_time_now_monotonic_us()));
@@ -5478,7 +5481,11 @@ void QmlMainWindow::scheduleUpdate(bool force, UpdateRequestReason reason)
         if (!update_pending.testAndSetRelaxed(0, 1))
             return;
     } else {
-        update_pending.storeRelaxed(1);
+        // The scene graph asks twice for one change (scene changed, then render requested). A second
+        // queued update found the first one's render under way and booked another full render and
+        // present of the same picture: twice the work in the menus, and a pacing slot lost mid-stream.
+        if (update_pending.fetchAndStoreRelaxed(1) != 0)
+            return;
     }
     last_update_request_reason.storeRelaxed(static_cast<int>(reason));
     last_schedule_update_us.storeRelease(static_cast<qint64>(chiaki_time_now_monotonic_us()));
@@ -7133,7 +7140,13 @@ void QmlMainWindow::render()
                     ? 0.80
                     : (present_backpressure_active.loadAcquire() != 0 ? 0.90 : 1.0);
                 const double paced_interval_s = present_submit_interval_s * pace_multiplier;
-                throttleFramePresentation(paced_interval_s);
+                // Direct mapping without vsync means "as soon as it is decoded". The throttle held each
+                // frame for up to most of a frame time to line it up with a clock of its own, which
+                // added a delay that drifted with the stream.
+                if (bypass_frame_queue && !present_vsync_enabled)
+                    throttleFramePresentation(0.0);
+                else
+                    throttleFramePresentation(paced_interval_s);
             }
             else
                 throttleFramePresentation(0.0);

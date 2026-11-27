@@ -5,7 +5,8 @@ import QtQuick
 // motes rising through them. It stops entirely while it isn't shown.
 Item {
     id: bg
-    property bool running: visible
+    // It rests while hidden and while another app is in use, so an open home screen costs nothing.
+    property bool running: visible && Qt.application.state === Qt.ApplicationActive
 
     ShaderEffect {
         anchors.fill: parent
