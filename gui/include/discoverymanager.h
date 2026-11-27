@@ -10,6 +10,7 @@
 #include <QObject>
 #include <QList>
 #include <QHash>
+#include <QSet>
 
 struct DiscoveryHost
 {
@@ -54,6 +55,9 @@ class DiscoveryManager : public QObject
 		QList<DiscoveryHost> hosts;
 		Settings *settings = {};
 		QHash<QString, ManualService*> manual_services;
+		// Consoles to keep listed while they don't answer, by address, with when that ends
+		QHash<QString, qint64> held_until;
+		QSet<QString> held_missing;
 
 	private slots:
 		void DiscoveryServiceHosts(QList<DiscoveryHost> hosts);
@@ -70,6 +74,11 @@ class DiscoveryManager : public QObject
 
 		bool GetActive() const { return service_active; }
 		const QList<DiscoveryHost> GetHosts() const;
+		/**
+		 * Keep this console listed for a while even if it stops answering.
+		 * A console goes silent for some seconds while it wakes, and would drop off the screen.
+		 */
+		void HoldHost(const QString &host_addr, int ms);
 
 	signals:
 		void HostsUpdated();

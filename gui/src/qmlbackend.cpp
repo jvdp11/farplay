@@ -1,3 +1,4 @@
+#include <QDateTime>
 #include <cmath>
 #include "qmlbackend.h"
 #include "qmlsettings.h"
@@ -885,6 +886,9 @@ QVariantList QmlBackend::hosts() const
         m["ps5"] = host.ps5;
         m["mac"] = host_mac.ToString();
         m["state"] = chiaki_discovery_host_state_string(host.state);
+        // Between the wake-up being sent and the console answering as on
+        m["waking"] = host.state != CHIAKI_DISCOVERY_HOST_STATE_READY
+            && waking_until.value(host.host_addr, 0) > QDateTime::currentMSecsSinceEpoch();
         m["app"] = host.running_app_name;
         m["titleId"] = host.running_app_titleid;
         m["registered"] = registered;
@@ -1386,6 +1390,12 @@ void QmlBackend::wakeUpHost(int index, QString nickname)
     const QString wake_host = server.GetHostAddr();
     const QByteArray wake_regist_key = server.registered_host.GetRPRegistKey();
     const bool wake_ps5 = server.IsPS5();
+    // Say so on screen until it answers as on, and keep it listed while it is silent
+    static const int WAKING_SHOWN_MS = 75 * 1000;
+    waking_until[wake_host] = QDateTime::currentMSecsSinceEpoch() + WAKING_SHOWN_MS;
+    discovery_manager.HoldHost(wake_host, WAKING_SHOWN_MS);
+    QTimer::singleShot(WAKING_SHOWN_MS + 200, this, [this]() { emit hostsChanged(); });
+    emit hostsChanged();
     QTimer::singleShot(0, this, [this, wake_host, wake_regist_key, wake_ps5]() {
         if(!sendWakeup(wake_host, wake_regist_key, wake_ps5))
             qCWarning(chiakiGui) << "Couldn't wakeup server";

@@ -137,7 +137,7 @@ Pane {
     // The menu the PS button brings up over the home screen.
     property bool centerOpen: false
     property int centerIndex: 0
-    readonly property var centerItems: [centerSettings, centerRest, centerWake, centerQuit].filter(item => item.visible)
+    readonly property var centerItems: [centerSettings, centerRest, centerQuit].filter(item => item.visible)
     function openCenter() {
         padFlyout.close();
         centerIndex = 0;
@@ -560,7 +560,9 @@ Pane {
             readonly property bool standby: modelData.state === "standby"
             readonly property bool ready: modelData.state === "ready"
             // A registered console can be woken when it is resting or out of sight, and sent to rest when it is on.
-            readonly property bool canWake: modelData.registered && !modelData.duid && (!modelData.discovered || standby)
+            // A wake-up was sent and the console hasn't answered as on yet.
+            readonly property bool waking: modelData.waking === true
+            readonly property bool canWake: modelData.registered && !modelData.duid && (!modelData.discovered || standby) && !waking
             readonly property bool canRest: modelData.registered && !modelData.duid && modelData.discovered && ready
             // What it is running, if it says: the store has a cover for every title.
             readonly property string coverUrl: ready && modelData.titleId
@@ -571,13 +573,16 @@ Pane {
             readonly property string statusText: {
                 if (modelData.duid)
                     return modelData.discovered ? qsTr("Ready to register, no code needed") : qsTr("Remote via PSN");
+                if (waking)
+                    return qsTr("Waking up…");
                 if (ready)
                     return modelData.app ? qsTr("Playing %1").arg(modelData.app) : qsTr("On and ready");
                 if (standby)
                     return qsTr("In rest mode");
                 return qsTr("Not seen on this network");
             }
-            readonly property color statusColor: modelData.duid ? theme.colors.blue
+            readonly property color statusColor: waking ? theme.accent
+                                               : modelData.duid ? theme.colors.blue
                                                : ready ? theme.colors.green
                                                : standby ? theme.colors.orange
                                                : theme.muted
@@ -597,6 +602,8 @@ Pane {
             readonly property string nextStep: {
                 if (!modelData.registered && modelData.duid && modelData.discovered)
                     return qsTr("You are signed in to PSN, so this console registers without a code. Choose Register and confirm.");
+                if (waking)
+                    return qsTr("The console is starting. This takes about 20 seconds; connect whenever you like.");
                 if (canWake)
                     return qsTr("Connect to wake it and start playing, or wake it now and connect later.");
                 if (standby)
@@ -854,6 +861,14 @@ Pane {
                 implicitHeight: implicitWidth
                 radius: implicitWidth / 2
                 color: info ? info.statusColor : "transparent"
+                visible: !(info && info.waking)
+            }
+
+            C.Spinner {
+                implicitWidth: Math.round(22 * consolePane.u)
+                implicitHeight: implicitWidth
+                visible: info !== null && info !== undefined && info.waking === true
+                running: visible
             }
 
             Label {
@@ -890,6 +905,7 @@ Pane {
             title: consolePane.current.title,
             statusText: consolePane.current.statusText,
             statusColor: consolePane.current.statusColor,
+            waking: consolePane.current.waking,
             details: consolePane.current.details
         }) : null
         readonly property var blocks: [textA, textB]
@@ -1319,17 +1335,6 @@ Pane {
                         order: Math.max(0, consolePane.centerItems.indexOf(centerRest))
                         focused: consolePane.centerOpen && consolePane.centerItems[consolePane.centerIndex] === centerRest
                         onClicked: { consolePane.centerOpen = false; if (consolePane.current) consolePane.current.restHost(); }
-                    }
-
-                    C.RoundAction {
-                        id: centerWake
-                        symbol: "refresh"
-                        text: qsTr("Wake Console")
-                        visible: consolePane.current !== null && consolePane.current.canWake
-                        shown: consolePane.centerOpen
-                        order: Math.max(0, consolePane.centerItems.indexOf(centerWake))
-                        focused: consolePane.centerOpen && consolePane.centerItems[consolePane.centerIndex] === centerWake
-                        onClicked: { consolePane.centerOpen = false; if (consolePane.current) consolePane.current.wakeUpHost(); }
                     }
 
                     C.RoundAction {

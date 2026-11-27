@@ -35,6 +35,9 @@ int main(int argc, char *argv[]) { return real_main(argc, argv); }
 #include <chiaki/base64.h>
 
 #include <stdio.h>
+#ifndef _WIN32
+#include <signal.h>
+#endif
 #include <string.h>
 
 #ifdef CHIAKI_HAVE_WEBENGINE
@@ -170,6 +173,13 @@ int real_main(int argc, char *argv[])
 #ifdef CHIAKI_HAVE_WEBENGINE
 	QtWebEngineQuick::initialize();
 #endif
+#ifndef _WIN32
+	// Writing to a connection the console has already closed raises SIGPIPE, which ends the
+	// process without a word. A console that has just woken does close connections. Ignored,
+	// the write fails with an error instead and the session ends the ordinary way.
+	signal(SIGPIPE, SIG_IGN);
+#endif
+
 	QApplication app(argc, argv);
 	startGuiWatchdog(app);
 

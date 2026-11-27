@@ -307,6 +307,8 @@ private:
     PsnConnectState psn_connect_state;
     DiscoveryManager discovery_manager;
     QList<QString> waking_sleeping_nicknames;
+    // Consoles a wake-up was sent to, by address, with when to stop saying so
+    QHash<QString, qint64> waking_until;
     QHash<int, QmlController*> controllers;
     DisplayServer regist_dialog_server;
     StreamSessionConnectInfo session_info = {};

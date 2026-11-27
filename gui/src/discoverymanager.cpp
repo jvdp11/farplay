@@ -1,3 +1,5 @@
+#include <QTimer>
+#include <QDateTime>
 // SPDX-License-Identifier: LicenseRef-AGPL-3.0-only-OpenSSL
 
 #include <QDir>
@@ -380,8 +382,49 @@ const QList<DiscoveryHost> DiscoveryManager::GetHosts() const
 
 void DiscoveryManager::DiscoveryServiceHosts(QList<DiscoveryHost> hosts)
 {
+	// A held console that has gone quiet stays where it was, as it was last seen
+	const qint64 now = QDateTime::currentMSecsSinceEpoch();
+	QSet<QString> present;
+	for(const auto &host : std::as_const(hosts))
+		present.insert(host.host_addr);
+	QSet<QString> missing;
+	for(int i = 0; i < this->hosts.size(); i++)
+	{
+		const DiscoveryHost &old = this->hosts.at(i);
+		if(present.contains(old.host_addr) || held_until.value(old.host_addr, 0) <= now)
+			continue;
+		hosts.insert(qMin(i, (int)hosts.size()), old);
+		present.insert(old.host_addr);
+		missing.insert(old.host_addr);
+	}
+	held_missing = missing;
 	this->hosts = std::move(hosts);
 	emit HostsUpdated();
+}
+
+void DiscoveryManager::HoldHost(const QString &host_addr, int ms)
+{
+	if(host_addr.isEmpty())
+		return;
+	const qint64 until = QDateTime::currentMSecsSinceEpoch() + ms;
+	held_until[host_addr] = until;
+	QTimer::singleShot(ms + 100, this, [this, host_addr, until]() {
+		if(held_until.value(host_addr, 0) != until)
+			return; // held again since
+		held_until.remove(host_addr);
+		if(!held_missing.remove(host_addr))
+			return;
+		// It never came back: stop showing it
+		for(int i = 0; i < hosts.size(); i++)
+		{
+			if(hosts.at(i).host_addr == host_addr)
+			{
+				hosts.removeAt(i);
+				break;
+			}
+		}
+		emit HostsUpdated();
+	});
 }
 
 void DiscoveryManager::UpdateManualServices()
