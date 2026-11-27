@@ -132,6 +132,25 @@ FocusScope {
                         label: qsTr("dropped frames"),
                         color: theme.colors.red,
                         shown: Chiaki.window.droppedFrames > 0
+                    },
+                    // What the connection test measured before the stream started.
+                    {
+                        value: Chiaki.session && Chiaki.session.measuredRtt > 0 ? Chiaki.session.measuredRtt.toFixed(Chiaki.session.measuredRtt < 10 ? 1 : 0) : "–",
+                        label: qsTr("ms to console"),
+                        color: Chiaki.session && Chiaki.session.networkPathSuspicious ? theme.colors.orange : theme.foreground,
+                        shown: !!Chiaki.session && Chiaki.session.measuredRtt > 0
+                    },
+                    {
+                        value: Chiaki.session ? Chiaki.session.streamHeight + "p" : "–",
+                        label: Chiaki.session && Chiaki.session.autoQualityLowered ? qsTr("lowered for this connection") : qsTr("stream"),
+                        color: Chiaki.session && Chiaki.session.autoQualityLowered ? theme.colors.orange : theme.foreground,
+                        shown: !!Chiaki.session && Chiaki.session.streamHeight > 0
+                    },
+                    {
+                        value: qsTr("Slow route"),
+                        label: qsTr("check for a VPN carrying local traffic"),
+                        color: theme.colors.orange,
+                        shown: !!Chiaki.session && Chiaki.session.networkPathSuspicious
                     }
                 ]
 
