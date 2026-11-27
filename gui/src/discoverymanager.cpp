@@ -6,6 +6,8 @@
 
 #include <cstring>
 
+#include <QFile>
+
 #ifdef _WIN32
 #include <winsock2.h>
 #include <iphlpapi.h>
@@ -32,6 +34,29 @@ HostMAC DiscoveryHost::GetHostMAC() const
 	}
 	return HostMAC((uint8_t *)data.constData());
 }
+
+#ifndef _WIN32
+// Whether consoles can sit behind an interface. Bridges for containers and
+// virtual machines and VPN tunnels are left out of the search for consoles
+// by address: there are none on them, and their networks are large.
+static bool InterfaceIsPhysical(const char *name)
+{
+#ifdef Q_OS_LINUX
+	// Only interfaces backed by a device have this link.
+	return QFile::exists(QStringLiteral("/sys/class/net/%1/device").arg(QString::fromUtf8(name)));
+#else
+	static const char *const virtual_prefixes[] = {
+		"utun", "tun", "tap", "bridge", "awdl", "llw", "vmnet", "vboxnet", "docker", "veth", "tailscale", "wg", "zt"
+	};
+	for(const char *prefix : virtual_prefixes)
+	{
+		if(strncmp(name, prefix, strlen(prefix)) == 0)
+			return false;
+	}
+	return true;
+#endif
+}
+#endif
 
 static void DiscoveryServiceHostsCallback(ChiakiDiscoveryHost *hosts, size_t hosts_count, void *user);
 static void DiscoveryServiceHostsManualCallback(ChiakiDiscoveryHost *hosts, size_t hosts_count, void *user);
@@ -80,6 +105,20 @@ void DiscoveryManager::SetActive(bool active)
 			options.broadcast_addrs = nullptr;
 			options.broadcast_num = 0;
 			QList<int32_t> broadcast_addresses;
+			// The networks behind the broadcast addresses, for asking hosts one by one
+			QList<ChiakiDiscoveryServiceLocalNet> local_nets;
+			auto add_local_net = [&local_nets](uint32_t addr_be, uint32_t mask_be) {
+				ChiakiDiscoveryServiceLocalNet net = {};
+				net.addr = ntohl(addr_be);
+				uint32_t mask = ntohl(mask_be);
+				while(mask & 0x80000000)
+				{
+					net.prefix++;
+					mask <<= 1;
+				}
+				if(mask == 0 && net.addr != 0) // skip masks with holes
+					local_nets.append(net);
+			};
 			bool status = false;
 #ifdef _WIN32
 			uint8_t loc_address[4] = {0};
@@ -135,6 +174,11 @@ void DiscoveryManager::SetActive(bool active)
 						inet_ntop(AF_INET, &loc_broadcast, address, INET_ADDRSTRLEN);
 						if(!broadcast_addresses.contains(final))
 							broadcast_addresses.append(final);
+						uint32_t loc_address_be = 0;
+						uint32_t loc_mask_be = 0;
+						memcpy(&loc_address_be, loc_address, 4);
+						memcpy(&loc_mask_be, loc_mask, 4);
+						add_local_net(loc_address_be, loc_mask_be);
 						status = true;
 					}
 					pAdapter = pAdapter->Next;
@@ -171,8 +215,13 @@ void DiscoveryManager::SetActive(bool active)
 				{
 					case AF_INET:
 						res4 = (struct sockaddr_in *)current_addr->ifa_broadaddr;
+						if(!res4)
+							continue;
 						if(!broadcast_addresses.contains(res4->sin_addr.s_addr))
 							broadcast_addresses.append(res4->sin_addr.s_addr);
+						if(current_addr->ifa_netmask && InterfaceIsPhysical(current_addr->ifa_name))
+							add_local_net(((struct sockaddr_in *)current_addr->ifa_addr)->sin_addr.s_addr,
+									((struct sockaddr_in *)current_addr->ifa_netmask)->sin_addr.s_addr);
 						break;
 					default:
 						continue;
@@ -200,6 +249,9 @@ void DiscoveryManager::SetActive(bool active)
 			}
 			else
 				CHIAKI_LOGW(&log, "No external broadcast addresses found!");
+			options.local_nets = local_nets.isEmpty() ? nullptr : local_nets.data();
+			options.local_nets_num = local_nets.size();
+			options.local_nets_set = true;
 			ChiakiErrorCode err = chiaki_discovery_service_init(&service, &options, &log);
 			if(options.broadcast_addrs)
 				free(options.broadcast_addrs);
