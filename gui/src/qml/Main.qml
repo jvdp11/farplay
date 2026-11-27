@@ -20,6 +20,9 @@ Item {
     readonly property int streamPanelWidth: Math.round(Math.min(width - 48 * ui, 1240 * ui))
     readonly property bool preferSeparateStreamSettingsWindows: Chiaki.window.runtimeRendererBackend === 1 && Chiaki.session
     property bool useSeparateStreamSettingsWindows: false
+    // A panel the stream menu opened was closed with Back: the menu comes back.
+    signal streamPanelClosed()
+    property bool switchingStreamPanel: false
     Material.theme: theme.light ? Material.Light : Material.Dark
     Material.accent: theme.accent
     Material.primary: theme.surface
@@ -62,8 +65,11 @@ Item {
         const loader = useSeparateStreamSettingsWindows ? separateDisplaySettingsLoader : displaySettingsLoader;
         if(loader.status == Loader.Ready)
         {
-            if(placeboSettingsRect.opacity || displaySettingsRect.opacity || colorMappingSettingsRect.opacity)
+            if(placeboSettingsRect.opacity || displaySettingsRect.opacity || colorMappingSettingsRect.opacity) {
+                switchingStreamPanel = true;
                 closeDialog();
+                switchingStreamPanel = false;
+            }
             displaySettingsRect.opacity = 1.0;
             grabInput(loader);
             if (!loader.item.restoreFocusItem) {
@@ -82,8 +88,11 @@ Item {
         const loader = useSeparateStreamSettingsWindows ? separatePlaceboSettingsLoader : placeboSettingsLoader;
         if(loader.status == Loader.Ready)
         {
-            if(placeboSettingsRect.opacity || displaySettingsRect.opacity || colorMappingSettingsRect.opacity)
+            if(placeboSettingsRect.opacity || displaySettingsRect.opacity || colorMappingSettingsRect.opacity) {
+                switchingStreamPanel = true;
                 closeDialog();
+                switchingStreamPanel = false;
+            }
             placeboSettingsRect.opacity = 1.0;
             grabInput(loader);
             if (!loader.item.restoreFocusItem) {
@@ -104,6 +113,7 @@ Item {
         loader.item.restoreFocusItem = Window.window.activeFocusItem;
         releaseInput();
         useSeparateStreamSettingsWindows = false;
+        streamPanelClosed();
        }
        else if(placeboSettingsRect.opacity) {
         placeboSettingsRect.opacity = 0.0;
@@ -111,6 +121,7 @@ Item {
         loader.item.restoreFocusItem = Window.window.activeFocusItem;
         releaseInput();
         useSeparateStreamSettingsWindows = false;
+        streamPanelClosed();
        }
        else if(colorMappingSettingsRect.opacity) {
         releaseInput();

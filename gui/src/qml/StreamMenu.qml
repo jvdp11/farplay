@@ -61,10 +61,14 @@ FocusScope {
     signal displaySettingsRequested()
     signal placeboSettingsRequested()
 
+    // Set by the host when the menu returns from a panel it opened: the cursor stays where it was.
+    property bool resume: false
     onActiveChanged: {
         if (active) {
             card = "";
-            dockIndex = 0;
+            if (!resume)
+                dockIndex = 0;
+            resume = false;
         }
     }
     // A row can leave while the cursor is on it, as the zoom factor does with zoom.

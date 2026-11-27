@@ -109,6 +109,14 @@ Item {
         function onVisibilityChanged() { view.updateSeparateMenuGeometry() }
     }
 
+    Connections {
+        target: root
+        function onStreamPanelClosed() {
+            if (!root.switchingStreamPanel && Chiaki.session)
+                menuController.reopen();
+        }
+    }
+
     QtObject {
         id: menuController
         property bool closing: false
@@ -129,6 +137,21 @@ Item {
                 }
                 open = true;
             }
+            view.updateOverlayInteractionActive();
+        }
+
+        // Back from a panel the menu opened: the menu returns, on the button it was left from.
+        function reopen() {
+            if (open)
+                return;
+            closing = false;
+            if (inlineMenuContent.item)
+                inlineMenuContent.item.resume = true;
+            if (useSeparateMenuWindow) {
+                view.updateSeparateMenuGeometry();
+                view.grabInput(null);
+            }
+            open = true;
             view.updateOverlayInteractionActive();
         }
 
